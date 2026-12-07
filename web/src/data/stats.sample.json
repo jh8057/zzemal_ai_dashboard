@@ -1,0 +1,81 @@
+{
+  "source": "sample",
+  "generatedAt": "2026-12-07T15:04:54+00:00",
+  "total": 113,
+  "byLevel": {
+    "private": 78,
+    "summary": 11,
+    "public": 24
+  },
+  "byFolder": [
+    {
+      "folder": "(루트)",
+      "total": 1,
+      "private": 1,
+      "summary": 0,
+      "public": 0
+    },
+    {
+      "folder": "01-Daily",
+      "total": 64,
+      "private": 64,
+      "summary": 0,
+      "public": 0
+    },
+    {
+      "folder": "02-Notes",
+      "total": 17,
+      "private": 11,
+      "summary": 0,
+      "public": 6
+    },
+    {
+      "folder": "03-Projects",
+      "total": 8,
+      "private": 0,
+      "summary": 8,
+      "public": 0
+    },
+    {
+      "folder": "06-Book-Reviews",
+      "total": 3,
+      "private": 0,
+      "summary": 3,
+      "public": 0
+    },
+    {
+      "folder": "Dev-Journal",
+      "total": 19,
+      "private": 1,
+      "summary": 0,
+      "public": 18
+    },
+    {
+      "folder": "Random",
+      "total": 1,
+      "private": 1,
+      "summary": 0,
+      "public": 0
+    }
+  ],
+  "byMonth": [
+    {
+      "month": "2026-08",
+      "count": 25
+    },
+    {
+      "month": "2026-09",
+      "count": 28
+    },
+    {
+      "month": "2026-10",
+      "count": 22
+    },
+    {
+      "month": "2026-11",
+      "count": 18
+    }
+  ],
+  "needsReview": 11,
+  "missingFrontmatter": 3
+}

@@ -1,0 +1,62 @@
+from pathlib import Path
+
+import pytest
+
+from vault_agent.evaluate import evaluate
+from vault_agent.fake_vault import generate
+from vault_agent.frontmatter import read_frontmatter
+from vault_agent.levels import Level
+from vault_agent.redact import Redactor
+from vault_agent.rules import Rules
+from vault_agent.scan import build_stats, scan
+
+RULES = Rules.load(Path(__file__).resolve().parent.parent / "rules.example.toml")
+
+
+@pytest.fixture(scope="module")
+def vault(tmp_path_factory):
+    out = tmp_path_factory.mktemp("vault")
+    generate(out)
+    return out
+
+
+def test_frontmatter_stops_before_body(tmp_path):
+    p = tmp_path / "a.md"
+    p.write_text("---\ntype: Dev\ntags: [a, b]\n---\nsecret: body\n", encoding="utf-8")
+    fm = read_frontmatter(p)
+    assert fm == {"type": "Dev", "tags": ["a", "b"]}
+
+
+def test_unclosed_frontmatter_is_ignored(tmp_path):
+    p = tmp_path / "a.md"
+    p.write_text("---\ntype: Dev\n" + "line\n" * 100, encoding="utf-8")
+    assert read_frontmatter(p) == {}
+
+
+def test_stricter_rule_wins():
+    d = RULES.classify("Dev-Journal/x.md", {"type": "Personal"})
+    assert d.level is Level.PRIVATE and d.needs_review
+
+
+def test_unknown_folder_defaults_private():
+    d = RULES.classify("Somewhere/x.md", {})
+    assert d.level is Level.PRIVATE and d.needs_review
+
+
+def test_no_leaks_on_fake_vault(vault):
+    result = evaluate(vault, RULES)
+    assert result["leaks"] == 0, result["leakCases"]
+    assert result["piiLeftInPublic"] == 0
+
+
+def test_stats_hold_no_paths(vault):
+    stats = build_stats(scan(vault, RULES), "sample")
+    text = str(stats)
+    assert ".md" not in text
+    assert stats["total"] == sum(stats["byLevel"].values())
+
+
+def test_redactor_masks_known_patterns():
+    text, counts = Redactor(names=["김하늘"]).redact("김하늘 010-1234-5678 a@b.com")
+    assert "010" not in text and "김하늘" not in text and "a@b.com" not in text
+    assert counts["이름"] == 1

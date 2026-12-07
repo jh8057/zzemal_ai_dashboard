@@ -1,0 +1,23 @@
+# 실제 보관함과 그 산출물은 절대 커밋하지 않아요.
+vault/
+private/
+*.local.toml
+*.local.json
+review*.json
+stats.local.json
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# 기타
+.env*
+.DS_Store
