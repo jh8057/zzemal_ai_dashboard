@@ -80,7 +80,8 @@ export default function Home() {
       </section>
 
       <footer>
-        생성 시각 {stats.generatedAt} · frontmatter 없는 노트 {stats.missingFrontmatter}개
+        생성 시각 {stats.generatedAt} · frontmatter 없는 노트 {stats.missingFrontmatter}개 · 폴더와 type이 달라 더 엄격하게 둔 노트{" "}
+        {stats.conflicts}개
       </footer>
     </main>
   );

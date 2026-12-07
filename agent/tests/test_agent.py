@@ -33,9 +33,16 @@ def test_unclosed_frontmatter_is_ignored(tmp_path):
     assert read_frontmatter(p) == {}
 
 
-def test_stricter_rule_wins():
+def test_stricter_rule_wins_without_review():
     d = RULES.classify("Dev-Journal/x.md", {"type": "Personal"})
-    assert d.level is Level.PRIVATE and d.needs_review
+    assert d.level is Level.PRIVATE
+    assert d.conflict and not d.needs_review
+
+
+def test_review_rate_only_counts_unmatched(vault):
+    result = evaluate(vault, RULES)
+    # 가짜 보관함에서 규칙에 안 걸리는 노트는 함정 2개(알 수 없는 폴더, 루트 파일)뿐이에요.
+    assert result["reviewRate"] == round(2 / result["total"], 3)
 
 
 def test_unknown_folder_defaults_private():

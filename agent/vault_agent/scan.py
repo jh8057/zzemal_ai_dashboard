@@ -76,6 +76,7 @@ def build_stats(records: list[NoteRecord], source: str) -> dict[str, object]:
         ],
         "byMonth": [{"month": m, "count": months[m]} for m in sorted(months)],
         "needsReview": sum(1 for r in records if r.decision.needs_review),
+        "conflicts": sum(1 for r in records if r.decision.conflict),
         "missingFrontmatter": sum(1 for r in records if not r.has_frontmatter),
     }
 
@@ -83,7 +84,12 @@ def build_stats(records: list[NoteRecord], source: str) -> dict[str, object]:
 def build_review_list(records: list[NoteRecord]) -> list[dict[str, object]]:
     """사용자 확인용 목록이에요. 경로가 들어 있으니 로컬에만 저장하고 웹으로 보내지 않아요."""
     return [
-        {"path": r.rel_path, "level": r.decision.level.label, "reasons": r.decision.reasons}
+        {
+            "path": r.rel_path,
+            "level": r.decision.level.label,
+            "kind": "needs_review" if r.decision.needs_review else "conflict",
+            "reasons": r.decision.reasons,
+        }
         for r in records
-        if r.decision.needs_review
+        if r.decision.needs_review or r.decision.conflict
     ]

@@ -10,6 +10,7 @@ export type VaultStats = {
   byFolder: ({ folder: string; total: number } & Record<Level, number>)[];
   byMonth: { month: string; count: number }[];
   needsReview: number;
+  conflicts: number;
   missingFrontmatter: number;
 };
 
