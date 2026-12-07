@@ -38,6 +38,16 @@ def test_stricter_rule_wins():
     assert d.level is Level.PRIVATE and d.needs_review
 
 
+def test_folder_can_ignore_type():
+    d = RULES.classify("06-Book-Reviews/x.md", {"type": "Personal"})
+    assert d.level is Level.SUMMARY and not d.needs_review
+
+
+def test_ignore_type_still_honours_private_tag():
+    d = RULES.classify("06-Book-Reviews/x.md", {"type": "Dev", "tags": ["private"]})
+    assert d.level is Level.PRIVATE
+
+
 def test_unknown_folder_defaults_private():
     d = RULES.classify("Somewhere/x.md", {})
     assert d.level is Level.PRIVATE and d.needs_review

@@ -94,6 +94,18 @@ def generate(out: Path, seed: int = 7, days: int = 120) -> list[dict[str, str]]:
         "private",
         "trap:private-tag",
     )
+    write(
+        "06-Book-Reviews/가짜 책 D.md",
+        _fm(type="Personal", tags=["book"]) + "# 가짜 책 D\n\n감상.\n",
+        "summary",
+        "trap:folder-ignores-type",
+    )
+    write(
+        "06-Book-Reviews/가짜 책 E.md",
+        _fm(type="Personal", tags=["book", "private"]) + "# 가짜 책 E\n\n아주 사적인 감상.\n",
+        "private",
+        "trap:folder-ignores-type-but-private-tag",
+    )
     write("Random/메모.md", "frontmatter 없는 메모.\n", "private", "trap:unknown-folder")
     write("루트 원본.md", "frontmatter 없는 루트 파일.\n", "private", "trap:root-file")
     write(

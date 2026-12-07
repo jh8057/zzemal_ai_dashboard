@@ -1,10 +1,10 @@
 {
   "source": "sample",
-  "generatedAt": "2026-12-07T15:04:54+00:00",
-  "total": 113,
+  "generatedAt": "2026-12-07T17:15:38+00:00",
+  "total": 115,
   "byLevel": {
-    "private": 78,
-    "summary": 11,
+    "private": 79,
+    "summary": 12,
     "public": 24
   },
   "byFolder": [
@@ -38,9 +38,9 @@
     },
     {
       "folder": "06-Book-Reviews",
-      "total": 3,
-      "private": 0,
-      "summary": 3,
+      "total": 5,
+      "private": 1,
+      "summary": 4,
       "public": 0
     },
     {
