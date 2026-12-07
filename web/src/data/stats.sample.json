@@ -1,6 +1,6 @@
 {
   "source": "sample",
-  "generatedAt": "2026-12-07T17:15:38+00:00",
+  "generatedAt": "2026-12-07T23:28:21+00:00",
   "total": 115,
   "byLevel": {
     "private": 79,
@@ -76,6 +76,7 @@
       "count": 18
     }
   ],
-  "needsReview": 11,
+  "needsReview": 2,
+  "conflicts": 9,
   "missingFrontmatter": 3
 }

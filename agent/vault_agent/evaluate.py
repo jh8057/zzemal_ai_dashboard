@@ -13,10 +13,12 @@ from .rules import Rules
 
 def evaluate(vault: Path, rules: Rules) -> dict[str, object]:
     manifest = json.loads((vault / "manifest.json").read_text(encoding="utf-8"))
-    leaks, over_strict, correct = [], [], 0
+    leaks, over_strict, correct, review = [], [], 0, 0
     for item in manifest:
         expected = Level.parse(item["expected"])
-        got = rules.classify(item["path"], read_frontmatter(vault / item["path"])).level
+        decision = rules.classify(item["path"], read_frontmatter(vault / item["path"]))
+        review += decision.needs_review
+        got = decision.level
         if got > expected:
             leaks.append({**item, "got": got.label})
         elif got < expected:
@@ -39,6 +41,7 @@ def evaluate(vault: Path, rules: Rules) -> dict[str, object]:
         "accuracy": round(correct / total, 3) if total else 0.0,
         "leaks": len(leaks),
         "overStrict": len(over_strict),
+        "reviewRate": round(review / total, 3) if total else 0.0,
         "piiLeftInPublic": pii_left,
         "leakCases": leaks,
         "overStrictCases": over_strict,
