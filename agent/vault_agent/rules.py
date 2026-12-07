@@ -22,7 +22,8 @@ class Decision:
 @dataclass
 class Rules:
     default_level: Level = Level.PRIVATE
-    folders: list[tuple[str, Level]] = field(default_factory=list)
+    # (경로 접두사, 단계, type 무시 여부)
+    folders: list[tuple[str, Level, bool]] = field(default_factory=list)
     frontmatter_type: dict[str, Level] = field(default_factory=dict)
     private_tags: set[str] = field(default_factory=set)
 
@@ -30,7 +31,10 @@ class Rules:
     def load(cls, path: Path) -> "Rules":
         with path.open("rb") as f:
             raw = tomllib.load(f)
-        folders = [(f["prefix"], Level.parse(f["level"])) for f in raw.get("folder", [])]
+        folders = [
+            (f["prefix"], Level.parse(f["level"]), bool(f.get("ignore_type", False)))
+            for f in raw.get("folder", [])
+        ]
         folders.sort(key=lambda item: len(item[0]), reverse=True)
         return cls(
             default_level=Level.parse(raw.get("default_level", "private")),
@@ -44,15 +48,21 @@ class Rules:
         reasons: list[str] = []
 
         folder_level: Level | None = None
-        for prefix, level in self.folders:
+        ignore_type = False
+        for prefix, level, ignore in self.folders:
             if rel_path.startswith(prefix):
                 folder_level = level
+                ignore_type = ignore
                 reasons.append(f"folder:{prefix}={level.label}")
                 break
 
         fm_level: Level | None = None
         fm_type = frontmatter.get("type")
-        if isinstance(fm_type, str) and fm_type in self.frontmatter_type:
+        if ignore_type:
+            # 이 폴더에서는 type 매핑을 쓰지 않아요. 비공개 태그는 그대로 적용돼요.
+            if isinstance(fm_type, str):
+                reasons.append(f"type:{fm_type}=ignored")
+        elif isinstance(fm_type, str) and fm_type in self.frontmatter_type:
             fm_level = self.frontmatter_type[fm_type]
             reasons.append(f"type:{fm_type}={fm_level.label}")
 
