@@ -1,0 +1,15 @@
+[project]
+name = "vault-agent"
+version = "0.1.0"
+description = "Obsidian 보관함을 본문 노출 없이 분류하고 통계만 내보내는 로컬 에이전트"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+vault-agent = "vault_agent.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

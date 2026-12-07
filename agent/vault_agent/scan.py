@@ -1,0 +1,89 @@
+"""보관함을 훑어 통계만 만들어요. 본문은 읽지 않고 경로, 파일 이름, frontmatter만 써요."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .frontmatter import read_frontmatter
+from .levels import Level
+from .rules import Decision, Rules
+
+SKIP_DIRS = {".obsidian", ".trash", ".git"}
+DATE_IN_NAME = re.compile(r"(20\d{2})-(\d{2})-(\d{2})")
+
+
+@dataclass
+class NoteRecord:
+    rel_path: str
+    decision: Decision
+    month: str | None
+    has_frontmatter: bool
+
+
+def iter_notes(vault: Path):
+    for path in sorted(vault.rglob("*.md")):
+        rel = path.relative_to(vault)
+        if any(part in SKIP_DIRS for part in rel.parts):
+            continue
+        yield path, rel.as_posix()
+
+
+def note_month(rel_path: str, fm: dict[str, object]) -> str | None:
+    m = DATE_IN_NAME.search(Path(rel_path).name)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+    for key in ("date", "created"):
+        value = fm.get(key)
+        if isinstance(value, str):
+            m = DATE_IN_NAME.search(value)
+            if m:
+                return f"{m.group(1)}-{m.group(2)}"
+    return None
+
+
+def scan(vault: Path, rules: Rules) -> list[NoteRecord]:
+    records = []
+    for path, rel in iter_notes(vault):
+        fm = read_frontmatter(path)
+        records.append(NoteRecord(rel, rules.classify(rel, fm), note_month(rel, fm), bool(fm)))
+    return records
+
+
+def top_folder(rel_path: str) -> str:
+    parts = rel_path.split("/")
+    return parts[0] if len(parts) > 1 else "(루트)"
+
+
+def build_stats(records: list[NoteRecord], source: str) -> dict[str, object]:
+    """웹으로 나가는 유일한 데이터예요. 경로는 최상위 폴더 이름까지만 담아요."""
+    by_level = Counter(r.decision.level.label for r in records)
+    folders: dict[str, Counter] = defaultdict(Counter)
+    for r in records:
+        folders[top_folder(r.rel_path)][r.decision.level.label] += 1
+    months = Counter(r.month for r in records if r.month)
+    return {
+        "source": source,
+        "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "total": len(records),
+        "byLevel": {lvl.label: by_level.get(lvl.label, 0) for lvl in Level},
+        "byFolder": [
+            {"folder": name, "total": sum(c.values()), **{lvl.label: c.get(lvl.label, 0) for lvl in Level}}
+            for name, c in sorted(folders.items())
+        ],
+        "byMonth": [{"month": m, "count": months[m]} for m in sorted(months)],
+        "needsReview": sum(1 for r in records if r.decision.needs_review),
+        "missingFrontmatter": sum(1 for r in records if not r.has_frontmatter),
+    }
+
+
+def build_review_list(records: list[NoteRecord]) -> list[dict[str, object]]:
+    """사용자 확인용 목록이에요. 경로가 들어 있으니 로컬에만 저장하고 웹으로 보내지 않아요."""
+    return [
+        {"path": r.rel_path, "level": r.decision.level.label, "reasons": r.decision.reasons}
+        for r in records
+        if r.decision.needs_review
+    ]

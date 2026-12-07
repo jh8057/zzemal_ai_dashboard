@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .evaluate import evaluate
+from .fake_vault import generate
+from .rules import Rules
+from .scan import build_review_list, build_stats, scan
+
+DEFAULT_RULES = Path(__file__).resolve().parent.parent / "rules.example.toml"
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="vault-agent")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    g = sub.add_parser("fake", help="가짜 보관함 만들기")
+    g.add_argument("out", type=Path)
+
+    s = sub.add_parser("stats", help="통계 JSON 만들기 (본문은 읽지 않음)")
+    s.add_argument("vault", type=Path)
+    s.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    s.add_argument("--out", type=Path, required=True)
+    s.add_argument("--review-out", type=Path, help="확인 필요 목록 (로컬 전용, 커밋 금지)")
+    s.add_argument("--source", default="local")
+
+    e = sub.add_parser("eval", help="가짜 보관함으로 분류기 평가")
+    e.add_argument("vault", type=Path)
+    e.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+
+    a = p.parse_args(argv)
+    if a.cmd == "fake":
+        print(f"{len(generate(a.out))}개 노트를 만들었어요: {a.out}")
+        return 0
+
+    rules = Rules.load(a.rules)
+    if a.cmd == "stats":
+        records = scan(a.vault, rules)
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(build_stats(records, a.source), ensure_ascii=False, indent=2), encoding="utf-8")
+        if a.review_out:
+            a.review_out.write_text(json.dumps(build_review_list(records), ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"{len(records)}개 노트 통계를 저장했어요: {a.out}")
+        return 0
+
+    result = evaluate(a.vault, rules)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 1 if result["leaks"] or result["piiLeftInPublic"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
