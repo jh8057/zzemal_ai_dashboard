@@ -93,3 +93,18 @@ def test_redactor_masks_known_patterns():
 def test_redactor_masks_card_and_address(text, secret):
     out, _ = Redactor().redact(text)
     assert secret not in out
+def test_hidden_and_excluded_folders_are_skipped(tmp_path):
+    for rel in [".claude/skills/a.md", "Dev-Journal/.drafts/b.md", "Templates/daily.md", "Dev-Journal/c.md"]:
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("---\ntype: Dev\n---\n", encoding="utf-8")
+    assert [r.rel_path for r in scan(tmp_path, RULES)] == ["Dev-Journal/c.md"]
+
+
+def test_hidden_folders_can_be_included(tmp_path):
+    p = tmp_path / ".claude" / "a.md"
+    p.parent.mkdir(parents=True)
+    p.write_text("x", encoding="utf-8")
+    rules = Rules.load(Path(__file__).resolve().parent.parent / "rules.example.toml")
+    rules.exclude_hidden = False
+    assert [r.rel_path for r in scan(tmp_path, rules)] == [".claude/a.md"]
