@@ -4,6 +4,11 @@
 
 default_level = "private"
 
+# 집계에서 아예 빼는 경로예요. 숨김 폴더(.obsidian, .claude 등 .으로 시작)는 기본으로 빠지고,
+# exclude_hidden = false 로 끌 수 있어요. 템플릿처럼 기록이 아닌 폴더는 exclude 에 적어요.
+exclude_hidden = true
+exclude = ["Templates/"]
+
 # 이 태그가 있으면 무조건 비공개예요.
 private_tags = ["private", "비공개"]
 

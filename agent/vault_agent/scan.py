@@ -12,7 +12,6 @@ from .frontmatter import read_frontmatter
 from .levels import Level
 from .rules import Decision, Rules
 
-SKIP_DIRS = {".obsidian", ".trash", ".git"}
 DATE_IN_NAME = re.compile(r"(20\d{2})-(\d{2})-(\d{2})")
 
 
@@ -24,12 +23,12 @@ class NoteRecord:
     has_frontmatter: bool
 
 
-def iter_notes(vault: Path):
+def iter_notes(vault: Path, rules: Rules):
     for path in sorted(vault.rglob("*.md")):
-        rel = path.relative_to(vault)
-        if any(part in SKIP_DIRS for part in rel.parts):
+        rel = path.relative_to(vault).as_posix()
+        if rules.is_excluded(rel):
             continue
-        yield path, rel.as_posix()
+        yield path, rel
 
 
 def note_month(rel_path: str, fm: dict[str, object]) -> str | None:
@@ -47,7 +46,7 @@ def note_month(rel_path: str, fm: dict[str, object]) -> str | None:
 
 def scan(vault: Path, rules: Rules) -> list[NoteRecord]:
     records = []
-    for path, rel in iter_notes(vault):
+    for path, rel in iter_notes(vault, rules):
         fm = read_frontmatter(path)
         records.append(NoteRecord(rel, rules.classify(rel, fm), note_month(rel, fm), bool(fm)))
     return records

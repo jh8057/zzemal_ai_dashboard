@@ -28,6 +28,9 @@ class Rules:
     folders: list[tuple[str, Level, bool]] = field(default_factory=list)
     frontmatter_type: dict[str, Level] = field(default_factory=dict)
     private_tags: set[str] = field(default_factory=set)
+    # 집계에서 아예 빼는 경로. 숨김 폴더(.으로 시작)는 기본으로 빠져요.
+    exclude_hidden: bool = True
+    exclude_prefixes: list[str] = field(default_factory=list)
 
     @classmethod
     def load(cls, path: Path) -> "Rules":
@@ -43,7 +46,15 @@ class Rules:
             folders=folders,
             frontmatter_type={k: Level.parse(v) for k, v in raw.get("frontmatter_type", {}).items()},
             private_tags={t.lower() for t in raw.get("private_tags", [])},
+            exclude_hidden=bool(raw.get("exclude_hidden", True)),
+            exclude_prefixes=list(raw.get("exclude", [])),
         )
+
+    def is_excluded(self, rel_path: str) -> bool:
+        rel_path = rel_path.replace("\\", "/")
+        if self.exclude_hidden and any(part.startswith(".") for part in rel_path.split("/")):
+            return True
+        return any(rel_path.startswith(prefix) for prefix in self.exclude_prefixes)
 
     def classify(self, rel_path: str, frontmatter: dict[str, object]) -> Decision:
         rel_path = rel_path.replace("\\", "/")
