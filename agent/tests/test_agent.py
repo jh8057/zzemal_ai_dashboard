@@ -64,6 +64,8 @@ def test_no_leaks_on_fake_vault(vault):
     result = evaluate(vault, RULES)
     assert result["leaks"] == 0, result["leakCases"]
     assert result["piiLeftInPublic"] == 0
+    assert result["piiPlanted"] >= 10
+    assert result["piiMissed"] == 0, result["piiMissedCases"]
 
 
 def test_stats_hold_no_paths(vault):
@@ -79,6 +81,18 @@ def test_redactor_masks_known_patterns():
     assert counts["이름"] == 1
 
 
+@pytest.mark.parametrize(
+    "text, secret",
+    [
+        ("카드 1234-5678-9012-3456", "1234-5678-9012-3456"),
+        ("카드 4321 8765 2109 6543", "4321 8765 2109 6543"),
+        ("주소 서울시 가상구 예시로 12", "가상구 예시로 12"),
+        ("주소 가상구 샘플길 3-4", "샘플길 3-4"),
+    ],
+)
+def test_redactor_masks_card_and_address(text, secret):
+    out, _ = Redactor().redact(text)
+    assert secret not in out
 def test_basis_tells_what_decided():
     assert RULES.classify("Dev-Journal/a.md", {}).basis == "folder"
     assert RULES.classify("Dev-Journal/a.md", {"type": "Dev"}).basis == "folder+type"
