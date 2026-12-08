@@ -12,6 +12,7 @@ export type VaultStats = {
   needsReview: number;
   conflicts: number;
   missingFrontmatter: number;
+  folderOnly: number;
 };
 
 // 지금은 가짜 보관함 통계만 읽어요. 실제 보관함 통계는 로컬에서만 연결해요.

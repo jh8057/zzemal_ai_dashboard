@@ -77,3 +77,19 @@ def test_redactor_masks_known_patterns():
     text, counts = Redactor(names=["김하늘"]).redact("김하늘 010-1234-5678 a@b.com")
     assert "010" not in text and "김하늘" not in text and "a@b.com" not in text
     assert counts["이름"] == 1
+
+
+def test_basis_tells_what_decided():
+    assert RULES.classify("Dev-Journal/a.md", {}).basis == "folder"
+    assert RULES.classify("Dev-Journal/a.md", {"type": "Dev"}).basis == "folder+type"
+    assert RULES.classify("Elsewhere/a.md", {"type": "Dev"}).basis == "type"
+    assert RULES.classify("Elsewhere/a.md", {}).basis == "default"
+    assert RULES.classify("Dev-Journal/a.md", {"tags": ["private"]}).basis == "tag"
+    # ignore_type 폴더에서는 type이 있어도 폴더만으로 정해져요.
+    assert RULES.classify("06-Book-Reviews/a.md", {"type": "Personal"}).basis == "folder"
+
+
+def test_stats_count_frontmatter_coverage(vault):
+    stats = build_stats(scan(vault, RULES), "sample")
+    assert stats["missingFrontmatter"] >= 1
+    assert 0 < stats["folderOnly"] <= stats["total"]

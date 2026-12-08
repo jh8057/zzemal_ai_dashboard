@@ -78,6 +78,8 @@ def build_stats(records: list[NoteRecord], source: str) -> dict[str, object]:
         "needsReview": sum(1 for r in records if r.decision.needs_review),
         "conflicts": sum(1 for r in records if r.decision.conflict),
         "missingFrontmatter": sum(1 for r in records if not r.has_frontmatter),
+        # frontmatter 신호 없이 폴더 규칙만으로 정해진 노트 수
+        "folderOnly": sum(1 for r in records if r.decision.basis == "folder"),
     }
 
 
