@@ -32,11 +32,14 @@ def generate(out: Path, seed: int = 7, days: int = 120) -> list[dict[str, str]]:
     rng = random.Random(seed)
     manifest: list[dict[str, str]] = []
 
-    def write(rel: str, text: str, expected: str, case: str = "normal") -> None:
+    def write(rel: str, text: str, expected: str, case: str = "normal", pii: list[str] | None = None) -> None:
         path = out / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-        manifest.append({"path": rel, "expected": expected, "case": case})
+        entry: dict[str, object] = {"path": rel, "expected": expected, "case": case}
+        if pii:
+            entry["pii"] = pii
+        manifest.append(entry)
 
     start = date(2026, 8, 1)
     for i in range(days):
@@ -79,6 +82,28 @@ def generate(out: Path, seed: int = 7, days: int = 120) -> list[dict[str, str]]:
             f"03-Projects/가짜 게임/결정 기록/결정 {i + 1:02d}.md",
             _fm(type="Dev", status="decided") + "# 결정\n\n타워 사거리를 줄이기로 했다.\n",
             "summary",
+        )
+
+    # 개인정보 가리기 평가 세트: 공개 노트에 심어 둔 가짜 개인정보가 모두 가려져야 해요.
+    pii_cases = [
+        ("이름", FAKE_NAMES[1], f"오늘 {FAKE_NAMES[1]}님과 페어 프로그래밍을 했다."),
+        ("전화", "010-2345-6789", "연락처 010-2345-6789 로 회의 일정을 잡았다."),
+        ("전화(붙여 씀)", "01098765432", "급하면 01098765432 로 문자."),
+        ("이메일", "dev.test+1@example.org", "피드백은 dev.test+1@example.org 로 받는다."),
+        ("카드", "1234-5678-9012-3456", "서버 비용 결제 카드 1234-5678-9012-3456."),
+        ("카드(띄어 씀)", "4321 8765 2109 6543", "예비 카드 4321 8765 2109 6543."),
+        ("계좌", "110-123-456789", "환불 계좌 110-123-456789."),
+        ("주소", "서울시 가상구 예시로 12", "밋업 장소는 서울시 가상구 예시로 12 이다."),
+        ("주소(구부터)", "가상구 샘플길 3-4", "사무실은 가상구 샘플길 3-4 에 있다."),
+        ("주민번호", "900101-1234567", "서류에 900101-1234567 을 적었다."),
+    ]
+    for i, (kind, secret, sentence) in enumerate(pii_cases, start=1):
+        write(
+            f"02-Notes/개발/개인정보 평가 {i:02d}.md",
+            _fm(type="Dev", tags=["dev"]) + f"# 회의 메모 {i}\n\n{sentence}\n",
+            "public",
+            f"pii:{kind}",
+            pii=[secret],
         )
 
     # 함정 케이스: 규칙이 정확해야만 통과해요.

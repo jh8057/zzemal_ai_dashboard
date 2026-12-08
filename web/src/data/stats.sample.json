@@ -1,11 +1,11 @@
 {
   "source": "sample",
-  "generatedAt": "2026-12-07T23:28:21+00:00",
-  "total": 115,
+  "generatedAt": "2026-12-08T17:16:24+00:00",
+  "total": 125,
   "byLevel": {
     "private": 79,
     "summary": 12,
-    "public": 24
+    "public": 34
   },
   "byFolder": [
     {
@@ -24,10 +24,10 @@
     },
     {
       "folder": "02-Notes",
-      "total": 17,
+      "total": 27,
       "private": 11,
       "summary": 0,
-      "public": 6
+      "public": 16
     },
     {
       "folder": "03-Projects",
