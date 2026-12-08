@@ -93,6 +93,21 @@ def test_redactor_masks_known_patterns():
 def test_redactor_masks_card_and_address(text, secret):
     out, _ = Redactor().redact(text)
     assert secret not in out
+def test_basis_tells_what_decided():
+    assert RULES.classify("Dev-Journal/a.md", {}).basis == "folder"
+    assert RULES.classify("Dev-Journal/a.md", {"type": "Dev"}).basis == "folder+type"
+    assert RULES.classify("Elsewhere/a.md", {"type": "Dev"}).basis == "type"
+    assert RULES.classify("Elsewhere/a.md", {}).basis == "default"
+    assert RULES.classify("Dev-Journal/a.md", {"tags": ["private"]}).basis == "tag"
+    # ignore_type 폴더에서는 type이 있어도 폴더만으로 정해져요.
+    assert RULES.classify("06-Book-Reviews/a.md", {"type": "Personal"}).basis == "folder"
+
+
+def test_stats_count_frontmatter_coverage(vault):
+    stats = build_stats(scan(vault, RULES), "sample")
+    assert stats["missingFrontmatter"] >= 1
+    assert 0 < stats["folderOnly"] <= stats["total"]
+
 def test_hidden_and_excluded_folders_are_skipped(tmp_path):
     for rel in [".claude/skills/a.md", "Dev-Journal/.drafts/b.md", "Templates/daily.md", "Dev-Journal/c.md"]:
         p = tmp_path / rel
