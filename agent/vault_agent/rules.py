@@ -17,6 +17,8 @@ class Decision:
     # 폴더와 type 단계가 달랐지만 더 엄격한 쪽을 골라 유출 위험은 없는 경우예요.
     # 사람이 꼭 볼 필요는 없어서 확인 필요와 따로 세요.
     conflict: bool = False
+    # 무엇으로 정해졌는지: tag / folder+type / folder / type / default
+    basis: str = "default"
 
 
 @dataclass
@@ -83,7 +85,7 @@ class Rules:
             tag_set = {tags.lower()}
         if tag_set & self.private_tags:
             reasons.append("tag:private")
-            return Decision(Level.PRIVATE, reasons)
+            return Decision(Level.PRIVATE, reasons, basis="tag")
 
         candidates = [lvl for lvl in (folder_level, fm_level) if lvl is not None]
         if not candidates:
@@ -92,4 +94,10 @@ class Rules:
 
         level = min(candidates)
         conflict = folder_level is not None and fm_level is not None and folder_level != fm_level
-        return Decision(level, reasons, conflict=conflict)
+        if folder_level is not None and fm_level is not None:
+            basis = "folder+type"
+        elif folder_level is not None:
+            basis = "folder"
+        else:
+            basis = "type"
+        return Decision(level, reasons, conflict=conflict, basis=basis)

@@ -4,6 +4,7 @@ const LEVELS: Level[] = ["private", "summary", "public"];
 
 export default function Home() {
   const stats = loadStats();
+  const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
   const maxMonth = Math.max(1, ...stats.byMonth.map((m) => m.count));
 
   return (
@@ -34,6 +35,24 @@ export default function Home() {
         <div className="card tile">
           <div className="value">{stats.needsReview}</div>
           <div className="label">확인 필요</div>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>분류 근거</h2>
+        <div className="row">
+          <span>frontmatter 없음</span>
+          <div className="stack">
+            <div style={{ width: `${pct(stats.missingFrontmatter)}%`, background: "var(--summary)" }} />
+          </div>
+          <span className="num">{stats.missingFrontmatter}개</span>
+        </div>
+        <div className="row">
+          <span>폴더 규칙만으로 분류</span>
+          <div className="stack">
+            <div style={{ width: `${pct(stats.folderOnly)}%`, background: "var(--summary)" }} />
+          </div>
+          <span className="num">{stats.folderOnly}개</span>
         </div>
       </section>
 
@@ -80,7 +99,7 @@ export default function Home() {
       </section>
 
       <footer>
-        생성 시각 {stats.generatedAt} · frontmatter 없는 노트 {stats.missingFrontmatter}개 · 폴더와 type이 달라 더 엄격하게 둔 노트{" "}
+        생성 시각 {stats.generatedAt} · 폴더와 type이 달라 더 엄격하게 둔 노트{" "}
         {stats.conflicts}개
       </footer>
     </main>
