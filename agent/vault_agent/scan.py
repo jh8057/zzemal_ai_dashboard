@@ -44,11 +44,17 @@ def note_month(rel_path: str, fm: dict[str, object]) -> str | None:
     return None
 
 
-def scan(vault: Path, rules: Rules) -> list[NoteRecord]:
+def scan(vault: Path, rules: Rules, classifier=None) -> list[NoteRecord]:
+    """classifier를 주면 규칙에 안 걸린 노트만 로컬 모델로 다시 분류해요 (llm.refine)."""
     records = []
     for path, rel in iter_notes(vault, rules):
         fm = read_frontmatter(path)
-        records.append(NoteRecord(rel, rules.classify(rel, fm), note_month(rel, fm), bool(fm)))
+        decision = rules.classify(rel, fm)
+        if classifier is not None:
+            from .llm import refine
+
+            decision = refine(path, decision, classifier)
+        records.append(NoteRecord(rel, decision, note_month(rel, fm), bool(fm)))
     return records
 
 

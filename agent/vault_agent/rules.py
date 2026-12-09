@@ -17,7 +17,7 @@ class Decision:
     # 폴더와 type 단계가 달랐지만 더 엄격한 쪽을 골라 유출 위험은 없는 경우예요.
     # 사람이 꼭 볼 필요는 없어서 확인 필요와 따로 세요.
     conflict: bool = False
-    # 무엇으로 정해졌는지: tag / folder+type / folder / type / default
+    # 무엇으로 정해졌는지: tag / folder+type / folder / type / default / model
     basis: str = "default"
 
 

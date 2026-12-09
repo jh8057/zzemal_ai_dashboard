@@ -123,3 +123,42 @@ def test_hidden_folders_can_be_included(tmp_path):
     rules = Rules.load(Path(__file__).resolve().parent.parent / "rules.example.toml")
     rules.exclude_hidden = False
     assert [r.rel_path for r in scan(tmp_path, rules)] == [".claude/a.md"]
+
+
+def test_model_only_touches_unmatched_notes_and_is_capped(vault):
+    from vault_agent.llm import MAX_MODEL_LEVEL
+
+    asked = []
+
+    def always_public(text):
+        asked.append(text)
+        return "public"
+
+    records = scan(vault, RULES, classifier=always_public)
+    model_records = [r for r in records if r.decision.basis == "model"]
+    # 규칙에 안 걸린 함정 2개만 모델에 물어봐요.
+    assert len(asked) == len(model_records) == 2
+    # 모델이 public이라 해도 요약만까지만 올라가고, 계속 확인 필요로 남아요.
+    assert all(r.decision.level == MAX_MODEL_LEVEL and r.decision.needs_review for r in model_records)
+    assert all(r.decision.level < Level.PUBLIC for r in model_records)
+
+
+@pytest.mark.parametrize("answer", [None, "", "secret", "PUBLIC!!"])
+def test_bad_model_answer_falls_back_to_private(answer):
+    from vault_agent.llm import parse_level
+
+    assert parse_level(answer) is Level.PRIVATE
+
+
+def test_model_answer_private_is_kept():
+    from vault_agent.llm import parse_level
+
+    assert parse_level("private") is Level.PRIVATE
+    assert parse_level("summary") is Level.SUMMARY
+
+
+def test_cli_refuses_remote_ollama_host(tmp_path):
+    from vault_agent.cli import main
+
+    code = main(["stats", str(tmp_path), "--out", str(tmp_path / "o.json"), "--llm", "x", "--ollama-host", "http://example.com"])
+    assert code == 2

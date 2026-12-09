@@ -20,12 +20,18 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("fake", help="가짜 보관함 만들기")
     g.add_argument("out", type=Path)
 
-    s = sub.add_parser("stats", help="통계 JSON 만들기 (본문은 읽지 않음)")
+    s = sub.add_parser("stats", help="통계 JSON 만들기 (기본은 본문을 읽지 않음, --llm 때만 로컬 모델이 읽음)")
     s.add_argument("vault", type=Path)
     s.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--review-out", type=Path, help="확인 필요 목록 (로컬 전용, 커밋 금지)")
     s.add_argument("--source", default="local")
+    s.add_argument(
+        "--llm",
+        metavar="MODEL",
+        help="규칙에 안 걸린 노트만 로컬 Ollama 모델로 분류 (본문은 이 컴퓨터 밖으로 안 나가요)",
+    )
+    s.add_argument("--ollama-host", default="http://localhost:11434")
 
     e = sub.add_parser("eval", help="가짜 보관함으로 분류기 평가")
     e.add_argument("vault", type=Path)
@@ -38,7 +44,15 @@ def main(argv: list[str] | None = None) -> int:
 
     rules = Rules.load(a.rules)
     if a.cmd == "stats":
-        records = scan(a.vault, rules)
+        classifier = None
+        if a.llm:
+            from .llm import OllamaClassifier
+
+            if not a.ollama_host.startswith(("http://localhost", "http://127.0.0.1")):
+                print("본문을 다루는 모델은 이 컴퓨터(localhost)에서만 써요.", file=sys.stderr)
+                return 2
+            classifier = OllamaClassifier(model=a.llm, host=a.ollama_host)
+        records = scan(a.vault, rules, classifier)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(build_stats(records, a.source), ensure_ascii=False, indent=2), encoding="utf-8")
         if a.review_out:
