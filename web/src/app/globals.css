@@ -168,3 +168,35 @@ footer {
   font-size: 12px;
   line-height: 1.6;
 }
+
+.review-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.review-item {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.review-meta {
+  color: var(--quiet);
+}
+
+details summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+details summary h2 {
+  display: inline;
+}
+
+a {
+  color: var(--public);
+}
