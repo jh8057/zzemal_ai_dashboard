@@ -65,6 +65,16 @@ h2 {
   margin-bottom: 12px;
 }
 
+.badge.local {
+  border-color: var(--public);
+  color: var(--public);
+}
+
+.badge.warn {
+  border-color: var(--summary);
+  color: var(--summary);
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);

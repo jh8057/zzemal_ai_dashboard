@@ -46,9 +46,14 @@ cp rules.example.toml rules.local.toml   # 내 폴더에 맞게 고치기
 python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml \
   --out ../private/stats.local.json --review-out ../private/review.local.json
 
-# 웹
+# 웹 (기본: 가짜 데이터)
 cd web && npm install && npm run dev
+
+# 웹 로컬 모드: private/stats.local.json 을 직접 읽어요 (내 컴퓨터에서만)
+cd web && npm run dev:local
 ```
+
+로컬 모드는 `VAULT_LOCAL=1`일 때만 켜지고, `VERCEL`이나 `CI` 환경 변수가 있으면 항상 꺼져요. 파일이 없으면 가짜 데이터로 돌아가고 화면 위 배지에 어느 데이터인지 표시돼요. 다른 위치를 쓰려면 `VAULT_PRIVATE_DIR`을 지정해요.
 
 ## 다음 할 일
 
