@@ -33,6 +33,8 @@ python3 -m vault_agent.cli eval /tmp/fake-vault   # leaks 가 0이 아니면 종
 python3 -m pytest -q
 ```
 
+PR과 `main` push마다 GitHub Actions(`.github/workflows/ci.yml`)가 pytest, 유출 평가, 샘플 통계 일치 확인, 웹 빌드·타입 검사·린트를 돌려요. leaks가 0이 아니면 실패해요.
+
 현재 결과 (가짜 보관함 113개): 정확도 1.0, leaks 0, 공개 노트에 남은 개인정보 패턴 0.
 
 ## 실행
