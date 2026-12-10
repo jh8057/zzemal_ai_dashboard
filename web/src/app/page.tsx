@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { LEVEL_LABEL, loadStats, type Level } from "@/lib/stats";
 
 const LEVELS: Level[] = ["private", "summary", "public"];
@@ -38,7 +40,9 @@ export default function Home() {
         ))}
         <div className="card tile">
           <div className="value">{stats.needsReview}</div>
-          <div className="label">확인 필요</div>
+          <div className="label">
+            {mode.kind === "local" ? <Link href="/review">확인 필요 목록 보기</Link> : "확인 필요"}
+          </div>
         </div>
       </section>
 

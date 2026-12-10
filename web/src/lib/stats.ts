@@ -53,6 +53,24 @@ export function loadStats(env: NodeJS.ProcessEnv = process.env): { stats: VaultS
   }
 }
 
+export type ReviewItem = {
+  path: string;
+  level: Level;
+  kind: "needs_review" | "conflict";
+  reasons: string[];
+};
+
+/** 확인 필요 목록은 실제 경로가 들어 있어서 로컬 모드에서만 읽어요. 아니면 null 이에요. */
+export function loadReviewList(env: NodeJS.ProcessEnv = process.env): ReviewItem[] | null {
+  if (!isLocalMode(env)) return null;
+  try {
+    const raw = fs.readFileSync(path.join(privateDir(env), "review.local.json"), "utf-8");
+    return JSON.parse(raw) as ReviewItem[];
+  } catch {
+    return [];
+  }
+}
+
 export const LEVEL_LABEL: Record<Level, string> = {
   private: "비공개",
   summary: "요약만",
