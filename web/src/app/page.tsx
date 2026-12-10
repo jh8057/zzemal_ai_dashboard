@@ -7,6 +7,9 @@ const LEVELS: Level[] = ["private", "summary", "public"];
 export default function Home() {
   const { stats, mode } = loadStats();
   const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
+  const moods = (stats.moods ?? []).slice(0, 6);
+  const moodRows = stats.moodByMonth ?? [];
+  const moodColor = (i: number) => `var(--mood-${(i % 6) + 1})`;
   const maxMonth = Math.max(1, ...stats.byMonth.map((m) => m.count));
 
   return (
@@ -76,6 +79,41 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {moods.length > 0 && moodRows.length > 0 && (
+        <section className="card">
+          <h2>감정 흐름</h2>
+          <p className="lead small">일기 본문은 보지 않고, 일기 속성(mood) 값만 월별로 세요.</p>
+          <div className="legend">
+            {moods.map((m, i) => (
+              <span key={m}>
+                <span className="dot" style={{ background: moodColor(i) }} />
+                {m}
+              </span>
+            ))}
+          </div>
+          {moodRows.map((row) => {
+            const total = moods.reduce((sum, m) => sum + (row.counts[m] ?? 0), 0);
+            return (
+              <div className="row" key={row.month}>
+                <span>{row.month}</span>
+                <div className="stack">
+                  {moods.map((m, i) =>
+                    row.counts[m] ? (
+                      <div
+                        key={m}
+                        title={`${m} ${row.counts[m]}`}
+                        style={{ width: `${(row.counts[m] / total) * 100}%`, background: moodColor(i) }}
+                      />
+                    ) : null,
+                  )}
+                </div>
+                <span className="num">{total}</span>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
       <section className="card">
         <h2>폴더별 공개 범위</h2>

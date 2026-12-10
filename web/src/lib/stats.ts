@@ -16,6 +16,9 @@ export type VaultStats = {
   conflicts: number;
   missingFrontmatter: number;
   folderOnly: number;
+  // frontmatter mood 값만, 월별 개수로만 (agent/scan.py build_mood_flow)
+  moods?: string[];
+  moodByMonth?: { month: string; counts: Record<string, number> }[];
 };
 
 export type DataMode =
