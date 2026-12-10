@@ -19,6 +19,9 @@ export type VaultStats = {
   // frontmatter mood 값만, 월별 개수로만 (agent/scan.py build_mood_flow)
   moods?: string[];
   moodByMonth?: { month: string; counts: Record<string, number> }[];
+  // 비공개가 아닌 노트의 태그만, 2번 이상 나온 것만 (agent/scan.py build_tag_map)
+  tags?: { tag: string; count: number }[];
+  tagLinks?: { a: string; b: string; count: number }[];
 };
 
 export type DataMode =
