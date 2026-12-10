@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import sample from "@/data/stats.sample.json";
 
 export type Level = "private" | "summary" | "public";
@@ -15,9 +18,39 @@ export type VaultStats = {
   folderOnly: number;
 };
 
-// 지금은 가짜 보관함 통계만 읽어요. 실제 보관함 통계는 로컬에서만 연결해요.
-export function loadStats(): VaultStats {
-  return sample as VaultStats;
+export type DataMode =
+  | { kind: "sample" }
+  | { kind: "local" }
+  // 로컬 모드를 켰지만 파일이 없거나 읽지 못해 샘플로 돌아간 경우
+  | { kind: "local-missing"; reason: string };
+
+/**
+ * 로컬 모드: VAULT_LOCAL=1 일 때만 켜져요. 배포 환경(Vercel 등)에서는 값과 상관없이 항상 꺼져요.
+ * 실제 통계는 저장소 루트의 private/ (커밋 제외)에서만 읽어요.
+ */
+export function isLocalMode(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.VERCEL || env.CI) return false;
+  return env.VAULT_LOCAL === "1";
+}
+
+export function privateDir(env: NodeJS.ProcessEnv = process.env): string {
+  return env.VAULT_PRIVATE_DIR ?? path.join(process.cwd(), "..", "private");
+}
+
+export function loadStats(env: NodeJS.ProcessEnv = process.env): { stats: VaultStats; mode: DataMode } {
+  if (!isLocalMode(env)) {
+    return { stats: sample as VaultStats, mode: { kind: "sample" } };
+  }
+  const file = path.join(privateDir(env), "stats.local.json");
+  try {
+    const stats = JSON.parse(fs.readFileSync(file, "utf-8")) as VaultStats;
+    return { stats, mode: { kind: "local" } };
+  } catch {
+    return {
+      stats: sample as VaultStats,
+      mode: { kind: "local-missing", reason: "private/stats.local.json 을 찾지 못했어요" },
+    };
+  }
 }
 
 export const LEVEL_LABEL: Record<Level, string> = {

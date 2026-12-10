@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:local": "VAULT_LOCAL=1 next dev"
   },
   "dependencies": {
     "next": "16.5.1",
