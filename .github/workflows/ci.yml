@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    name: 에이전트 테스트와 유출 평가
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest
+      - name: pytest
+        run: python -m pytest -q
+      - name: 유출 평가 (leaks 0이 아니면 실패)
+        run: |
+          python -m vault_agent.cli fake "$RUNNER_TEMP/fake-vault"
+          python -m vault_agent.cli eval "$RUNNER_TEMP/fake-vault"
+      - name: 샘플 통계가 가짜 보관함과 일치하는지 확인
+        run: |
+          python -m vault_agent.cli stats "$RUNNER_TEMP/fake-vault" --out "$RUNNER_TEMP/stats.json" --source sample
+          python - "$RUNNER_TEMP/stats.json" ../web/src/data/stats.sample.json <<'PY'
+          import json, sys
+          fresh, committed = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:])
+          for d in (fresh, committed):
+              d.pop("generatedAt", None)
+          if fresh != committed:
+              sys.exit("stats.sample.json이 오래됐어요. README의 stats 명령으로 다시 만들어 주세요.")
+          print("stats.sample.json OK")
+          PY
+
+  web:
+    name: 웹 타입 검사, 린트, 빌드
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx tsc --noEmit
+      - run: npm run lint

@@ -4,5 +4,4 @@
 
 - [ ] drive-export 스킬 코드를 `agent/`로 옮기기 (개인 경로와 규칙은 빼고)
 - [ ] 질문 창 에이전트: 가공 통계만 조회하는 도구 4개 + Claude API
-- [ ] GitHub Actions: 테스트, 유출 평가(leaks 0 아니면 실패), 웹 빌드
 - [ ] Vercel 배포와 도메인 연결
