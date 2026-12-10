@@ -1,16 +1,22 @@
+import Link from "next/link";
+
 import { LEVEL_LABEL, loadStats, type Level } from "@/lib/stats";
 
 const LEVELS: Level[] = ["private", "summary", "public"];
 
 export default function Home() {
-  const stats = loadStats();
+  const { stats, mode } = loadStats();
   const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
   const maxMonth = Math.max(1, ...stats.byMonth.map((m) => m.count));
 
   return (
     <main>
       <header>
-        {stats.source === "sample" && <span className="badge">데모 · 가짜 일기 데이터</span>}
+        {mode.kind === "sample" && <span className="badge">데모 · 가짜 일기 데이터</span>}
+        {mode.kind === "local" && <span className="badge local">로컬 모드 · 내 보관함 통계</span>}
+        {mode.kind === "local-missing" && (
+          <span className="badge warn">로컬 모드 · {mode.reason}, 가짜 데이터를 보여줘요</span>
+        )}
         <h1>기록 대시보드</h1>
         <p className="lead">
           원문 노트는 내 컴퓨터를 떠나지 않아요. 로컬 에이전트가 경로와 속성만 보고 분류한 뒤, 통계만 이곳에
@@ -34,7 +40,9 @@ export default function Home() {
         ))}
         <div className="card tile">
           <div className="value">{stats.needsReview}</div>
-          <div className="label">확인 필요</div>
+          <div className="label">
+            {mode.kind === "local" ? <Link href="/review">확인 필요 목록 보기</Link> : "확인 필요"}
+          </div>
         </div>
       </section>
 
