@@ -1,6 +1,6 @@
 {
   "source": "sample",
-  "generatedAt": "2026-12-08T19:25:27+00:00",
+  "generatedAt": "2026-12-10T17:19:52+00:00",
   "total": 125,
   "byLevel": {
     "private": 79,
@@ -79,5 +79,144 @@
   "needsReview": 2,
   "conflicts": 9,
   "missingFrontmatter": 3,
-  "folderOnly": 5
+  "folderOnly": 5,
+  "tags": [
+    {
+      "tag": "dev",
+      "count": 33
+    },
+    {
+      "tag": "ai-agent",
+      "count": 18
+    },
+    {
+      "tag": "agent",
+      "count": 12
+    },
+    {
+      "tag": "eval",
+      "count": 8
+    },
+    {
+      "tag": "langgraph",
+      "count": 7
+    },
+    {
+      "tag": "rag",
+      "count": 7
+    },
+    {
+      "tag": "nextjs",
+      "count": 4
+    },
+    {
+      "tag": "web",
+      "count": 4
+    },
+    {
+      "tag": "tool-use",
+      "count": 4
+    },
+    {
+      "tag": "book",
+      "count": 4
+    }
+  ],
+  "tagLinks": [
+    {
+      "a": "ai-agent",
+      "b": "dev",
+      "count": 18
+    },
+    {
+      "a": "agent",
+      "b": "dev",
+      "count": 12
+    },
+    {
+      "a": "agent",
+      "b": "ai-agent",
+      "count": 9
+    },
+    {
+      "a": "dev",
+      "b": "eval",
+      "count": 8
+    },
+    {
+      "a": "agent",
+      "b": "langgraph",
+      "count": 7
+    },
+    {
+      "a": "dev",
+      "b": "langgraph",
+      "count": 7
+    },
+    {
+      "a": "dev",
+      "b": "rag",
+      "count": 7
+    },
+    {
+      "a": "eval",
+      "b": "rag",
+      "count": 7
+    },
+    {
+      "a": "ai-agent",
+      "b": "eval",
+      "count": 6
+    },
+    {
+      "a": "ai-agent",
+      "b": "rag",
+      "count": 6
+    },
+    {
+      "a": "ai-agent",
+      "b": "langgraph",
+      "count": 6
+    },
+    {
+      "a": "dev",
+      "b": "nextjs",
+      "count": 4
+    },
+    {
+      "a": "dev",
+      "b": "web",
+      "count": 4
+    },
+    {
+      "a": "nextjs",
+      "b": "web",
+      "count": 4
+    },
+    {
+      "a": "agent",
+      "b": "tool-use",
+      "count": 4
+    },
+    {
+      "a": "dev",
+      "b": "tool-use",
+      "count": 4
+    },
+    {
+      "a": "ai-agent",
+      "b": "tool-use",
+      "count": 3
+    },
+    {
+      "a": "ai-agent",
+      "b": "nextjs",
+      "count": 3
+    },
+    {
+      "a": "ai-agent",
+      "b": "web",
+      "count": 3
+    }
+  ]
 }

@@ -7,6 +7,9 @@ const LEVELS: Level[] = ["private", "summary", "public"];
 export default function Home() {
   const { stats, mode } = loadStats();
   const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
+  const tags = stats.tags ?? [];
+  const maxTag = Math.max(1, ...tags.map((t) => t.count));
+  const links = (stats.tagLinks ?? []).slice(0, 8);
   const maxMonth = Math.max(1, ...stats.byMonth.map((m) => m.count));
 
   return (
@@ -76,6 +79,42 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {tags.length > 0 && (
+        <section className="card">
+          <h2>태그와 주제 지도</h2>
+          <p className="lead small">비공개 노트의 태그와 두 번 미만 나온 태그는 빼고 보여줘요.</p>
+          <div className="tag-cloud">
+            {tags.map((t) => (
+              <span
+                key={t.tag}
+                className="tag-chip"
+                title={`${t.count}개 노트`}
+                style={{ fontSize: `${12 + Math.round((t.count / maxTag) * 12)}px` }}
+              >
+                #{t.tag}
+                <span className="tag-count">{t.count}</span>
+              </span>
+            ))}
+          </div>
+          {links.length > 0 && (
+            <>
+              <h3>자주 함께 나온 태그</h3>
+              {links.map((l) => (
+                <div className="row" key={`${l.a}-${l.b}`}>
+                  <span>
+                    #{l.a} · #{l.b}
+                  </span>
+                  <div className="stack">
+                    <div style={{ width: `${(l.count / links[0].count) * 100}%`, background: "var(--public)" }} />
+                  </div>
+                  <span className="num">{l.count}</span>
+                </div>
+              ))}
+            </>
+          )}
+        </section>
+      )}
 
       <section className="card">
         <h2>폴더별 공개 범위</h2>

@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
             classifier = OllamaClassifier(model=a.llm, host=a.ollama_host)
         records = scan(a.vault, rules, classifier)
         a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(json.dumps(build_stats(records, a.source), ensure_ascii=False, indent=2), encoding="utf-8")
+        a.out.write_text(json.dumps(build_stats(records, a.source, rules.private_tags), ensure_ascii=False, indent=2), encoding="utf-8")
         if a.review_out:
             a.review_out.write_text(json.dumps(build_review_list(records), ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"{len(records)}개 노트 통계를 저장했어요: {a.out}")

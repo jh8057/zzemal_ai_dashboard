@@ -21,6 +21,21 @@ class NoteRecord:
     decision: Decision
     month: str | None
     has_frontmatter: bool
+    tags: tuple[str, ...] = ()
+
+
+# 태그 지도에 올리는 조건: 비공개가 아닌 노트의 태그만, 최소 이만큼 나온 태그만 (드문 태그는 사람을 특정할 수 있어요)
+TAG_MIN_COUNT = 2
+TAG_TOP = 20
+
+
+def note_tags(fm: dict[str, object]) -> tuple[str, ...]:
+    raw = fm.get("tags")
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return ()
+    return tuple(sorted({str(t).strip().lower() for t in raw if str(t).strip()}))
 
 
 def iter_notes(vault: Path, rules: Rules):
@@ -54,7 +69,7 @@ def scan(vault: Path, rules: Rules, classifier=None) -> list[NoteRecord]:
             from .llm import refine
 
             decision = refine(path, decision, classifier)
-        records.append(NoteRecord(rel, decision, note_month(rel, fm), bool(fm)))
+        records.append(NoteRecord(rel, decision, note_month(rel, fm), bool(fm), note_tags(fm)))
     return records
 
 
@@ -63,7 +78,31 @@ def top_folder(rel_path: str) -> str:
     return parts[0] if len(parts) > 1 else "(루트)"
 
 
-def build_stats(records: list[NoteRecord], source: str) -> dict[str, object]:
+def build_tag_map(records: list[NoteRecord], private_tags: set[str] = frozenset()) -> dict[str, list]:
+    """비공개가 아닌 노트의 태그 빈도와 함께 나온 태그 쌍. 비공개 태그와 드문 태그는 빼요."""
+    usable = [
+        [t for t in r.tags if t not in private_tags]
+        for r in records
+        if r.decision.level is not Level.PRIVATE
+    ]
+    counts = Counter(t for tags in usable for t in tags)
+    top = [t for t, n in counts.most_common() if n >= TAG_MIN_COUNT][:TAG_TOP]
+    keep = set(top)
+    pairs: Counter = Counter()
+    for tags in usable:
+        kept = sorted(t for t in tags if t in keep)
+        for i, a in enumerate(kept):
+            for b in kept[i + 1 :]:
+                pairs[(a, b)] += 1
+    return {
+        "tags": [{"tag": t, "count": counts[t]} for t in top],
+        "tagLinks": [
+            {"a": a, "b": b, "count": n} for (a, b), n in pairs.most_common() if n >= TAG_MIN_COUNT
+        ],
+    }
+
+
+def build_stats(records: list[NoteRecord], source: str, private_tags: set[str] = frozenset()) -> dict[str, object]:
     """웹으로 나가는 유일한 데이터예요. 경로는 최상위 폴더 이름까지만 담아요."""
     by_level = Counter(r.decision.level.label for r in records)
     folders: dict[str, Counter] = defaultdict(Counter)
@@ -85,6 +124,7 @@ def build_stats(records: list[NoteRecord], source: str) -> dict[str, object]:
         "missingFrontmatter": sum(1 for r in records if not r.has_frontmatter),
         # frontmatter 신호 없이 폴더 규칙만으로 정해진 노트 수
         "folderOnly": sum(1 for r in records if r.decision.basis == "folder"),
+        **build_tag_map(records, private_tags),
     }
 
 
