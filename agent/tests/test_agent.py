@@ -162,3 +162,16 @@ def test_cli_refuses_remote_ollama_host(tmp_path):
 
     code = main(["stats", str(tmp_path), "--out", str(tmp_path / "o.json"), "--llm", "x", "--ollama-host", "http://example.com"])
     assert code == 2
+
+
+def test_tag_map_skips_private_notes_rare_and_private_tags(vault):
+    stats = build_stats(scan(vault, RULES), "sample", RULES.private_tags)
+    tags = {t["tag"] for t in stats["tags"]}
+    # 일기(비공개)에만 붙은 태그는 안 나와요.
+    assert "일기" not in tags and "가족" not in tags
+    # 비공개 태그 자체도 안 나와요.
+    assert not tags & RULES.private_tags
+    assert all(t["count"] >= 2 for t in stats["tags"])
+    assert "dev" in tags
+    for link in stats["tagLinks"]:
+        assert link["a"] in tags and link["b"] in tags and link["count"] >= 2

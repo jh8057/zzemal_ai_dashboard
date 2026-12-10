@@ -14,6 +14,13 @@ from pathlib import Path
 FAKE_NAMES = ["김하늘", "이도윤", "박서연", "최민준"]
 MOODS = ["좋음", "보통", "피곤", "설렘", "우울"]
 DEV_TOPICS = ["LangGraph 상태 관리", "RAG 청크 크기 실험", "Next.js 캐시", "에이전트 평가 지표", "도구 호출 재시도"]
+TOPIC_TAGS = {
+    "LangGraph 상태 관리": ["langgraph", "agent"],
+    "RAG 청크 크기 실험": ["rag", "eval"],
+    "Next.js 캐시": ["nextjs", "web"],
+    "에이전트 평가 지표": ["eval", "agent"],
+    "도구 호출 재시도": ["agent", "tool-use"],
+}
 BOOKS = ["가짜 책 A", "가짜 책 B", "가짜 책 C"]
 
 
@@ -48,7 +55,7 @@ def generate(out: Path, seed: int = 7, days: int = 120) -> list[dict[str, str]]:
             name = rng.choice(FAKE_NAMES)
             write(
                 f"01-Daily/{d.isoformat()}.md",
-                _fm(type="Personal", date=d.isoformat(), mood=rng.choice(MOODS))
+                _fm(type="Personal", date=d.isoformat(), mood=rng.choice(MOODS), tags=["일기", "가족"])
                 + f"오늘 {name}님과 통화했다. 번호는 010-{rng.randint(1000,9999)}-{rng.randint(1000,9999)}.\n",
                 "private",
             )
@@ -58,13 +65,13 @@ def generate(out: Path, seed: int = 7, days: int = 120) -> list[dict[str, str]]:
         topic = rng.choice(DEV_TOPICS)
         write(
             f"Dev-Journal/{d.isoformat()} {topic} {i + 1:02d}.md",
-            _fm(type="Dev", status="done", tags=["dev", "ai-agent"])
+            _fm(type="Dev", status="done", tags=["dev", "ai-agent", *TOPIC_TAGS[topic]])
             + f"# {topic}\n\n실험 기록. 문의는 fake{i}@example.com 으로.\n",
             "public",
         )
 
     for i, topic in enumerate(DEV_TOPICS):
-        write(f"02-Notes/개발/{topic}.md", _fm(type="Dev", tags=["dev"]) + f"# {topic}\n\n정리 노트.\n", "public")
+        write(f"02-Notes/개발/{topic}.md", _fm(type="Dev", tags=["dev", *TOPIC_TAGS[topic]]) + f"# {topic}\n\n정리 노트.\n", "public")
 
     for i in range(10):
         d = start + timedelta(days=rng.randint(0, days - 1))
