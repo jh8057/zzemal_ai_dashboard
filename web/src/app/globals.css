@@ -7,6 +7,12 @@
   --private: #a8a29e;
   --summary: #f59e0b;
   --public: #2563eb;
+  --mood-1: #2563eb;
+  --mood-2: #f59e0b;
+  --mood-3: #10b981;
+  --mood-4: #ef4444;
+  --mood-5: #8b5cf6;
+  --mood-6: #64748b;
 }
 
 @media (prefers-color-scheme: dark) {

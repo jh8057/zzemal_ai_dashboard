@@ -21,6 +21,7 @@ class NoteRecord:
     decision: Decision
     month: str | None
     has_frontmatter: bool
+    mood: str | None = None
     tags: tuple[str, ...] = ()
 
 
@@ -69,13 +70,38 @@ def scan(vault: Path, rules: Rules, classifier=None) -> list[NoteRecord]:
             from .llm import refine
 
             decision = refine(path, decision, classifier)
-        records.append(NoteRecord(rel, decision, note_month(rel, fm), bool(fm), note_tags(fm)))
+        mood = fm.get("mood")
+        mood = mood.strip() if isinstance(mood, str) and mood.strip() else None
+        records.append(NoteRecord(rel, decision, note_month(rel, fm), bool(fm), mood=mood, tags=note_tags(fm)))
     return records
 
 
 def top_folder(rel_path: str) -> str:
     parts = rel_path.split("/")
     return parts[0] if len(parts) > 1 else "(루트)"
+
+
+# 감정 흐름: frontmatter mood 값만 써요(본문은 안 봐요). 하루 단위가 아니라 월별 개수로만 내보내고,
+# 전체에서 두 번 미만 나온 mood 값은 빼요.
+MOOD_MIN_COUNT = 2
+
+
+def build_mood_flow(records: list[NoteRecord]) -> dict[str, list]:
+    with_mood = [r for r in records if r.mood and r.month]
+    totals = Counter(r.mood for r in with_mood)
+    moods = [m for m, n in totals.most_common() if n >= MOOD_MIN_COUNT]
+    keep = set(moods)
+    per_month: dict[str, Counter] = defaultdict(Counter)
+    for r in with_mood:
+        if r.mood in keep:
+            per_month[r.month][r.mood] += 1
+    return {
+        "moods": moods,
+        "moodByMonth": [
+            {"month": m, "counts": {mood: per_month[m].get(mood, 0) for mood in moods}}
+            for m in sorted(per_month)
+        ],
+    }
 
 
 def build_tag_map(records: list[NoteRecord], private_tags: set[str] = frozenset()) -> dict[str, list]:
@@ -124,6 +150,7 @@ def build_stats(records: list[NoteRecord], source: str, private_tags: set[str] =
         "missingFrontmatter": sum(1 for r in records if not r.has_frontmatter),
         # frontmatter 신호 없이 폴더 규칙만으로 정해진 노트 수
         "folderOnly": sum(1 for r in records if r.decision.basis == "folder"),
+        **build_mood_flow(records),
         **build_tag_map(records, private_tags),
     }
 

@@ -164,6 +164,23 @@ def test_cli_refuses_remote_ollama_host(tmp_path):
     assert code == 2
 
 
+def test_mood_flow_is_monthly_counts_only(vault):
+    stats = build_stats(scan(vault, RULES), "sample")
+    assert stats["moods"], "가짜 일기에는 mood가 있어요"
+    for row in stats["moodByMonth"]:
+        assert len(row["month"]) == 7  # YYYY-MM, 하루 단위가 아니에요
+        assert set(row["counts"]) == set(stats["moods"])
+    total = sum(sum(r["counts"].values()) for r in stats["moodByMonth"])
+    assert 0 < total <= stats["total"]
+
+
+def test_rare_mood_is_dropped(tmp_path):
+    for i, mood in enumerate(["좋음", "좋음", "아주특이한기분"]):
+        p = tmp_path / "01-Daily" / f"2026-10-0{i + 1}.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f"---\ntype: Personal\nmood: {mood}\n---\n", encoding="utf-8")
+    stats = build_stats(scan(tmp_path, RULES), "sample")
+    assert stats["moods"] == ["좋음"]
 def test_tag_map_skips_private_notes_rare_and_private_tags(vault):
     stats = build_stats(scan(vault, RULES), "sample", RULES.private_tags)
     tags = {t["tag"] for t in stats["tags"]}
