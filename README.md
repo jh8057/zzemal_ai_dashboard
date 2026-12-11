@@ -58,6 +58,8 @@ cd web && npm run dev:local
 
 로컬 모드는 `VAULT_LOCAL=1`일 때만 켜지고, `VERCEL`이나 `CI` 환경 변수가 있으면 항상 꺼져요. 파일이 없으면 가짜 데이터로 돌아가고 화면 위 배지에 어느 데이터인지 표시돼요. 다른 위치를 쓰려면 `VAULT_PRIVATE_DIR`을 지정해요.
 
+질문 창 에이전트가 쓸 조회 도구 4개는 `web/src/lib/ask-tools.ts`에 있어요(`get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`). 모두 가공된 통계만 읽고 노트 본문이나 경로에는 닿지 않아요. `cd web && npm test`로 확인해요.
+
 ## 다음 할 일
 
 [BACKLOG.md](BACKLOG.md)를 봐 주세요.
