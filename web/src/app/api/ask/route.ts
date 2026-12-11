@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 import { askVault, validateQuestion } from "@/lib/ask-agent";
-import { askGate, createRateLimiter } from "@/lib/ask-guard";
+import { askGate, createRateLimiter, isAllowedHost } from "@/lib/ask-guard";
 import { loadStats } from "@/lib/stats";
 
 const allow = createRateLimiter();
@@ -10,12 +10,16 @@ function clientKey(request: Request): string {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 }
 
-export async function GET() {
+const NOT_LOCAL = "질문 창은 이 컴퓨터(localhost)에서 열었을 때만 써요.";
+
+export async function GET(request: Request) {
+  if (!isAllowedHost(request.headers.get("host"))) return Response.json({ enabled: false, reason: NOT_LOCAL });
   const gate = askGate();
   return Response.json(gate.ok ? { enabled: true } : { enabled: false, reason: gate.reason });
 }
 
 export async function POST(request: Request) {
+  if (!isAllowedHost(request.headers.get("host"))) return Response.json({ error: NOT_LOCAL }, { status: 403 });
   const gate = askGate();
   if (!gate.ok) return Response.json({ error: gate.reason }, { status: gate.status });
 
@@ -41,7 +45,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Claude API 요청 한도에 걸렸어요. 잠시 뒤 다시 시도해 주세요." }, { status: 429 });
     }
     if (error instanceof Anthropic.AuthenticationError) {
-      return Response.json({ error: "Claude API 키가 올바르지 않아요." }, { status: 503 });
+      return Response.json({ error: "Claude API 키가 없거나 올바르지 않아요. web/.env.local 의 ANTHROPIC_API_KEY 를 확인해 주세요." }, { status: 503 });
     }
     if (error instanceof Anthropic.APIError) {
       return Response.json({ error: `Claude API 오류 (${error.status ?? "연결"})` }, { status: 502 });
