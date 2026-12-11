@@ -72,6 +72,14 @@ Claude(`claude-opus-5-5`)가 가공 통계만 조회하는 도구 4개(`web/src/
 
 요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Anthropic 콘솔의 사용 한도로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요.
 
+## 배포 (GitHub Pages)
+
+`main`에 머지되면 `.github/workflows/pages.yml`이 샘플 통계(가짜 데이터)로 정적 사이트를 만들어 GitHub Pages에 올려요. 주소는 `https://<사용자>.github.io/zzemal_ai_dashboard/`예요.
+
+- 처음 한 번: 저장소 Settings → Pages → Source를 **GitHub Actions**로 바꿔야 해요.
+- 정적 파일만 올라가서 `/ask` 질문 창은 안내 문구로 바뀌고, `/review`는 404예요.
+- 로컬에서 같은 빌드를 보려면: `cd web && STATIC_EXPORT=1 npx next build` (`src/app/api`는 잠시 빼고 빌드해요).
+
 ## 다음 할 일
 
 [BACKLOG.md](BACKLOG.md)를 봐 주세요.
