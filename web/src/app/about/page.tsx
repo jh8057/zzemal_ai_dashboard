@@ -1,4 +1,4 @@
-import Link from "next/link";
+import SiteNav from "../SiteNav";
 
 export const metadata = { title: "작동 방식 · 기록 대시보드" };
 
@@ -68,11 +68,12 @@ const GUARANTEES: { rule: string; how: string; check: string }[] = [
 export default function AboutPage() {
   return (
     <main>
+      <SiteNav current="/about" />
       <header>
         <h1>작동 방식</h1>
         <p className="lead">
-          일기가 많은 개인 보관함을, 원문을 밖으로 내보내지 않고 대시보드로 만드는 개인 데이터 에이전트예요.{" "}
-          <Link href="/">대시보드로</Link>
+          일기가 많은 개인 보관함을, 원문을 밖으로 내보내지 않고 대시보드로 만드는 개인 데이터 에이전트예요.
+         
         </p>
       </header>
 

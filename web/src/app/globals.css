@@ -7,12 +7,13 @@
   --private: #a8a29e;
   --summary: #f59e0b;
   --public: #2563eb;
-  --mood-1: #2563eb;
-  --mood-2: #f59e0b;
-  --mood-3: #10b981;
-  --mood-4: #ef4444;
-  --mood-5: #8b5cf6;
-  --mood-6: #64748b;
+  --mood-1: #257de0;
+  --mood-2: #f47230;
+  --mood-3: #00b894;
+  --mood-4: #f2a600;
+  --mood-5: #ee7fac;
+  --ok: #0f8a4a;
+  --bad: #d92d20;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +24,13 @@
     --quiet: #a8a29e;
     --line: #292524;
     --private: #57534e;
+    --mood-1: #338ced;
+    --mood-2: #e76624;
+    --mood-3: #00a888;
+    --mood-4: #d28e05;
+    --mood-5: #e24d8b;
+    --ok: #3ccb7f;
+    --bad: #ff6b5e;
   }
 }
 
@@ -217,25 +225,6 @@ h3 {
   margin: 20px 0 8px;
 }
 
-.tag-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: baseline;
-}
-
-.tag-chip {
-  color: var(--public);
-  font-weight: 600;
-}
-
-.tag-count {
-  color: var(--quiet);
-  font-size: 11px;
-  font-weight: 400;
-  margin-left: 3px;
-}
-
 .ask-form {
   display: flex;
   gap: 8px;
@@ -316,23 +305,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
-.eval-tiles {
-  margin: 12px 0 16px;
-}
 
-.eval-tiles .tile {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.value.ok {
-  color: #10b981;
-}
-
-.value.bad {
-  color: #ef4444;
-}
 
 .flow {
   list-style: none;
@@ -395,4 +368,283 @@ h3 {
   padding-left: 18px;
   font-size: 13px;
   line-height: 1.8;
+}
+
+/* ---- 사이트 메뉴 ---- */
+.site-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.site-name {
+  font-weight: 700;
+}
+
+.site-links {
+  display: flex;
+  gap: 4px;
+}
+
+.site-links a {
+  color: var(--quiet);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.site-links a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+/* ---- 첫 화면 핵심 ---- */
+.hero h1 {
+  font-size: 30px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.hero .hl {
+  color: var(--public);
+}
+
+.hero .lead {
+  margin-bottom: 24px;
+}
+
+.level-bar {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+}
+
+.level-bar > div:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.level-bar > div:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.level-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.level-key {
+  display: grid;
+  gap: 2px;
+}
+
+.level-name {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.level-num {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.level-num small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--quiet);
+  margin-left: 2px;
+}
+
+.level-hint {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.verify-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 20px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.verify-strip.ok span[aria-hidden] {
+  color: var(--ok);
+}
+
+.verify-strip.bad span[aria-hidden] {
+  color: var(--bad);
+}
+
+.verify-note {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+/* ---- 본문 카드 ---- */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.card h2 {
+  margin-bottom: 4px;
+}
+
+.takeaway {
+  font-size: 14px;
+  color: var(--quiet);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.takeaway strong {
+  color: var(--ink);
+}
+
+.note {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 10px;
+}
+
+.row.compact {
+  grid-template-columns: 110px 1fr 32px;
+  padding: 4px 0;
+}
+
+.track {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.track > div {
+  height: 100%;
+  background: var(--public);
+  border-radius: 4px;
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+
+.segments > div {
+  border-radius: 2px;
+}
+
+.segments > div:first-child {
+  border-radius: 4px 2px 2px 4px;
+}
+
+.segments > div:last-child {
+  border-radius: 2px 4px 4px 2px;
+}
+
+.month .bar {
+  background: color-mix(in srgb, var(--public) 45%, var(--card));
+}
+
+.month .bar.peak {
+  background: var(--public);
+}
+
+.month-num {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mini-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.mini-tiles > div {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.mini-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.mini-value.ok {
+  color: var(--ok);
+}
+
+.mini-value.bad {
+  color: var(--bad);
+}
+
+.mini-label {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+details.more summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+details.more summary h2::before {
+  content: "▸ ";
+  color: var(--quiet);
+}
+
+details.more[open] summary h2::before {
+  content: "▾ ";
+}
+
+.more-hint {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+@media (max-width: 640px) {
+  main {
+    padding-top: 24px;
+  }
+
+  .hero h1 {
+    font-size: 23px;
+  }
+
+  .level-num {
+    font-size: 20px;
+  }
+
+  .level-hint {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 96px 1fr 32px;
+  }
+
+  .site-name {
+    display: none;
+  }
 }
