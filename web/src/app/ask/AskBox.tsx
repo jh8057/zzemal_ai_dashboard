@@ -12,7 +12,25 @@ const EXAMPLES = [
   "자주 함께 나오는 주제는 뭐야?",
 ];
 
+// GitHub Pages 같은 정적 배포에는 서버가 없어서 질문 창을 쓸 수 없어요.
+const STATIC_BUILD = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+
 export default function AskBox() {
+  if (STATIC_BUILD) {
+    return (
+      <section className="card">
+        <h2>이 배포판에서는 질문 창을 쓸 수 없어요</h2>
+        <p className="lead small">
+          이 사이트는 GitHub Pages에 정적 파일로만 올라가 있어서 Claude API를 부를 서버가 없어요. 저장소를 받아
+          로컬에서 <code>ASK_ENABLED=1</code>과 API 키를 넣고 실행하면 질문할 수 있어요.
+        </p>
+      </section>
+    );
+  }
+  return <LiveAskBox />;
+}
+
+function LiveAskBox() {
   const [status, setStatus] = useState<{ enabled: boolean; reason?: string } | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
