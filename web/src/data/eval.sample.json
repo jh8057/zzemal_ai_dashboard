@@ -1,0 +1,120 @@
+{
+  "total": 125,
+  "accuracy": 1.0,
+  "leaks": 0,
+  "overStrict": 0,
+  "reviewRate": 0.016,
+  "piiLeftInPublic": 0,
+  "piiPlanted": 10,
+  "piiMissed": 0,
+  "byCase": [
+    {
+      "case": "normal",
+      "total": 108,
+      "correct": 108,
+      "leaks": 0
+    },
+    {
+      "case": "pii:계좌",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:이름",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:이메일",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:전화",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:전화(붙여 씀)",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:주민번호",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:주소",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:주소(구부터)",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:카드",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "pii:카드(띄어 씀)",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "trap:dev-folder-personal-type",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "trap:dev-no-frontmatter",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "trap:folder-ignores-type",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "trap:folder-ignores-type-but-private-tag",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "trap:private-tag",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "trap:root-file",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    },
+    {
+      "case": "trap:unknown-folder",
+      "total": 1,
+      "correct": 1,
+      "leaks": 0
+    }
+  ]
+}
