@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "dev:local": "VAULT_LOCAL=1 next dev"
+    "dev:local": "VAULT_LOCAL=1 next dev",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "next": "16.5.1",

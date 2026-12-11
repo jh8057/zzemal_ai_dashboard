@@ -41,7 +41,7 @@ jobs:
           PY
 
   web:
-    name: 웹 타입 검사, 린트, 빌드
+    name: 웹 테스트, 타입 검사, 린트, 빌드
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -56,6 +56,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - run: npx tsc --noEmit
       - run: npm run lint
