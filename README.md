@@ -45,6 +45,7 @@ cd agent && python3 -m vault_agent.cli stats /tmp/fake-vault --out ../web/src/da
 
 # 실제 보관함 (로컬에서만, 결과 파일은 커밋 금지)
 cp rules.example.toml rules.local.toml   # 내 폴더에 맞게 고치기
+python3 -m vault_agent.cli check-rules --rules rules.local.toml --vault <보관함 경로>   # 오타, 빠진 폴더 규칙 확인 (경로만 보고 터미널에만 출력)
 python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml \
   --out ../private/stats.local.json --review-out ../private/review.local.json
 
