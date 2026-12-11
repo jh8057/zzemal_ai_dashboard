@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from .evaluate import evaluate
+from .evaluate import evaluate, summarize
 from .fake_vault import generate
 from .rules import Rules
 from .scan import build_review_list, build_stats, scan
@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("eval", help="가짜 보관함으로 분류기 평가")
     e.add_argument("vault", type=Path)
     e.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    e.add_argument("--out", type=Path, help="대시보드용 요약 JSON (노트 경로 없이 숫자만)")
 
     c = sub.add_parser("check-rules", help="규칙 파일 검사 (--vault 를 주면 경로만 보고 빠진 규칙도 찾아요)")
     c.add_argument("--rules", type=Path, default=DEFAULT_RULES)
@@ -77,6 +78,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     result = evaluate(a.vault, rules)
+    if a.out:
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(summarize(result), ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 1 if result["leaks"] or result["piiLeftInPublic"] or result["piiMissed"] else 0
 

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from vault_agent.evaluate import evaluate
+from vault_agent.evaluate import evaluate, summarize
 from vault_agent.fake_vault import generate
 from vault_agent.frontmatter import read_frontmatter
 from vault_agent.levels import Level
@@ -230,3 +230,12 @@ def test_rules_check_against_vault_uses_paths_only(vault):
     messages = [i.message for i in check_against_vault(vault, RULES)]
     assert any("규칙 없는 폴더" in m for m in messages)
     assert all(i.severity == "warn" for i in check_against_vault(vault, RULES))
+
+
+def test_eval_summary_has_no_note_paths(vault):
+    result = evaluate(vault, RULES)
+    summary = summarize(result)
+    assert not any(k.endswith("Cases") for k in summary)
+    assert ".md" not in str(summary)
+    assert sum(c["total"] for c in summary["byCase"]) == summary["total"]
+    assert sum(c["leaks"] for c in summary["byCase"]) == summary["leaks"] == 0

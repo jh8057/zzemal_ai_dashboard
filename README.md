@@ -30,12 +30,13 @@ web/     Next.js 대시보드 (지금은 가짜 데이터 통계를 보여줌)
 cd agent
 python3 -m vault_agent.cli fake /tmp/fake-vault
 python3 -m vault_agent.cli eval /tmp/fake-vault   # leaks 가 0이 아니면 종료 코드 1
+python3 -m vault_agent.cli eval /tmp/fake-vault --out ../web/src/data/eval.sample.json   # 대시보드 "검증" 카드용 요약
 python3 -m pytest -q
 ```
 
 PR과 `main` push마다 GitHub Actions(`.github/workflows/ci.yml`)가 pytest, 유출 평가, 샘플 통계 일치 확인, 웹 빌드·타입 검사·린트를 돌려요. leaks가 0이 아니면 실패해요.
 
-현재 결과 (가짜 보관함 113개): 정확도 1.0, leaks 0, 공개 노트에 남은 개인정보 패턴 0.
+현재 결과 (가짜 보관함 125개, 대시보드 "검증" 카드에도 표시): 정확도 1.0, leaks 0, 공개 노트에 남은 개인정보 패턴 0.
 
 ## 실행
 
