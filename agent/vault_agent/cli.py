@@ -38,7 +38,23 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     e.add_argument("--out", type=Path, help="대시보드용 요약 JSON (노트 경로 없이 숫자만)")
 
+    c = sub.add_parser("check-rules", help="규칙 파일 검사 (--vault 를 주면 경로만 보고 빠진 규칙도 찾아요)")
+    c.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    c.add_argument("--vault", type=Path, help="보관함 경로. 폴더 이름만 보고 결과는 터미널에만 출력해요")
+
     a = p.parse_args(argv)
+    if a.cmd == "check-rules":
+        from .check import check_against_vault, check_rules_file
+
+        issues = check_rules_file(a.rules)
+        if a.vault and not any(i.severity == "error" for i in issues):
+            issues += check_against_vault(a.vault, Rules.load(a.rules))
+        for i in issues:
+            print(f"[{'오류' if i.severity == 'error' else '확인'}] {i.message}")
+        errors = sum(i.severity == "error" for i in issues)
+        print(f"규칙 검사: 오류 {errors}개, 확인 {len(issues) - errors}개 ({a.rules})")
+        return 1 if errors else 0
+
     if a.cmd == "fake":
         print(f"{len(generate(a.out))}개 노트를 만들었어요: {a.out}")
         return 0

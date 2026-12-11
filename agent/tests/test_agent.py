@@ -194,6 +194,44 @@ def test_tag_map_skips_private_notes_rare_and_private_tags(vault):
         assert link["a"] in tags and link["b"] in tags and link["count"] >= 2
 
 
+def test_example_rules_pass_check():
+    from vault_agent.check import check_rules_file
+
+    rules_path = Path(__file__).resolve().parent.parent / "rules.example.toml"
+    assert [i for i in check_rules_file(rules_path) if i.severity == "error"] == []
+
+
+def test_rules_check_catches_typos_and_loose_default():
+    from vault_agent.check import check_raw
+
+    raw = {
+        "default_level": "public",
+        "private_tag": ["x"],  # 오타
+        "frontmatter_type": {"Dev": "publik"},
+        "exclude": ["Templates/"],
+        "folder": [
+            {"prefix": "01-Daily", "level": "private"},
+            {"prefix": "01-Daily", "level": "public"},
+            {"prefix": "Templates/a/", "level": "public"},
+            {"prefix": "x/", "lvl": "public"},
+        ],
+    }
+    issues = check_raw(raw)
+    errors = " | ".join(i.message for i in issues if i.severity == "error")
+    warns = " | ".join(i.message for i in issues if i.severity == "warn")
+    assert "private_tag" in errors and "default_level" in errors and "publik" in errors
+    assert "2번" in errors and "'lvl'" in errors
+    assert "'/'로 끝나지" in warns and "exclude" in warns and "private_tags" in warns
+
+
+def test_rules_check_against_vault_uses_paths_only(vault):
+    from vault_agent.check import check_against_vault
+
+    messages = [i.message for i in check_against_vault(vault, RULES)]
+    assert any("규칙 없는 폴더" in m for m in messages)
+    assert all(i.severity == "warn" for i in check_against_vault(vault, RULES))
+
+
 def test_eval_summary_has_no_note_paths(vault):
     result = evaluate(vault, RULES)
     summary = summarize(result)

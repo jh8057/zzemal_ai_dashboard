@@ -23,6 +23,8 @@ jobs:
       - run: pip install pytest
       - name: pytest
         run: python -m pytest -q
+      - name: 규칙 파일 검사
+        run: python -m vault_agent.cli check-rules
       - name: 유출 평가 (leaks 0이 아니면 실패)
         run: |
           python -m vault_agent.cli fake "$RUNNER_TEMP/fake-vault"
