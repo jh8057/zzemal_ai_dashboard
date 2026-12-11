@@ -236,6 +236,86 @@ h3 {
   margin-left: 3px;
 }
 
+.ask-form {
+  display: flex;
+  gap: 8px;
+}
+
+.ask-form input {
+  flex: 1;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.ask-form button,
+.ask-examples button {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ask-form button {
+  padding: 10px 16px;
+  background: var(--public);
+  border-color: var(--public);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ask-form button:disabled,
+.ask-examples button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ask-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ask-examples button {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.ask-answer {
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.ask-error {
+  color: #ef4444;
+}
+
+.ask-trace {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.ask-step {
+  margin-top: 10px;
+}
+
+.ask-step pre {
+  margin-top: 4px;
+  padding: 8px;
+  max-height: 200px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
 .eval-tiles {
   margin: 12px 0 16px;
 }

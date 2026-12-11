@@ -27,7 +27,7 @@ export default function Home() {
         <h1>기록 대시보드</h1>
         <p className="lead">
           원문 노트는 내 컴퓨터를 떠나지 않아요. 로컬 에이전트가 경로와 속성만 보고 분류한 뒤, 통계만 이곳에
-          보내요.
+          보내요. <Link href="/ask">통계에 질문하기</Link>
         </p>
       </header>
 

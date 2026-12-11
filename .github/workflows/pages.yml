@@ -1,0 +1,62 @@
+name: GitHub Pages
+
+# 샘플 통계(가짜 데이터)로만 정적 빌드를 만들어 GitHub Pages에 올려요.
+# PR에서는 빌드만 확인하고, main에 들어왔을 때만 배포해요.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 정적 빌드 (샘플 데이터)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      CI: "1"
+      STATIC_EXPORT: "1"
+      PAGES_BASE_PATH: /${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # 서버가 필요한 API(/api/ask)는 정적 사이트에 넣을 수 없어서 빌드 전에 빼요. 화면은 안내 문구로 바뀌어요.
+      - name: 서버 전용 라우트 제외
+        run: rm -rf src/app/api
+      - run: npm run build
+      - name: 샘플 데이터만 들어갔는지 확인
+        run: |
+          grep -q '"source": "sample"' src/data/stats.sample.json
+          ! grep -rl "stats.local" out/ || { echo "로컬 통계 흔적이 있어요"; exit 1; }
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: web/out
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
