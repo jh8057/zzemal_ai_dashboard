@@ -333,3 +333,66 @@ h3 {
 .value.bad {
   color: #ef4444;
 }
+
+.flow {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+  counter-reset: step;
+}
+
+.flow-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  position: relative;
+}
+
+.flow-step.local {
+  border-style: dashed;
+  border-color: var(--quiet);
+}
+
+.flow-where {
+  font-size: 11px;
+  color: var(--quiet);
+}
+
+.flow-body {
+  color: var(--quiet);
+  line-height: 1.5;
+}
+
+.guarantee {
+  display: grid;
+  grid-template-columns: 180px 1fr 200px;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.guarantee-check {
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .guarantee {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+.stack-list {
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.8;
+}
