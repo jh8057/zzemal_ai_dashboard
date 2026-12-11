@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { evalSummary, groupCases } from "@/lib/evaluation";
 import { LEVEL_LABEL, loadStats, type Level } from "@/lib/stats";
 
 const LEVELS: Level[] = ["private", "summary", "public"];
@@ -179,6 +180,45 @@ export default function Home() {
               )}
             </div>
             <span className="num">{f.total}</span>
+          </div>
+        ))}
+      </section>
+
+      <section className="card">
+        <h2>검증: 비공개가 새지 않는지</h2>
+        <p className="lead small">
+          정답을 붙인 가짜 보관함 {evalSummary.total}개로 분류기를 매번 시험해요. PR마다 CI가 다시 돌리고, 비공개
+          노트가 한 건이라도 더 넓게 분류되면 실패해요.
+        </p>
+        <div className="tiles eval-tiles">
+          <div className="tile">
+            <div className={`value ${evalSummary.leaks === 0 ? "ok" : "bad"}`}>{evalSummary.leaks}</div>
+            <div className="label">비공개 유출</div>
+          </div>
+          <div className="tile">
+            <div className="value">{Math.round(evalSummary.accuracy * 1000) / 10}%</div>
+            <div className="label">정확도</div>
+          </div>
+          <div className="tile">
+            <div className={`value ${evalSummary.piiMissed === 0 ? "ok" : "bad"}`}>
+              {evalSummary.piiPlanted - evalSummary.piiMissed}/{evalSummary.piiPlanted}
+            </div>
+            <div className="label">심어 둔 개인정보 가림</div>
+          </div>
+          <div className="tile">
+            <div className="value">{Math.round(evalSummary.reviewRate * 1000) / 10}%</div>
+            <div className="label">확인 필요 비율</div>
+          </div>
+        </div>
+        {groupCases(evalSummary.byCase).map((g) => (
+          <div className="row" key={g.label} title={g.names.join(", ")}>
+            <span>{g.label}</span>
+            <div className="stack">
+              <div style={{ width: `${(g.correct / g.total) * 100}%`, background: "var(--public)" }} />
+            </div>
+            <span className="num">
+              {g.correct}/{g.total}
+            </span>
           </div>
         ))}
       </section>

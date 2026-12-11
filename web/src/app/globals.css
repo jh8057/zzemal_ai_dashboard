@@ -316,3 +316,20 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
+.eval-tiles {
+  margin: 12px 0 16px;
+}
+
+.eval-tiles .tile {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.value.ok {
+  color: #10b981;
+}
+
+.value.bad {
+  color: #ef4444;
+}

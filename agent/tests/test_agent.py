@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from vault_agent.evaluate import evaluate
+from vault_agent.evaluate import evaluate, summarize
 from vault_agent.fake_vault import generate
 from vault_agent.frontmatter import read_frontmatter
 from vault_agent.levels import Level
@@ -192,3 +192,12 @@ def test_tag_map_skips_private_notes_rare_and_private_tags(vault):
     assert "dev" in tags
     for link in stats["tagLinks"]:
         assert link["a"] in tags and link["b"] in tags and link["count"] >= 2
+
+
+def test_eval_summary_has_no_note_paths(vault):
+    result = evaluate(vault, RULES)
+    summary = summarize(result)
+    assert not any(k.endswith("Cases") for k in summary)
+    assert ".md" not in str(summary)
+    assert sum(c["total"] for c in summary["byCase"]) == summary["total"]
+    assert sum(c["leaks"] for c in summary["byCase"]) == summary["leaks"] == 0

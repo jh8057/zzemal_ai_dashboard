@@ -15,11 +15,16 @@ from .rules import Rules
 def evaluate(vault: Path, rules: Rules) -> dict[str, object]:
     manifest = json.loads((vault / "manifest.json").read_text(encoding="utf-8"))
     leaks, over_strict, correct, review = [], [], 0, 0
+    by_case: dict[str, dict[str, int]] = {}
     for item in manifest:
         expected = Level.parse(item["expected"])
         decision = rules.classify(item["path"], read_frontmatter(vault / item["path"]))
         review += decision.needs_review
         got = decision.level
+        case = by_case.setdefault(item["case"], {"total": 0, "correct": 0, "leaks": 0})
+        case["total"] += 1
+        case["correct"] += got == expected
+        case["leaks"] += got > expected
         if got > expected:
             leaks.append({**item, "got": got.label})
         elif got < expected:
@@ -53,7 +58,16 @@ def evaluate(vault: Path, rules: Rules) -> dict[str, object]:
         "piiLeftInPublic": pii_left,
         "piiPlanted": pii_planted,
         "piiMissed": len(pii_missed),
+        "byCase": [{"case": k, **v} for k, v in sorted(by_case.items())],
         "piiMissedCases": pii_missed,
         "leakCases": leaks,
         "overStrictCases": over_strict,
     }
+
+
+SUMMARY_KEYS = ("total", "accuracy", "leaks", "overStrict", "reviewRate", "piiLeftInPublic", "piiPlanted", "piiMissed", "byCase")
+
+
+def summarize(result: dict[str, object]) -> dict[str, object]:
+    """대시보드용 요약. 개별 노트 경로가 담긴 *Cases 목록은 빼요."""
+    return {k: result[k] for k in SUMMARY_KEYS}
