@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 
 import { askVault, MAX_STEPS, validateQuestion, type MessagesClient } from "../src/lib/ask-agent.ts";
-import { askGate, createRateLimiter, RATE_PER_CLIENT } from "../src/lib/ask-guard.ts";
+import { askGate, createRateLimiter, isAllowedHost, RATE_PER_CLIENT } from "../src/lib/ask-guard.ts";
 import type { VaultStats } from "../src/lib/stats.ts";
 
 const stats = JSON.parse(
@@ -80,7 +80,8 @@ test("질문 길이와 형식을 검사해요", () => {
 
 test("질문 창은 명시적으로 켜야 열리고, 로컬 통계는 한 번 더 켜야 해요", () => {
   assert.equal(askGate({}).ok, false);
-  assert.equal(askGate({ ASK_ENABLED: "1" }).ok, false);
+  // 키는 SDK가 환경 변수나 로그인 정보에서 찾으니 게이트는 켜짐 여부만 봐요.
+  assert.equal(askGate({ ASK_ENABLED: "1" }).ok, true);
   assert.equal(askGate({ ASK_ENABLED: "1", ANTHROPIC_API_KEY: "x" }).ok, true);
   const local = askGate({ ASK_ENABLED: "1", ANTHROPIC_API_KEY: "x", VAULT_LOCAL: "1" });
   assert.equal(local.ok, false);
@@ -95,4 +96,12 @@ test("요청 횟수 제한은 창이 지나면 풀려요", () => {
   assert.ok(allow("b"));
   now += 11 * 60 * 1000;
   assert.ok(allow("a"));
+});
+
+test("질문 창은 기본으로 localhost 요청만 받아요", () => {
+  assert.ok(isAllowedHost("localhost:3000", {}));
+  assert.ok(isAllowedHost("127.0.0.1:3000", {}));
+  assert.equal(isAllowedHost("jh.github.io", {}), false);
+  assert.equal(isAllowedHost(null, {}), false);
+  assert.ok(isAllowedHost("example.com", { ASK_PUBLIC: "1" }));
 });

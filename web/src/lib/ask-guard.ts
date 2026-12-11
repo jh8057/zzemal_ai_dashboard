@@ -10,14 +10,23 @@ export function askGate(env: Env = process.env): Gate {
   if (env.ASK_ENABLED !== "1") {
     return { ok: false, status: 503, reason: "질문 창이 꺼져 있어요 (ASK_ENABLED=1 필요)." };
   }
-  if (!env.ANTHROPIC_API_KEY && !env.ANTHROPIC_AUTH_TOKEN) {
-    return { ok: false, status: 503, reason: "Claude API 키가 설정되지 않았어요." };
-  }
+  // 키는 web/.env.local(커밋 제외)의 ANTHROPIC_API_KEY 나 `ant auth login` 로그인에서 SDK가 찾아요.
+  // 둘 다 없으면 요청할 때 "키가 올바르지 않아요"로 알려줘요.
   // 로컬 모드의 실제 통계를 외부 API로 보내는 건 따로 한 번 더 켜야 해요.
   if (isLocalMode(env) && env.VAULT_ASK_LOCAL !== "1") {
     return { ok: false, status: 403, reason: "로컬 통계로 질문하려면 VAULT_ASK_LOCAL=1 을 켜야 해요." };
   }
   return { ok: true };
+}
+
+/**
+ * 기본은 이 컴퓨터에서 연 요청만 받아요(localhost). 키를 둔 서버가 바깥에 열려도
+ * 다른 사람이 내 요금으로 질문하지 못하게 하려는 것이에요. 바깥에 열려면 ASK_PUBLIC=1.
+ */
+export function isAllowedHost(host: string | null, env: Env = process.env): boolean {
+  if (env.ASK_PUBLIC === "1") return true;
+  const name = (host ?? "").replace(/:\d+$/, "").toLowerCase();
+  return name === "localhost" || name === "127.0.0.1" || name === "[::1]";
 }
 
 export const RATE_WINDOW_MS = 10 * 60 * 1000;
