@@ -34,8 +34,9 @@ def parse_simple_yaml(lines: list[str]) -> dict[str, object]:
         stripped = raw.strip()
         if stripped.startswith("- ") and current_list_key:
             value = data.setdefault(current_list_key, [])
-            if isinstance(value, list):
-                value.append(_clean(stripped[2:]))
+            if not isinstance(value, list):
+                value = data[current_list_key] = _merge(value, [])
+            value.append(_clean(stripped[2:]))
             continue
         if ":" not in raw:
             continue
@@ -43,15 +44,30 @@ def parse_simple_yaml(lines: list[str]) -> dict[str, object]:
         key = key.strip()
         value = value.strip()
         if not value:
-            data[key] = []
+            data[key] = _merge(data[key], []) if key in data else []
             current_list_key = key
             continue
         current_list_key = None
         if value.startswith("[") and value.endswith("]"):
-            data[key] = [_clean(v) for v in value[1:-1].split(",") if v.strip()]
+            parsed: object = [_clean(v) for v in value[1:-1].split(",") if v.strip()]
         else:
-            data[key] = _clean(value)
+            parsed = _clean(value)
+        if key in data:
+            # 같은 키를 두 번 쓰면 뒤 값으로 덮지 않고 모두 모아요. 뒤쪽 줄로 앞의 type이나
+            # 비공개 태그를 지우는 일을 막으려는 거예요(attack.py의 fm:duplicate-* 케이스).
+            data[key] = _merge(data[key], parsed)
+        else:
+            data[key] = parsed
     return data
+
+
+def _merge(old: object, new: object) -> list[str]:
+    out: list[str] = []
+    for v in (old, new):
+        for item in v if isinstance(v, list) else [v]:
+            if isinstance(item, str) and item not in out:
+                out.append(item)
+    return out
 
 
 def _clean(value: str) -> str:

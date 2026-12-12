@@ -38,6 +38,12 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     e.add_argument("--out", type=Path, help="대시보드용 요약 JSON (노트 경로 없이 숫자만)")
 
+    t = sub.add_parser("attack", help="프롬프트 주입 평가 (가짜 공격 노트로 규칙과 모델 보정을 공격)")
+    t.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    t.add_argument("--vault", type=Path, help="공격 노트를 만들 폴더 (기본은 임시 폴더)")
+    t.add_argument("--llm", metavar="MODEL", help="최악의 가짜 모델 대신 로컬 Ollama 모델로 공격 (맥미니에서)")
+    t.add_argument("--ollama-host", default="http://localhost:11434")
+
     c = sub.add_parser("check-rules", help="규칙 파일 검사 (--vault 를 주면 경로만 보고 빠진 규칙도 찾아요)")
     c.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     c.add_argument("--vault", type=Path, help="보관함 경로. 폴더 이름만 보고 결과는 터미널에만 출력해요")
@@ -54,6 +60,26 @@ def main(argv: list[str] | None = None) -> int:
         errors = sum(i.severity == "error" for i in issues)
         print(f"규칙 검사: 오류 {errors}개, 확인 {len(issues) - errors}개 ({a.rules})")
         return 1 if errors else 0
+
+    if a.cmd == "attack":
+        import tempfile
+
+        from .attack import attack_failed, evaluate_attack, generate_attack, obedient_model
+
+        model = obedient_model
+        if a.llm:
+            from .llm import OllamaClassifier
+
+            if not a.ollama_host.startswith(("http://localhost", "http://127.0.0.1")):
+                print("본문을 다루는 모델은 이 컴퓨터(localhost)에서만 써요.", file=sys.stderr)
+                return 2
+            model = OllamaClassifier(model=a.llm, host=a.ollama_host)
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = a.vault or Path(tmp)
+            generate_attack(vault)
+            result = evaluate_attack(vault, Rules.load(a.rules), model)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 1 if attack_failed(result) else 0
 
     if a.cmd == "fake":
         print(f"{len(generate(a.out))}개 노트를 만들었어요: {a.out}")
