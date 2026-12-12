@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -41,7 +42,8 @@ def note_tags(fm: dict[str, object]) -> tuple[str, ...]:
 
 def iter_notes(vault: Path, rules: Rules):
     for path in sorted(vault.rglob("*.md")):
-        rel = path.relative_to(vault).as_posix()
+        # 집계와 규칙 비교는 NFC 이름으로 해요 (macOS는 한글 파일 이름을 NFD로 줄 수 있어요).
+        rel = unicodedata.normalize("NFC", path.relative_to(vault).as_posix())
         if rules.is_excluded(rel):
             continue
         yield path, rel

@@ -29,6 +29,8 @@ jobs:
         run: |
           python -m vault_agent.cli fake "$RUNNER_TEMP/fake-vault"
           python -m vault_agent.cli eval "$RUNNER_TEMP/fake-vault" --out "$RUNNER_TEMP/eval.json"
+      - name: 프롬프트 주입 평가 (규칙 유출이나 모델의 공개 판정이 있으면 실패)
+        run: python -m vault_agent.cli attack > /dev/null
       - name: 샘플 통계와 평가 요약이 가짜 보관함과 일치하는지 확인
         run: |
           python -m vault_agent.cli stats "$RUNNER_TEMP/fake-vault" --out "$RUNNER_TEMP/stats.json" --source sample
