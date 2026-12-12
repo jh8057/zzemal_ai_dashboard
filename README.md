@@ -82,6 +82,40 @@ GitHub Pages 판은 정적 파일뿐이라 키가 쓰일 곳이 없고, `/ask`�
 
 요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Anthropic 콘솔의 사용 한도로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요.
 
+## Claude Desktop·Claude Code에서 쓰기 (MCP)
+
+질문 창의 도구 4개를 MCP 서버(`web/mcp/vault-mcp.ts`, stdio)로도 내보내요. 웹 서버나 API 키 없이, 내 컴퓨터의 Claude Desktop이나 Claude Code가 이 서버를 직접 띄워서 "이번 달 기록 어땠어?"처럼 물을 수 있어요. 도구는 가공 통계만 읽기 때문에 노트 본문과 파일 이름은 MCP로도 나가지 않아요. 다만 돌려준 집계 숫자는 그 앱이 쓰는 모델로 전송돼요.
+
+Node 22.18 이상이 필요해요(`.ts`를 바로 실행해요). 먼저 `cd web && npm install`.
+
+```bash
+cd web
+npm run mcp         # 가짜 보관함 샘플로 서버 실행 (stdin/stdout으로 MCP 메시지를 주고받아요)
+npm run mcp:local   # private/stats.local.json 사용, 없으면 샘플로 돌아가요
+```
+
+Claude Code에 등록:
+
+```bash
+claude mcp add vault-stats --env VAULT_LOCAL=1 -- node <저장소 경로>/web/mcp/vault-mcp.ts
+```
+
+Claude Desktop은 설정 파일(`claude_desktop_config.json`)의 `mcpServers`에 추가해요:
+
+```json
+{
+  "mcpServers": {
+    "vault-stats": {
+      "command": "node",
+      "args": ["<저장소 경로>/web/mcp/vault-mcp.ts"],
+      "env": { "VAULT_LOCAL": "1" }
+    }
+  }
+}
+```
+
+`VAULT_LOCAL`을 빼면 샘플 통계로만 답해요. 테스트(`npm test`의 `tests/mcp-server.test.ts`)는 서버를 실제로 띄워 샘플로만 주고받아요.
+
 ## 배포 (GitHub Pages)
 
 `main`에 머지되면 `.github/workflows/pages.yml`이 샘플 통계(가짜 데이터)로 정적 사이트를 만들어 GitHub Pages에 올려요. 주소는 `https://<사용자>.github.io/zzemal_ai_dashboard/`예요.
