@@ -11,11 +11,11 @@
 - [ ] 도메인 연결 (GitHub Pages 배포 뒤, 원하면)
 
 ## 맥미니가 필요한 것 (로컬 세션)
-2026-12-12 저녁에 첫 실제 실행과 Claude API 키 확인을 함께 하기로 함(사용자 확정).
+2026-12-12 저녁에 첫 실제 실행과 API 키 확인을 함께 하기로 함(사용자 확정). 2026-12-13 질문 창 모델을 Gemini API로 바꾸기로 함(사용자 확정).
 - [ ] 실제 보관함으로 `check-rules --vault` 실행 후 `rules.local.toml` 정리
 - [ ] 실제 보관함 첫 통계와 `npm run dev:local`로 화면 확인
 - [ ] Ollama 설치 후 `stats --llm`으로 확인 필요 노트 줄이기
-- [ ] Claude API 키를 `web/.env.local`에 넣고 질문 창 실제 답 확인
+- [ ] Gemini API 키(`GEMINI_API_KEY`)를 `web/.env.local`에 넣고 질문 창 실제 답 확인
 - [ ] MCP 서버를 Claude Desktop·Claude Code에 등록하고 실제 통계로 질문해 보기 (#25 머지 뒤)
 - [ ] `vault-agent attack --llm <모델>`로 실제 Ollama 모델이 몇 개를 요약 단계로 올리는지 재기 (#26 머지 뒤)
 - [ ] drive-export 스킬 코드를 `agent/`로 옮기기 (개인 경로와 규칙은 빼고)

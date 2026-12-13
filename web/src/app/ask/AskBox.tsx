@@ -21,7 +21,7 @@ export default function AskBox() {
       <section className="card">
         <h2>이 배포판에서는 질문 창을 쓸 수 없어요</h2>
         <p className="lead small">
-          이 사이트는 GitHub Pages에 정적 파일로만 올라가 있어서 Claude API를 부를 서버가 없어요. 저장소를 받아
+          이 사이트는 GitHub Pages에 정적 파일로만 올라가 있어서 Gemini API를 부를 서버가 없어요. 저장소를 받아
           로컬에서 <code>ASK_ENABLED=1</code>과 API 키를 넣고 실행하면 질문할 수 있어요.
         </p>
       </section>

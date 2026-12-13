@@ -1,74 +1,121 @@
-// 실제 API는 부르지 않아요. 가짜 클라이언트가 정해진 응답을 돌려줘요.
+// 실제 API는 부르지 않아요. 가짜 클라이언트와 가짜 fetch가 정해진 응답을 돌려줘요.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-import { askVault, MAX_STEPS, validateQuestion, type MessagesClient } from "../src/lib/ask-agent.ts";
+import {
+  askVault,
+  createGeminiClient,
+  GeminiError,
+  MAX_STEPS,
+  toFunctionDeclaration,
+  validateQuestion,
+  type GeminiClient,
+  type GeminiPart,
+  type GeminiRequest,
+} from "../src/lib/ask-agent.ts";
 import { askGate, createRateLimiter, isAllowedHost, RATE_PER_CLIENT } from "../src/lib/ask-guard.ts";
+import { ASK_TOOLS } from "../src/lib/ask-tools.ts";
 import type { VaultStats } from "../src/lib/stats.ts";
 
 const stats = JSON.parse(
   fs.readFileSync(new URL("../src/data/stats.sample.json", import.meta.url), "utf-8"),
 ) as VaultStats;
 
-type Reply = { stop_reason: string; content: unknown[] };
+type Reply = { finishReason?: string; parts?: GeminiPart[]; blockReason?: string };
 
 function fakeClient(replies: Reply[]) {
-  const calls: { messages: unknown[]; tools: { name: string }[] }[] = [];
-  const client = {
-    beta: {
-      messages: {
-        create: async (params: { messages: unknown[]; tools: { name: string }[] }) => {
-          calls.push({ messages: structuredClone(params.messages), tools: params.tools });
-          const r = replies[Math.min(calls.length - 1, replies.length - 1)];
-          return { ...r, model: "fake-model" };
-        },
-      },
+  const calls: GeminiRequest[] = [];
+  const client: GeminiClient = {
+    model: "fake-model",
+    generate: async (body) => {
+      calls.push(structuredClone(body));
+      const r = replies[Math.min(calls.length - 1, replies.length - 1)];
+      return {
+        candidates: r.blockReason ? [] : [{ content: { role: "model", parts: r.parts ?? [] }, finishReason: r.finishReason ?? "STOP" }],
+        ...(r.blockReason ? { promptFeedback: { blockReason: r.blockReason } } : {}),
+      };
     },
-  } as unknown as MessagesClient;
+  };
   return { client, calls };
 }
 
+const call = (name: string, args: Record<string, unknown> = {}, id = "c1"): GeminiPart => ({
+  functionCall: { id, name, args },
+  thoughtSignature: "sig",
+});
+
 test("도구를 부르고 결과를 돌려준 뒤 답을 받아요", async () => {
   const { client, calls } = fakeClient([
-    { stop_reason: "tool_use", content: [{ type: "tool_use", id: "t1", name: "get_overview", input: {} }] },
-    { stop_reason: "end_turn", content: [{ type: "text", text: "전체 노트는 몇 개예요." }] },
+    { parts: [call("get_overview")] },
+    { parts: [{ text: "생각", thought: true }, { text: "전체 노트는 몇 개예요." }] },
   ]);
   const out = await askVault(client, stats, "전체 몇 개야?");
   assert.equal(out.answer, "전체 노트는 몇 개예요.");
+  assert.equal(out.model, "fake-model");
   assert.equal(out.trace.length, 1);
   assert.equal(out.trace[0].name, "get_overview");
   assert.equal(calls.length, 2);
-  assert.deepEqual(calls[0].tools.map((t) => t.name).sort(), ["get_folders", "get_monthly_activity", "get_overview", "get_topics"]);
-  // 두 번째 요청에는 도구 결과가 들어가요.
-  const last = calls[1].messages.at(-1) as { content: { type: string; content: string }[] };
-  assert.equal(last.content[0].type, "tool_result");
-  assert.equal(JSON.parse(last.content[0].content).total, stats.total);
+  const declared = calls[0].tools[0].functionDeclarations.map((t) => t.name).sort();
+  assert.deepEqual(declared, ["get_folders", "get_monthly_activity", "get_overview", "get_topics"]);
+  // 두 번째 요청: 모델 차례가 서명까지 그대로 들어가고, 그 뒤에 도구 결과가 들어가요.
+  const contents = calls[1].contents;
+  assert.equal(contents.at(-2)?.role, "model");
+  assert.equal(contents.at(-2)?.parts[0].thoughtSignature, "sig");
+  const result = contents.at(-1)!.parts[0].functionResponse!;
+  assert.equal(result.id, "c1");
+  assert.equal(result.name, "get_overview");
+  assert.equal((result.response.output as { total: number }).total, stats.total);
 });
 
-test("모르는 도구 요청은 is_error 결과로 돌려줘요", async () => {
+test("모르는 도구 요청은 error 결과로 돌려줘요", async () => {
   const { client, calls } = fakeClient([
-    { stop_reason: "tool_use", content: [{ type: "tool_use", id: "t1", name: "read_note", input: { path: "a.md" } }] },
-    { stop_reason: "end_turn", content: [{ type: "text", text: "볼 수 없어요." }] },
+    { parts: [call("read_note", { path: "a.md" })] },
+    { parts: [{ text: "볼 수 없어요." }] },
   ]);
   await askVault(client, stats, "노트 보여줘");
-  const last = calls[1].messages.at(-1) as { content: { is_error?: boolean }[] };
-  assert.equal(last.content[0].is_error, true);
+  const response = calls[1].contents.at(-1)!.parts[0].functionResponse!.response;
+  assert.ok("error" in response);
+  assert.equal("output" in response, false);
 });
 
 test("도구만 계속 부르면 MAX_STEPS에서 멈춰요", async () => {
-  const { client, calls } = fakeClient([
-    { stop_reason: "tool_use", content: [{ type: "tool_use", id: "t", name: "get_topics", input: {} }] },
-  ]);
+  const { client, calls } = fakeClient([{ parts: [call("get_topics")] }]);
   const out = await askVault(client, stats, "계속");
   assert.equal(out.stopReason, "max_steps");
   assert.equal(calls.length, MAX_STEPS);
 });
 
-test("거절은 짧은 안내로 바꿔요", async () => {
-  const { client } = fakeClient([{ stop_reason: "refusal", content: [] }]);
-  const out = await askVault(client, stats, "?");
-  assert.equal(out.stopReason, "refusal");
+test("안전 필터에 막히면 짧은 안내로 바꿔요", async () => {
+  const blocked = await askVault(fakeClient([{ blockReason: "SAFETY" }]).client, stats, "?");
+  assert.equal(blocked.stopReason, "refusal");
+  const safety = await askVault(fakeClient([{ finishReason: "SAFETY" }]).client, stats, "?");
+  assert.equal(safety.stopReason, "refusal");
+});
+
+test("함수 선언에는 Gemini가 받지 않는 additionalProperties 가 없어요", () => {
+  for (const tool of ASK_TOOLS) {
+    const decl = toFunctionDeclaration(tool);
+    assert.equal(JSON.stringify(decl).includes("additionalProperties"), false);
+    assert.deepEqual((decl.parameters as { properties: unknown }).properties, tool.input_schema.properties);
+  }
+});
+
+test("실제 클라이언트는 키를 URL이 아닌 헤더로 보내고, 오류는 상태 코드로 알려요", async () => {
+  assert.throws(() => createGeminiClient({}), GeminiError);
+  const seen: { url: string; headers: Record<string, string> }[] = [];
+  const fakeFetch = (async (url: string, init: RequestInit) => {
+    seen.push({ url, headers: init.headers as Record<string, string> });
+    return new Response(JSON.stringify({ error: { message: "quota" } }), { status: 429 });
+  }) as unknown as typeof fetch;
+  const client = createGeminiClient({ GEMINI_API_KEY: "test-key", GEMINI_MODEL: "m-1" }, fakeFetch);
+  await assert.rejects(
+    askVault(client, stats, "안녕"),
+    (e: unknown) => e instanceof GeminiError && e.status === 429,
+  );
+  assert.match(seen[0].url, /\/models\/m-1:generateContent$/);
+  assert.equal(seen[0].url.includes("test-key"), false);
+  assert.equal(seen[0].headers["x-goog-api-key"], "test-key");
 });
 
 test("질문 길이와 형식을 검사해요", () => {
@@ -80,12 +127,12 @@ test("질문 길이와 형식을 검사해요", () => {
 
 test("질문 창은 명시적으로 켜야 열리고, 로컬 통계는 한 번 더 켜야 해요", () => {
   assert.equal(askGate({}).ok, false);
-  // 키는 SDK가 환경 변수나 로그인 정보에서 찾으니 게이트는 켜짐 여부만 봐요.
-  assert.equal(askGate({ ASK_ENABLED: "1" }).ok, true);
-  assert.equal(askGate({ ASK_ENABLED: "1", ANTHROPIC_API_KEY: "x" }).ok, true);
-  const local = askGate({ ASK_ENABLED: "1", ANTHROPIC_API_KEY: "x", VAULT_LOCAL: "1" });
+  assert.equal(askGate({ ASK_ENABLED: "1" }).ok, false); // 키 없음
+  assert.equal(askGate({ ASK_ENABLED: "1", GEMINI_API_KEY: " " }).ok, false);
+  assert.equal(askGate({ ASK_ENABLED: "1", GEMINI_API_KEY: "x" }).ok, true);
+  const local = askGate({ ASK_ENABLED: "1", GEMINI_API_KEY: "x", VAULT_LOCAL: "1" });
   assert.equal(local.ok, false);
-  assert.equal(askGate({ ASK_ENABLED: "1", ANTHROPIC_API_KEY: "x", VAULT_LOCAL: "1", VAULT_ASK_LOCAL: "1" }).ok, true);
+  assert.equal(askGate({ ASK_ENABLED: "1", GEMINI_API_KEY: "x", VAULT_LOCAL: "1", VAULT_ASK_LOCAL: "1" }).ok, true);
 });
 
 test("요청 횟수 제한은 창이 지나면 풀려요", () => {
