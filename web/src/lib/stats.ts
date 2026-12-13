@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import sample from "@/data/stats.sample.json";
+import weeklySample from "@/data/weekly.sample.json";
 
 import { isLocalMode } from "./mode";
 
@@ -69,6 +70,36 @@ export function loadReviewList(env: NodeJS.ProcessEnv = process.env): ReviewItem
     return JSON.parse(raw) as ReviewItem[];
   } catch {
     return [];
+  }
+}
+
+/** agent/vault_agent/weekly.py build_weekly 결과. 날짜·기분·태그 개수만 담겨요. */
+export type WeeklyReport = {
+  week: string;
+  from: string;
+  to: string;
+  generatedAt: string;
+  notes: number;
+  prevNotes: number;
+  daysWritten: number;
+  dayFlags: number[];
+  byLevel: Record<Level, number>;
+  moods: { mood: string; count: number; prev: number }[];
+  topTags: { tag: string; count: number }[];
+  newTags: string[];
+};
+
+/**
+ * 주간 회고. 로컬 모드면 private/weekly.local.json 을 읽고, 없으면 카드를 숨겨요(null).
+ * 로컬 모드가 아니면 가짜 보관함으로 만든 샘플 한 주를 보여줘요.
+ */
+export function loadWeekly(env: NodeJS.ProcessEnv = process.env): { report: WeeklyReport; sample: boolean } | null {
+  if (!isLocalMode(env)) return { report: weeklySample as WeeklyReport, sample: true };
+  try {
+    const raw = fs.readFileSync(path.join(privateDir(env), "weekly.local.json"), "utf-8");
+    return { report: JSON.parse(raw) as WeeklyReport, sample: false };
+  } catch {
+    return null;
   }
 }
 

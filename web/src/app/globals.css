@@ -706,4 +706,50 @@ details.more[open] summary h2::before {
     margin-left: 0;
     width: 100%;
   }
+
+/* ---- 주간 회고 ---- */
+.weekly h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.weekly-range {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+
+.weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.weekly-list {
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.week-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.week-dots span {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--quiet);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+}
+
+.week-dots span.on {
+  background: var(--public);
+  color: #fff;
 }

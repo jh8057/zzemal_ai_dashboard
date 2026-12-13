@@ -3,7 +3,8 @@ import Link from "next/link";
 import PeriodCards from "./PeriodCards";
 import SiteNav from "./SiteNav";
 import { evalSummary, groupCases } from "@/lib/evaluation";
-import { LEVEL_LABEL, loadStats, type Level } from "@/lib/stats";
+import { LEVEL_LABEL, loadStats, loadWeekly, type Level } from "@/lib/stats";
+import WeeklyCard from "./WeeklyCard";
 
 const LEVELS: Level[] = ["private", "summary", "public"];
 const LEVEL_HINT: Record<Level, string> = {
@@ -15,6 +16,7 @@ const MOOD_SLOTS = 5;
 
 export default function Home() {
   const { stats, mode } = loadStats();
+  const weekly = loadWeekly();
   const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
 
   const moods = (stats.moods ?? []).slice(0, MOOD_SLOTS);
@@ -76,6 +78,8 @@ export default function Home() {
           <span className="verify-note">정답을 붙인 가짜 보관함 {evalSummary.total}개로 매 PR마다 확인</span>
         </a>
       </header>
+
+      {weekly && <WeeklyCard report={weekly.report} sample={weekly.sample} />}
 
       <PeriodCards
         byMonth={stats.byMonth}

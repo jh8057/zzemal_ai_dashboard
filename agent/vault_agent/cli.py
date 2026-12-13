@@ -42,6 +42,12 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("vault", type=Path)
     i.add_argument("--out", type=Path, help="저장할 파일 (*.local.toml 만, 이미 있으면 덮어쓰지 않아요)")
 
+    w = sub.add_parser("weekly", help="주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
+    w.add_argument("vault", type=Path)
+    w.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    w.add_argument("--week", help="그 주의 아무 날짜 YYYY-MM-DD (기본: 오늘)")
+    w.add_argument("--out", type=Path, help="*.local.json (실제 보관함) 또는 가짜 보관함일 때만 *.sample.json")
+
     t = sub.add_parser("attack", help="프롬프트 주입 평가 (가짜 공격 노트로 규칙과 모델 보정을 공격)")
     t.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     t.add_argument("--vault", type=Path, help="공격 노트를 만들 폴더 (기본은 임시 폴더)")
@@ -90,6 +96,32 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         a.out.write_text(text, encoding="utf-8")
         print(f"규칙 초안을 저장했어요: {a.out} (고친 뒤 check-rules --vault 로 확인하세요)")
+        return 0
+
+    if a.cmd == "weekly":
+        from datetime import date
+
+        from .weekly import build_weekly, describe
+
+        try:
+            day = date.fromisoformat(a.week) if a.week else date.today()
+        except ValueError:
+            print("--week 는 YYYY-MM-DD 형식이에요.", file=sys.stderr)
+            return 2
+        if a.out:
+            fake = (a.vault / "manifest.json").exists()
+            ok = a.out.name.endswith(".local.json") or (fake and a.out.name.endswith(".sample.json"))
+            if not ok:
+                print("실제 보관함 결과는 커밋되지 않는 *.local.json 으로만 저장해요.", file=sys.stderr)
+                return 2
+        rules = Rules.load(a.rules)
+        report = build_weekly(scan(a.vault, rules), day, rules.private_tags)
+        for line in describe(report):
+            print(line)
+        if a.out:
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            a.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"저장했어요: {a.out}")
         return 0
 
     if a.cmd == "attack":
