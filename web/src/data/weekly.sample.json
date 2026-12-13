@@ -1,0 +1,57 @@
+{
+  "week": "2026-W46",
+  "from": "2026-11-09",
+  "to": "2026-11-15",
+  "generatedAt": "2026-12-13T01:11:31+00:00",
+  "notes": 4,
+  "prevNotes": 5,
+  "daysWritten": 4,
+  "dayFlags": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0
+  ],
+  "byLevel": {
+    "private": 3,
+    "summary": 0,
+    "public": 1
+  },
+  "moods": [
+    {
+      "mood": "보통",
+      "count": 2,
+      "prev": 0
+    },
+    {
+      "mood": "피곤",
+      "count": 1,
+      "prev": 2
+    }
+  ],
+  "topTags": [
+    {
+      "tag": "ai-agent",
+      "count": 1
+    },
+    {
+      "tag": "dev",
+      "count": 1
+    },
+    {
+      "tag": "nextjs",
+      "count": 1
+    },
+    {
+      "tag": "web",
+      "count": 1
+    }
+  ],
+  "newTags": [
+    "nextjs",
+    "web"
+  ]
+}

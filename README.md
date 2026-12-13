@@ -72,6 +72,9 @@ python3 -m vault_agent.cli check-rules --rules rules.local.toml --vault <보관�
 python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml \
   --out ../private/stats.local.json --review-out ../private/review.local.json
 
+# 주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요). 대시보드 로컬 모드의 "이번 주" 카드가 읽어요
+python3 -m vault_agent.cli weekly ~/path/to/vault --rules rules.local.toml --out ../private/weekly.local.json
+
 # 웹 (기본: 가짜 데이터)
 cd web && npm install && npm run dev
 

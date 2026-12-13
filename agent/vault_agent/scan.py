@@ -24,6 +24,8 @@ class NoteRecord:
     has_frontmatter: bool
     mood: str | None = None
     tags: tuple[str, ...] = ()
+    # YYYY-MM-DD, 파일 이름이나 frontmatter date/created 에서 (주간 회고용)
+    day: str | None = None
 
 
 # 태그 지도에 올리는 조건: 비공개가 아닌 노트의 태그만, 최소 이만큼 나온 태그만 (드문 태그는 사람을 특정할 수 있어요)
@@ -49,17 +51,22 @@ def iter_notes(vault: Path, rules: Rules):
         yield path, rel
 
 
-def note_month(rel_path: str, fm: dict[str, object]) -> str | None:
+def note_day(rel_path: str, fm: dict[str, object]) -> str | None:
     m = DATE_IN_NAME.search(Path(rel_path).name)
     if m:
-        return f"{m.group(1)}-{m.group(2)}"
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
     for key in ("date", "created"):
         value = fm.get(key)
         if isinstance(value, str):
             m = DATE_IN_NAME.search(value)
             if m:
-                return f"{m.group(1)}-{m.group(2)}"
+                return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
     return None
+
+
+def note_month(rel_path: str, fm: dict[str, object]) -> str | None:
+    day = note_day(rel_path, fm)
+    return day[:7] if day else None
 
 
 def scan(vault: Path, rules: Rules, classifier=None) -> list[NoteRecord]:
@@ -74,7 +81,10 @@ def scan(vault: Path, rules: Rules, classifier=None) -> list[NoteRecord]:
             decision = refine(path, decision, classifier)
         mood = fm.get("mood")
         mood = mood.strip() if isinstance(mood, str) and mood.strip() else None
-        records.append(NoteRecord(rel, decision, note_month(rel, fm), bool(fm), mood=mood, tags=note_tags(fm)))
+        day = note_day(rel, fm)
+        records.append(
+            NoteRecord(rel, decision, day[:7] if day else None, bool(fm), mood=mood, tags=note_tags(fm), day=day)
+        )
     return records
 
 
