@@ -4,6 +4,8 @@
 
 A local agent that sorts a personal Obsidian vault into **private / summary / public** without sending a single note anywhere, plus a dashboard and AI tools that only ever see the aggregated numbers.
 
+![A 30-second tour of the dashboard on fake data](docs/demo.gif)
+
 ## The problem
 
 I keep years of journals and notes in Obsidian. I want an AI agent to help me understand them (how much I write, how my mood moves, which topics are growing) and to pick out notes that are safe to publish. But a journal is the last thing I want to paste into a hosted model.
@@ -22,7 +24,7 @@ Local agent (Python, standard library only)
    └─ writes aggregated stats only (counts per level, per top-level folder, per month, frequent tags, mood counts)
    ▼
 stats JSON ──► Next.js dashboard  (GitHub Pages shows the fake-data build)
-          ──► Ask window          (Gemini answers using 4 read-only stats tools, localhost only)
+          ──► Ask window          (Gemini answers using 5 read-only stats tools, localhost only)
           ──► MCP server          (same 4 tools for Claude Desktop / Claude Code)
 ```
 
@@ -70,7 +72,7 @@ The dashboard leads with one sentence (how many notes are public candidates), th
 
 ## Use it from Claude Desktop or Claude Code (MCP)
 
-The four stats tools (`get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`) are also exposed as a stdio MCP server built on the official TypeScript SDK.
+The five stats tools (`get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`, and `get_week` for the weekly review) are also exposed as a stdio MCP server built on the official TypeScript SDK.
 
 ```bash
 cd web
@@ -82,7 +84,7 @@ The tools are read-only and see only the aggregated stats, so note text and file
 
 ## Ask window
 
-`/ask` lets Gemini (`gemini-3.8-flash` by default, via function calling) answer questions about the stats with the same four tools and shows which tools it called. Because it uses my API key, it is off by default, only accepts requests from `localhost`, and is rate limited. The GitHub Pages build is static, so the page there shows a notice instead.
+`/ask` lets Gemini (`gemini-3.8-flash` by default, via function calling) answer questions about the stats with the same five tools and shows which tools it called. Because it uses my API key, it is off by default, only accepts requests from `localhost`, and is rate limited. The GitHub Pages build is static, so the page there shows a notice instead.
 
 ## Limitations
 
@@ -104,7 +106,7 @@ agent/                    Local agent (Python 3.11+, standard library only)
   vault_agent/evaluate.py   Leak / accuracy / redaction evaluation
   vault_agent/attack.py     Prompt-injection evaluation
 web/                      Next.js 16 dashboard, ask window, MCP server
-  src/lib/ask-tools.ts      The four read-only stats tools
+  src/lib/ask-tools.ts      The five read-only stats tools
   mcp/vault-mcp.ts          MCP server entry (stdio)
 .github/workflows/        CI (tests, leak + attack evaluation, build) and Pages deploy
 ```

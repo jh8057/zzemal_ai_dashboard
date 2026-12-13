@@ -4,6 +4,8 @@
 
 Obsidian에 쌓인 일기와 메모를 **원문 노출 없이** 로컬 에이전트가 분류하고, 가공한 통계만 웹 대시보드로 보여주는 프로젝트예요.
 
+![가짜 데이터로 본 대시보드 30초 둘러보기](docs/demo.gif)
+
 ## 원칙
 
 1. 원본 노트는 내 컴퓨터 밖으로 나가지 않아요. 저장소에도 올리지 않아요.
@@ -73,8 +75,15 @@ python3 -m vault_agent.cli check-rules --rules rules.local.toml --vault <보관�
 python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml \
   --out ../private/stats.local.json --review-out ../private/review.local.json
 
+# frontmatter 빈칸 찾기 (type 오타, 빠진 type·mood·날짜). 터미널엔 개수와 폴더 이름만, 노트별 목록은 private/ 에만
+python3 -m vault_agent.cli gaps ~/path/to/vault --rules rules.local.toml --out ../private/gaps.local.json
+
 # 주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요). 대시보드 로컬 모드의 "이번 주" 카드가 읽어요
 python3 -m vault_agent.cli weekly ~/path/to/vault --rules rules.local.toml --out ../private/weekly.local.json
+
+# 기록 알림: 마지막 기록 뒤 며칠 지났는지, 연속 기록, 힘든 기분이 이어지는지 (날짜와 기분만, 저장 안 해요)
+python3 -m vault_agent.cli nudge ~/path/to/vault --rules rules.local.toml --notify   # --notify 는 macOS 알림
+# 맥미니에서 매일 자동으로: scripts/macmini/ 의 launchd 템플릿 (docs/맥미니 작업 가이드.md 4-3)
 
 # 웹 (기본: 가짜 데이터)
 cd web && npm install && npm run dev
@@ -87,7 +96,7 @@ cd web && npm run dev:local
 
 ## 질문 창 (`/ask`)
 
-Gemini(기본 `gemini-3.8-flash`, 함수 호출)가 가공 통계만 조회하는 도구 4개(`web/src/lib/ask-tools.ts`: `get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`)로 답해요. 노트 본문과 파일 이름은 웹 서버에 없어서 모델도 볼 수 없고, 답 아래에 어떤 도구를 불렀는지 그대로 보여줘요.
+Gemini(기본 `gemini-3.8-flash`, 함수 호출)가 가공 통계만 조회하는 도구 5개(`web/src/lib/ask-tools.ts`: `get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`, 주간 회고를 읽는 `get_week`)로 답해요. 노트 본문과 파일 이름은 웹 서버에 없어서 모델도 볼 수 없고, 답 아래에 어떤 도구를 불렀는지 그대로 보여줘요.
 
 API 키는 공개 서버에 두지 않고, 키를 가진 내 컴퓨터(맥미니)에서만 질문 창을 써요.
 
@@ -123,7 +132,7 @@ npm run ask:eval -- --local --out ../private/ask-eval.local.json   # 실제 통�
 
 ## Claude Desktop·Claude Code에서 쓰기 (MCP)
 
-질문 창의 도구 4개를 MCP 서버(`web/mcp/vault-mcp.ts`, stdio)로도 내보내요. 웹 서버나 API 키 없이, 내 컴퓨터의 Claude Desktop이나 Claude Code가 이 서버를 직접 띄워서 "이번 달 기록 어땠어?"처럼 물을 수 있어요. 도구는 가공 통계만 읽기 때문에 노트 본문과 파일 이름은 MCP로도 나가지 않아요. 다만 돌려준 집계 숫자는 그 앱이 쓰는 모델로 전송돼요.
+질문 창의 도구 5개를 MCP 서버(`web/mcp/vault-mcp.ts`, stdio)로도 내보내요. 웹 서버나 API 키 없이, 내 컴퓨터의 Claude Desktop이나 Claude Code가 이 서버를 직접 띄워서 "이번 달 기록 어땠어?", "이번 주 어땠어?"처럼 물을 수 있어요. 도구는 가공 통계만 읽기 때문에 노트 본문과 파일 이름은 MCP로도 나가지 않아요. 다만 돌려준 집계 숫자는 그 앱이 쓰는 모델로 전송돼요.
 
 Node 22.18 이상이 필요해요(`.ts`를 바로 실행해요). 먼저 `cd web && npm install`.
 

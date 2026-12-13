@@ -4,15 +4,15 @@ import fs from "node:fs";
 import { test } from "node:test";
 
 import { ASK_TOOLS, runAskTool } from "../src/lib/ask-tools.ts";
-import type { VaultStats } from "../src/lib/stats.ts";
+import type { VaultStats, WeeklyReport } from "../src/lib/stats.ts";
 
 const stats = JSON.parse(
   fs.readFileSync(new URL("../src/data/stats.sample.json", import.meta.url), "utf-8"),
 ) as VaultStats;
 
-test("도구는 정확히 4개이고 이름이 겹치지 않아요", () => {
-  assert.equal(ASK_TOOLS.length, 4);
-  assert.equal(new Set(ASK_TOOLS.map((t) => t.name)).size, 4);
+test("도구는 정확히 5개이고 이름이 겹치지 않아요", () => {
+  assert.equal(ASK_TOOLS.length, 5);
+  assert.equal(new Set(ASK_TOOLS.map((t) => t.name)).size, 5);
   for (const t of ASK_TOOLS) assert.equal(t.input_schema.additionalProperties, false);
 });
 
@@ -61,4 +61,20 @@ test("도구 결과에는 통계에 없는 값(경로, 본문)이 생기지 않�
 
 test("모르는 도구는 예외 없이 error를 돌려줘요", () => {
   assert.ok((runAskTool(stats, "read_note", { path: "a.md" }) as { error?: string }).error);
+});
+
+const weekly = JSON.parse(
+  fs.readFileSync(new URL("../src/data/weekly.sample.json", import.meta.url), "utf-8"),
+) as WeeklyReport;
+
+test("get_week는 주간 회고를 돌려주고 기록한 요일 이름을 붙여요", () => {
+  const out = runAskTool(stats, "get_week", {}, weekly) as { notes: number; daysWrittenNames: string[]; from: string };
+  assert.equal(out.notes, weekly.notes);
+  assert.equal(out.from, weekly.from);
+  assert.equal(out.daysWrittenNames.length, weekly.dayFlags.filter(Boolean).length);
+});
+
+test("get_week는 회고가 없으면 error를 돌려줘요", () => {
+  assert.ok("error" in runAskTool(stats, "get_week", {}, null));
+  assert.ok("error" in runAskTool(stats, "get_week", {}));
 });

@@ -48,6 +48,20 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--week", help="그 주의 아무 날짜 YYYY-MM-DD (기본: 오늘)")
     w.add_argument("--out", type=Path, help="*.local.json (실제 보관함) 또는 가짜 보관함일 때만 *.sample.json")
 
+    f = sub.add_parser("gaps", help="frontmatter 빈칸 찾기 (frontmatter만 읽고, 파일은 바꾸지 않아요)")
+    f.add_argument("vault", type=Path)
+    f.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    f.add_argument("--out", type=Path, help="노트별 목록 (*.local.json 만, 경로가 들어 있어 커밋 금지)")
+
+    n = sub.add_parser("nudge", help="기록 공백·연속 기록·힘든 기분 흐름 알림 (날짜와 기분만, 파일로 저장하지 않아요)")
+    n.add_argument("vault", type=Path)
+    n.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    n.add_argument("--today", help="기준 날짜 YYYY-MM-DD (기본: 오늘)")
+    n.add_argument("--gap-days", type=int, default=3, help="마지막 기록 뒤 며칠이 지나면 알릴지 (기본 3)")
+    n.add_argument("--low-mood", action="append", help="힘든 기분으로 볼 mood 값 (여러 번 줄 수 있어요, 주면 기본 목록 대신 써요)")
+    n.add_argument("--notify", action="store_true", help="알릴 일이 있을 때만 macOS 알림 센터에 띄워요")
+    n.add_argument("--json", action="store_true", help="결과를 JSON으로 출력 (터미널에만)")
+
     t = sub.add_parser("attack", help="프롬프트 주입 평가 (가짜 공격 노트로 규칙과 모델 보정을 공격)")
     t.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     t.add_argument("--vault", type=Path, help="공격 노트를 만들 폴더 (기본은 임시 폴더)")
@@ -122,6 +136,53 @@ def main(argv: list[str] | None = None) -> int:
             a.out.parent.mkdir(parents=True, exist_ok=True)
             a.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             print(f"저장했어요: {a.out}")
+        return 0
+
+    if a.cmd == "gaps":
+        from dataclasses import asdict
+
+        from .gaps import KINDS, find_gaps, summarize_gaps
+
+        if a.out and not a.out.name.endswith(".local.json"):
+            print("노트 경로가 들어 있어서 커밋되지 않는 *.local.json 으로만 저장해요.", file=sys.stderr)
+            return 2
+        gaps = find_gaps(a.vault, Rules.load(a.rules))
+        summary = summarize_gaps(gaps)
+        print(f"속성을 채우면 좋은 노트 {summary['notes']}개 (제안 있음 {summary['withSuggestion']}개)")
+        for kind, label in KINDS.items():
+            n = summary["byKind"][kind]
+            if n:
+                where = ", ".join(summary["topFolders"].get(kind, []))
+                print(f"- {label}: {n}개 ({where})")
+        if a.out:
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            a.out.write_text(json.dumps([asdict(g) for g in gaps], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"노트별 목록을 저장했어요: {a.out}")
+        return 0
+
+    if a.cmd == "nudge":
+        import subprocess
+        from datetime import date
+
+        from .nudge import LOW_MOODS, build_nudge, osascript_args
+
+        try:
+            today = date.fromisoformat(a.today) if a.today else date.today()
+        except ValueError:
+            print("--today 는 YYYY-MM-DD 형식이에요.", file=sys.stderr)
+            return 2
+        lows = frozenset(a.low_mood) if a.low_mood else LOW_MOODS
+        result = build_nudge(scan(a.vault, Rules.load(a.rules)), today, a.gap_days, lows)
+        if a.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            for line in result["messages"]:
+                print(line)
+        if a.notify and result["nudge"]:
+            if sys.platform != "darwin":
+                print("알림은 macOS에서만 띄울 수 있어요.", file=sys.stderr)
+            else:
+                subprocess.run(osascript_args("기록 알림", " ".join(result["messages"])), check=False)
         return 0
 
     if a.cmd == "attack":
