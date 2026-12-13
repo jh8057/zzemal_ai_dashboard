@@ -65,7 +65,7 @@ python3 -m pytest -q
 
 # 2. Build stats and open the dashboard
 python3 -m vault_agent.cli stats /tmp/fake-vault --out /tmp/stats.json --source sample
-cd ../web && npm install && npm run dev                # http://localhost:3000
+cd ../web && npm install && npm run dev                # http://localhost:3000 (intro), /dashboard
 ```
 
 The dashboard leads with one sentence (how many notes are public candidates), then when and what you wrote, mood over time, and the verification numbers. Details are folded under "자세히 보기" (show more). The UI is in Korean.
