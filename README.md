@@ -75,6 +75,9 @@ python3 -m vault_agent.cli check-rules --rules rules.local.toml --vault <보관�
 python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml \
   --out ../private/stats.local.json --review-out ../private/review.local.json
 
+# frontmatter 빈칸 찾기 (type 오타, 빠진 type·mood·날짜). 터미널엔 개수와 폴더 이름만, 노트별 목록은 private/ 에만
+python3 -m vault_agent.cli gaps ~/path/to/vault --rules rules.local.toml --out ../private/gaps.local.json
+
 # 주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요). 대시보드 로컬 모드의 "이번 주" 카드가 읽어요
 python3 -m vault_agent.cli weekly ~/path/to/vault --rules rules.local.toml --out ../private/weekly.local.json
 
