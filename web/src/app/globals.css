@@ -609,7 +609,7 @@ h3 {
   gap: var(--space-3);
 }
 
-.mini-tiles > div {
+.mini-tiles > * {
   display: grid;
   gap: 2px;
   padding: var(--space-3);
@@ -986,4 +986,145 @@ details.more[open] summary h2::before {
     grid-template-columns: 1fr;
     gap: 0;
   }
+}
+
+/* ---- 노트 목록 ---- */
+.page-title {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-2);
+}
+
+.page-title small {
+  font-size: var(--text-md);
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.chips:empty {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  color: var(--ink);
+  background: var(--card);
+  text-decoration: none;
+}
+
+.chip .dot {
+  margin-right: 0;
+}
+
+.chip.on,
+.chip[aria-current="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+.note-list {
+  list-style: none;
+  display: grid;
+}
+
+.note-row {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.note-row:last-child {
+  border-bottom: 0;
+}
+
+.note-day {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.note-path {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--quiet);
+}
+
+.note-meta a {
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+.note-meta a:hover {
+  color: var(--accent);
+}
+
+.note-level {
+  display: inline-flex;
+  align-items: center;
+}
+
+.note-flag {
+  color: var(--summary);
+}
+
+.more-button {
+  font: inherit;
+  font-size: var(--text-sm);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* 대시보드 숫자에서 노트 목록으로 가는 링크 */
+.drill {
+  color: inherit;
+  text-decoration: none;
+}
+
+.drill:hover {
+  color: var(--accent);
+}
+
+a.row:hover > span:first-child,
+a.month:hover > span:last-child {
+  color: var(--accent);
+}
+
+a.row,
+a.month {
+  color: inherit;
+  text-decoration: none;
 }

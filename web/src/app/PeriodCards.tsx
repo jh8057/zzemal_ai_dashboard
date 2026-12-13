@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import {
@@ -13,6 +14,7 @@ import {
   type MonthMoods,
   type Range,
 } from "@/lib/period";
+import { notesHref } from "@/lib/notes";
 
 type Props = {
   byMonth: MonthCount[];
@@ -104,14 +106,19 @@ export default function PeriodCards({ byMonth, moodByMonth, moods, tagsCard }: P
           </p>
           <div className="months">
             {months.map((m) => (
-              <div className="month" key={m.month} title={`${formatMonth(m.month)} ${m.count}개`}>
+              <Link
+                className="month"
+                key={m.month}
+                href={notesHref({ month: m.month })}
+                title={`${formatMonth(m.month)} ${m.count}개 · 눌러서 노트 보기`}
+              >
                 <span className="month-num">{m.count}</span>
                 <div
                   className={`bar ${summary.busiest?.month === m.month ? "peak" : ""}`}
                   style={{ height: `${(m.count / maxMonth) * 110}px` }}
                 />
                 <span>{m.month.slice(2).replace("-", ".")}</span>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -131,17 +138,17 @@ export default function PeriodCards({ byMonth, moodByMonth, moods, tagsCard }: P
           </p>
           <div className="legend">
             {moods.map((m, i) => (
-              <span key={m}>
+              <Link key={m} className="drill" href={notesHref({ mood: m })}>
                 <span className="dot" style={{ background: moodColor(i) }} />
                 {m}
-              </span>
+              </Link>
             ))}
           </div>
           {moodRows.length === 0 && <p className="note">이 기간에는 기분 기록이 없어요.</p>}
           {moodRows.map((row) => {
             const total = moods.reduce((sum, m) => sum + (row.counts[m] ?? 0), 0);
             return (
-              <div className="row" key={row.month}>
+              <Link className="row" key={row.month} href={notesHref({ month: row.month })}>
                 <span>{row.month}</span>
                 <div className="segments">
                   {moods.map((m, i) =>
@@ -155,7 +162,7 @@ export default function PeriodCards({ byMonth, moodByMonth, moods, tagsCard }: P
                   )}
                 </div>
                 <span className="num">{total}</span>
-              </div>
+              </Link>
             );
           })}
         </section>

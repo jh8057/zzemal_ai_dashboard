@@ -1,0 +1,1713 @@
+[
+  {
+    "path": "02-Notes/투자 기록/2026-11-28 매매 01.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-11-28",
+    "month": "2026-11",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-28.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-28",
+    "month": "2026-11",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-22.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-22",
+    "month": "2026-11",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-21.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-21",
+    "month": "2026-11",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-11-19 LangGraph 상태 관리 09.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-11-19",
+    "month": "2026-11",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "langgraph"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-19.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-19",
+    "month": "2026-11",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-11-18 RAG 청크 크기 실험 07.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-11-18",
+    "month": "2026-11",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "eval",
+      "rag"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-18.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-18",
+    "month": "2026-11",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-17.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-17",
+    "month": "2026-11",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-14.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-14",
+    "month": "2026-11",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-12.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-12",
+    "month": "2026-11",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-11-11 Next.js 캐시 05.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-11-11",
+    "month": "2026-11",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "nextjs",
+      "web"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-09.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-09",
+    "month": "2026-11",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-08.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-08",
+    "month": "2026-11",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-07.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-07",
+    "month": "2026-11",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-11-06 매매 06.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-11-06",
+    "month": "2026-11",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-04.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-04",
+    "month": "2026-11",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-11-03.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-11-03",
+    "month": "2026-11",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-10-30 RAG 청크 크기 실험 15.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-10-30",
+    "month": "2026-10",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "eval",
+      "rag"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-30.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-30",
+    "month": "2026-10",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-29.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-29",
+    "month": "2026-10",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-28.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-28",
+    "month": "2026-10",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-27.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-27",
+    "month": "2026-10",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-26.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-26",
+    "month": "2026-10",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-22.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-22",
+    "month": "2026-10",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-10-21 LangGraph 상태 관리 04.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-10-21",
+    "month": "2026-10",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "langgraph"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-10-20 매매 03.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-10-20",
+    "month": "2026-10",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-20.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-20",
+    "month": "2026-10",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-10-19 RAG 청크 크기 실험 13.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-10-19",
+    "month": "2026-10",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "eval",
+      "rag"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-19.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-19",
+    "month": "2026-10",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-18.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-18",
+    "month": "2026-10",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-17.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-17",
+    "month": "2026-10",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-15.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-15",
+    "month": "2026-10",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-12.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-12",
+    "month": "2026-10",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-09.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-09",
+    "month": "2026-10",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-10-07 매매 05.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-10-07",
+    "month": "2026-10",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-05.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-05",
+    "month": "2026-10",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-10-04 매매 10.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-10-04",
+    "month": "2026-10",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-04.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-04",
+    "month": "2026-10",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-10-01.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-10-01",
+    "month": "2026-10",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-29.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-29",
+    "month": "2026-09",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-09-28 LangGraph 상태 관리 10.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-09-28",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "langgraph"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-09-27 매매 09.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-09-27",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-26.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-26",
+    "month": "2026-09",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-25.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-25",
+    "month": "2026-09",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-09-24 LangGraph 상태 관리 02.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-09-24",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "langgraph"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-09-23 Next.js 캐시 12.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-09-23",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "nextjs",
+      "web"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-23.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-23",
+    "month": "2026-09",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-22.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-22",
+    "month": "2026-09",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-20.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-20",
+    "month": "2026-09",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-18.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-18",
+    "month": "2026-09",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-17.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-17",
+    "month": "2026-09",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-09-14 회고.md",
+    "folder": "Dev-Journal",
+    "level": "private",
+    "day": "2026-09-14",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-09-13 도구 호출 재시도 11.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-09-13",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "tool-use"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-13.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-13",
+    "month": "2026-09",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-11.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-11",
+    "month": "2026-09",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-10.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-10",
+    "month": "2026-09",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-09-09 매매 04.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-09-09",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-09-09 매매 02.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-09-09",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-08.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-08",
+    "month": "2026-09",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-09-07 매매 08.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-09-07",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-07.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-07",
+    "month": "2026-09",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-06.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-06",
+    "month": "2026-09",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-05.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-05",
+    "month": "2026-09",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-09-04 LangGraph 상태 관리 03.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-09-04",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "langgraph"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-04.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-04",
+    "month": "2026-09",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-09-03 LangGraph 상태 관리 17.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-09-03",
+    "month": "2026-09",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "langgraph"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-09-03.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-09-03",
+    "month": "2026-09",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-30.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-30",
+    "month": "2026-08",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-29.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-29",
+    "month": "2026-08",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-28.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-28",
+    "month": "2026-08",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/투자 기록/2026-08-27 매매 07.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": "2026-08-27",
+    "month": "2026-08",
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-27.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-27",
+    "month": "2026-08",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-08-24 RAG 청크 크기 실험 18.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-08-24",
+    "month": "2026-08",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "eval",
+      "rag"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-24.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-24",
+    "month": "2026-08",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-23.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-23",
+    "month": "2026-08",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-19.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-19",
+    "month": "2026-08",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-17.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-17",
+    "month": "2026-08",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-16.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-16",
+    "month": "2026-08",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-08-15 RAG 청크 크기 실험 16.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-08-15",
+    "month": "2026-08",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "eval",
+      "rag"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-14.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-14",
+    "month": "2026-08",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-13.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-13",
+    "month": "2026-08",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-08-11 도구 호출 재시도 06.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-08-11",
+    "month": "2026-08",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "tool-use"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-08-09 Next.js 캐시 08.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-08-09",
+    "month": "2026-08",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "nextjs",
+      "web"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-09.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-09",
+    "month": "2026-08",
+    "mood": "피곤",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-08-08 RAG 청크 크기 실험 01.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-08-08",
+    "month": "2026-08",
+    "mood": null,
+    "tags": [
+      "ai-agent",
+      "dev",
+      "eval",
+      "rag"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-08.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-08",
+    "month": "2026-08",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-07.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-07",
+    "month": "2026-08",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "Dev-Journal/2026-08-06 도구 호출 재시도 14.md",
+    "folder": "Dev-Journal",
+    "level": "public",
+    "day": "2026-08-06",
+    "month": "2026-08",
+    "mood": null,
+    "tags": [
+      "agent",
+      "ai-agent",
+      "dev",
+      "tool-use"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-06.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-06",
+    "month": "2026-08",
+    "mood": "보통",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-04.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-04",
+    "month": "2026-08",
+    "mood": "좋음",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-03.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-03",
+    "month": "2026-08",
+    "mood": "우울",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "01-Daily/2026-08-01.md",
+    "folder": "01-Daily",
+    "level": "private",
+    "day": "2026-08-01",
+    "month": "2026-08",
+    "mood": "설렘",
+    "tags": [
+      "가족",
+      "일기"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "루트 원본.md",
+    "folder": "(루트)",
+    "level": "private",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "needs_review",
+    "hasFrontmatter": false
+  },
+  {
+    "path": "Random/메모.md",
+    "folder": "Random",
+    "level": "private",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "needs_review",
+    "hasFrontmatter": false
+  },
+  {
+    "path": "06-Book-Reviews/가짜 책 E.md",
+    "folder": "06-Book-Reviews",
+    "level": "private",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "book",
+      "private"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "06-Book-Reviews/가짜 책 D.md",
+    "folder": "06-Book-Reviews",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "book"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "06-Book-Reviews/가짜 책 C.md",
+    "folder": "06-Book-Reviews",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "book"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "06-Book-Reviews/가짜 책 B.md",
+    "folder": "06-Book-Reviews",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "book"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "06-Book-Reviews/가짜 책 A.md",
+    "folder": "06-Book-Reviews",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "book"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 08.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 07.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 06.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 05.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 04.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 03.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 02.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "03-Projects/가짜 게임/결정 기록/결정 01.md",
+    "folder": "03-Projects",
+    "level": "summary",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": "conflict",
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/연봉 협상 메모.md",
+    "folder": "02-Notes",
+    "level": "private",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev",
+      "private"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/에이전트 평가 지표.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "agent",
+      "dev",
+      "eval"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/도구 호출 재시도.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "agent",
+      "dev",
+      "tool-use"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 10.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 09.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 08.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 07.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 06.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 05.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 04.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 03.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 02.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/개인정보 평가 01.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/frontmatter 없음.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [],
+    "review": null,
+    "hasFrontmatter": false
+  },
+  {
+    "path": "02-Notes/개발/RAG 청크 크기 실험.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev",
+      "eval",
+      "rag"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/Next.js 캐시.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "dev",
+      "nextjs",
+      "web"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  },
+  {
+    "path": "02-Notes/개발/LangGraph 상태 관리.md",
+    "folder": "02-Notes",
+    "level": "public",
+    "day": null,
+    "month": null,
+    "mood": null,
+    "tags": [
+      "agent",
+      "dev",
+      "langgraph"
+    ],
+    "review": null,
+    "hasFrontmatter": true
+  }
+]
