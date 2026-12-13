@@ -38,6 +38,10 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     e.add_argument("--out", type=Path, help="대시보드용 요약 JSON (노트 경로 없이 숫자만)")
 
+    i = sub.add_parser("init", help="폴더 이름만 보고 규칙 초안 만들기 (파일은 열지 않아요, public은 제안하지 않아요)")
+    i.add_argument("vault", type=Path)
+    i.add_argument("--out", type=Path, help="저장할 파일 (*.local.toml 만, 이미 있으면 덮어쓰지 않아요)")
+
     w = sub.add_parser("weekly", help="주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
     w.add_argument("vault", type=Path)
     w.add_argument("--rules", type=Path, default=DEFAULT_RULES)
@@ -66,6 +70,33 @@ def main(argv: list[str] | None = None) -> int:
         errors = sum(i.severity == "error" for i in issues)
         print(f"규칙 검사: 오류 {errors}개, 확인 {len(issues) - errors}개 ({a.rules})")
         return 1 if errors else 0
+
+    if a.cmd == "init":
+        from .check import check_raw
+        from .init import propose, render
+
+        if not a.vault.is_dir():
+            print(f"보관함 폴더가 아니에요: {a.vault}", file=sys.stderr)
+            return 2
+        text = render(propose(a.vault))
+        import tomllib
+
+        errors = [i for i in check_raw(tomllib.loads(text)) if i.severity == "error"]
+        if errors:  # 초안 생성기 버그를 막는 안전장치
+            print("초안이 규칙 검사를 통과하지 못했어요: " + "; ".join(e.message for e in errors), file=sys.stderr)
+            return 1
+        if not a.out:
+            print(text)
+            return 0
+        if not a.out.name.endswith(".local.toml"):
+            print("실제 규칙은 커밋되지 않는 *.local.toml 로만 저장해요.", file=sys.stderr)
+            return 2
+        if a.out.exists():
+            print(f"이미 있어서 덮어쓰지 않았어요: {a.out}", file=sys.stderr)
+            return 2
+        a.out.write_text(text, encoding="utf-8")
+        print(f"규칙 초안을 저장했어요: {a.out} (고친 뒤 check-rules --vault 로 확인하세요)")
+        return 0
 
     if a.cmd == "weekly":
         from datetime import date

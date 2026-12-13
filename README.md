@@ -67,7 +67,8 @@ python3 -m vault_agent.cli attack --llm <모델 이름>   # 맥미니에서 실�
 cd agent && python3 -m vault_agent.cli stats /tmp/fake-vault --out ../web/src/data/stats.sample.json --source sample
 
 # 실제 보관함 (로컬에서만, 결과 파일은 커밋 금지)
-cp rules.example.toml rules.local.toml   # 내 폴더에 맞게 고치기
+python3 -m vault_agent.cli init <보관함 경로> --out rules.local.toml   # 폴더 이름만 보고 규칙 초안 만들기 (파일은 안 열고, public은 제안하지 않아요)
+# 또는: cp rules.example.toml rules.local.toml 후 직접 고치기
 python3 -m vault_agent.cli check-rules --rules rules.local.toml --vault <보관함 경로>   # 오타, 빠진 폴더 규칙 확인 (경로만 보고 터미널에만 출력)
 python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml \
   --out ../private/stats.local.json --review-out ../private/review.local.json
