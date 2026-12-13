@@ -20,7 +20,7 @@ export const SYSTEM_PROMPT = `당신은 개인 노트 보관함의 "가공된 �
 - 쓸 수 있는 정보는 도구 4개(get_overview, get_folders, get_monthly_activity, get_topics)의 결과뿐이에요. 노트 본문, 제목, 파일 이름은 이 시스템 어디에도 없어요.
 - 숫자는 반드시 도구로 확인한 값만 말해요. 도구로 알 수 없는 것(특정 노트 내용, 개인의 사생활 추측 등)은 알 수 없다고 짧게 말해요.
 - 감정(mood)과 태그 통계로 개인의 상태를 진단하거나 단정하지 말고, 숫자가 보여주는 흐름만 설명해요.
-- 한국어로 3~6문장, 마크다운 없이 평문으로 답해요.`;
+- 한국어 "~해요"체로 3~6문장, 마크다운 없이 평문으로 답해요. "~합니다"체는 쓰지 않아요.`;
 
 export type ToolTrace = { name: string; input: unknown; output: Record<string, unknown> };
 export type AskResult = { answer: string; trace: ToolTrace[]; stopReason: string; model: string };
