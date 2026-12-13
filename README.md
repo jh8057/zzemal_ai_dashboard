@@ -1,6 +1,6 @@
 # 개인 데이터 에이전트 대시보드
 
-[English](README.en.md)
+[English](README.en.md) · [사례 글](docs/case-study.md)
 
 Obsidian에 쌓인 일기와 메모를 **원문 노출 없이** 로컬 에이전트가 분류하고, 가공한 통계만 웹 대시보드로 보여주는 프로젝트예요.
 
