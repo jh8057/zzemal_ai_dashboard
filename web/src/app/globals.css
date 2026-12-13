@@ -392,8 +392,8 @@ h3 {
 
 @media (max-width: 640px) {
   .guarantee {
-  grid-template-columns: 1fr;
-  gap: 2px;
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 }
 
@@ -658,27 +658,27 @@ details.more[open] summary h2::before {
 
 @media (max-width: 640px) {
   main {
-  padding-top: var(--space-6);
+    padding-top: var(--space-6);
   }
 
   .hero h1 {
-  font-size: var(--text-2xl);
+    font-size: var(--text-2xl);
   }
 
   .level-num {
-  font-size: var(--text-xl);
+    font-size: var(--text-xl);
   }
 
   .level-hint {
-  display: none;
+    display: none;
   }
 
   .row {
-  grid-template-columns: 96px 1fr 32px;
+    grid-template-columns: 96px 1fr 32px;
   }
 
   .site-name {
-  display: none;
+    display: none;
   }
 }
 
@@ -736,8 +736,8 @@ details.more[open] summary h2::before {
 
 @media (max-width: 640px) {
   .period-total {
-  margin-left: 0;
-  width: 100%;
+    margin-left: 0;
+    width: 100%;
   }
 }
 
@@ -869,8 +869,8 @@ details.more[open] summary h2::before {
 
 @media (max-width: 640px) {
   .action {
-  grid-template-columns: 1fr;
-  gap: var(--space-1);
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
   }
 }
 
