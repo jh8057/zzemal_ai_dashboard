@@ -1,11 +1,11 @@
 /**
- * 질문 창 에이전트가 쓸 수 있는 조회 도구 4개.
+ * 질문 창 에이전트가 쓸 수 있는 조회 도구 5개.
  * 모두 이미 가공된 통계(VaultStats)만 읽어요. 노트 본문, 파일 이름, 경로는 여기 없어서 꺼낼 수도 없어요.
  * 이 파일은 Next와 Node 테스트(node --test) 양쪽에서 쓰여서 타입 말고는 다른 모듈을 가져오지 않아요.
  */
-import type { Level, VaultStats } from "./stats.ts";
+import type { Level, VaultStats, WeeklyReport } from "./stats.ts";
 
-export type AskToolName = "get_overview" | "get_folders" | "get_monthly_activity" | "get_topics";
+export type AskToolName = "get_overview" | "get_folders" | "get_monthly_activity" | "get_topics" | "get_week";
 
 export type AskToolDef = {
   name: AskToolName;
@@ -66,6 +66,12 @@ export const ASK_TOOLS: AskToolDef[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "get_week",
+    description:
+      "가장 최근 주간 회고(월~일). 그 주 노트 수와 지난주 노트 수, 기록한 날 수와 요일, 기분(mood)별 개수와 지난주 개수, 많이 나온 태그, 지난 4주에 없다가 새로 나온 태그를 돌려줘요. 주간 회고를 아직 만들지 않았으면 error를 돌려줘요.",
+    input_schema: { type: "object", properties: {}, additionalProperties: false },
+  },
 ];
 
 function clampInt(value: unknown, min: number, max: number, fallback: number): number {
@@ -82,7 +88,12 @@ function pct(n: number, total: number): number {
 }
 
 /** 도구 하나를 실행해요. 모르는 도구나 이상한 입력은 예외 대신 error 필드로 돌려줘요. */
-export function runAskTool(stats: VaultStats, name: string, input: unknown): Record<string, unknown> {
+export function runAskTool(
+  stats: VaultStats,
+  name: string,
+  input: unknown,
+  weekly?: WeeklyReport | null,
+): Record<string, unknown> {
   const args = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   switch (name) {
     case "get_overview":
@@ -128,6 +139,18 @@ export function runAskTool(stats: VaultStats, name: string, input: unknown): Rec
         tags: (stats.tags ?? []).slice(0, limit),
         tagPairs: (stats.tagLinks ?? []).slice(0, limit),
         moods: stats.moods ?? [],
+      };
+    }
+    case "get_week": {
+      if (!weekly) {
+        return { error: "주간 회고가 아직 없어요. 맥미니에서 vault-agent weekly 를 실행하면 생겨요." };
+      }
+      const { generatedAt, ...rest } = weekly;
+      const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
+      return {
+        ...rest,
+        daysWrittenNames: weekdays.filter((_, i) => weekly.dayFlags?.[i]),
+        generatedAt,
       };
     }
     default:

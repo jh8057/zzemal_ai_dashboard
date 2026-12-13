@@ -12,7 +12,7 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 
 import { createVaultMcpServer } from "../src/lib/mcp-server.ts";
 import { isLocalMode } from "../src/lib/mode.ts";
-import type { VaultStats } from "../src/lib/stats.ts";
+import type { VaultStats, WeeklyReport } from "../src/lib/stats.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const samplePath = path.join(here, "..", "src", "data", "stats.sample.json");
@@ -31,8 +31,21 @@ function load(): { stats: VaultStats; label: string } {
   }
 }
 
+/** 주간 회고: 로컬 모드면 private/weekly.local.json (없으면 null), 아니면 가짜 데이터의 한 주. */
+function loadWeekly(): WeeklyReport | null {
+  const file = isLocalMode(process.env)
+    ? path.join(privateDir, "weekly.local.json")
+    : path.join(here, "..", "src", "data", "weekly.sample.json");
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf-8")) as WeeklyReport;
+  } catch {
+    return null;
+  }
+}
+
 const { stats, label } = load();
-serveStdio(() => createVaultMcpServer(stats), {
+const weekly = loadWeekly();
+serveStdio(() => createVaultMcpServer(stats, weekly), {
   onerror: (err) => console.error(`[vault-stats] ${err.message}`),
 });
 console.error(`[vault-stats] MCP 서버 시작, 데이터: ${label}`);

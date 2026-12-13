@@ -29,7 +29,7 @@ Obsidian에 쌓인 일기와 메모를 로컬 에이전트가 경로와 속성�
 
 **3. 밖으로 나가는 건 집계뿐.** 웹으로 가는 파일은 단계별·최상위 폴더별·월별 개수, 두 번 이상 나온 태그, 월별 기분 개수뿐이에요. 드문 태그는 사람을 특정할 수 있어서 빼요.
 
-**4. AI 질문 창은 도구 4개로만.** 모델에 통계 JSON을 통째로 주지 않고 `get_overview`, `get_folders`, `get_monthly_activity`, `get_topics` 네 도구만 줬어요. 답 아래에 어떤 도구를 불렀는지 그대로 보여줘요. 같은 도구를 MCP 서버로도 내보내서 Claude Desktop·Claude Code에서도 물을 수 있어요.
+**4. AI 질문 창은 조회 도구로만.** 모델에 통계 JSON을 통째로 주지 않고 `get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`, 주간 회고를 읽는 `get_week` 다섯 도구만 줬어요. 답 아래에 어떤 도구를 불렀는지 그대로 보여줘요. 같은 도구를 MCP 서버로도 내보내서 Claude Desktop·Claude Code에서도 물을 수 있어요.
 
 **5. API 키는 공개 서버에 두지 않기.** 처음에는 서버 환경 변수에 키를 두고 배포하려 했어요. 그러면 공개 페이지를 여는 누구나 내 키로 질문할 수 있어요. 그래서 배포판(GitHub Pages)은 정적 파일만 두고, 질문 창은 키가 있는 맥미니의 `localhost`에서만 열리게 했어요. 요청 수 제한도 걸었어요. 이후 모델은 사용자 결정으로 Gemini API로 바꿨고, 도구 정의는 그대로 재사용했어요.
 

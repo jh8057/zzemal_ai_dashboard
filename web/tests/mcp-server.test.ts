@@ -65,14 +65,14 @@ test("initialize에 서버 이름과 tools 기능을 알려줘요", async () => 
   }
 });
 
-test("tools/list는 읽기 전용 도구 4개를 돌려줘요", async () => {
+test("tools/list는 읽기 전용 도구 5개를 돌려줘요", async () => {
   const s = await connect();
   try {
     const r = await s.request("tools/list");
     const tools = r.result?.tools as { name: string; inputSchema: { type: string }; annotations?: { readOnlyHint?: boolean } }[];
     assert.deepEqual(
       tools.map((t) => t.name).sort(),
-      ["get_folders", "get_monthly_activity", "get_overview", "get_topics"],
+      ["get_folders", "get_monthly_activity", "get_overview", "get_topics", "get_week"],
     );
     for (const t of tools) {
       assert.equal(t.inputSchema.type, "object");
@@ -112,6 +112,20 @@ test("스키마에 없는 인자는 거절해요", async () => {
     const r = await s.request("tools/call", { name: "get_overview", arguments: { path: "/etc" } });
     const rejected = r.error !== undefined || r.result?.isError === true;
     assert.ok(rejected, JSON.stringify(r));
+  } finally {
+    s.stop();
+  }
+});
+
+test("tools/call get_week는 샘플 주간 회고를 돌려줘요", async () => {
+  const s = await connect();
+  try {
+    const r = await s.request("tools/call", { name: "get_week", arguments: {} });
+    const content = r.result?.content as { type: string; text: string }[];
+    const out = JSON.parse(content[0].text) as { week: string; notes: number };
+    assert.match(out.week, /^\d{4}-W\d{2}$/);
+    assert.ok(out.notes >= 0);
+    assert.notEqual(r.result?.isError, true);
   } finally {
     s.stop();
   }
