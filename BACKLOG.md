@@ -6,7 +6,7 @@
 2026-12-12 사용자 확정: 공개 홍보는 하지 않고 포트폴리오용으로 둬요.
 - 올린 PR: MCP 서버 #25, 프롬프트 주입 평가 #26, 영어 README #27. 공유용 미리보기는 #24에서 끝남.
 - 올린 PR (2026-12-13): 질문 창 평가 세트 #30, 기간 필터 #31, `vault-agent init` #32, 주간 회고 #33, 사례 글 #34.
-- 올린 PR (2026-12-13 두 번째): pipx 설치 #35, frontmatter 빈칸 점검 `gaps` #37, 질문 창·MCP 주간 회고 도구 `get_week` #38, 기록 알림 `nudge`와 맥미니 launchd 템플릿 #39, 데모 GIF·주간 카드 CSS 고침(이 PR).
+- 올린 PR (2026-12-13 두 번째): frontmatter 빈칸 점검 `gaps` #37, 질문 창·MCP 주간 회고 도구 `get_week` #38, 기록 알림 `nudge`와 맥미니 launchd 템플릿 #39, 데모 GIF·주간 카드 CSS 고침(이 PR).
 - [ ] 데모 GIF 다시 녹화 (대시보드 '지금 할 일' 카드 #36 머지 뒤)
 - [ ] 도메인 연결 (GitHub Pages 배포 뒤, 원하면)
 
@@ -19,7 +19,6 @@
 - [ ] 질문 창 평가 세트 실제 점수: `npm run ask:eval` (샘플), 필요하면 `--local` (#30 머지 뒤)
 - [ ] `vault-agent init`으로 초안을 만들어 지금 `rules.local.toml`과 비교 (#32 머지 뒤, 결과는 화면에만)
 - [ ] 주간 회고: `weekly --out ../private/weekly.local.json` 후 `npm run dev:local`에서 이번 주 카드 확인 (#33 머지 뒤)
-- [ ] `pipx install` 로 맥미니에 `vault-agent` 명령 설치 후 `vault-agent --version` 확인 (#35 머지 뒤)
 - [ ] `gaps`로 frontmatter 빈칸 확인, 결과는 화면에만 (#37 머지 뒤)
 - [ ] 질문 창·MCP에서 "이번 주 어땠어?"로 `get_week` 확인 (#38 머지 뒤, weekly.local.json 필요)
 - [ ] `scripts/macmini/run-daily.sh`를 손으로 한 번 돌린 뒤 launchd 등록 (#39 머지 뒤, 가이드 4-3)
