@@ -23,6 +23,14 @@ jobs:
       - run: pip install pytest
       - name: pytest
         run: python -m pytest -q
+      - name: 패키지 설치 확인 (pipx 와 같은 방식으로 설치해서 실행)
+        run: |
+          python -m venv "$RUNNER_TEMP/pkg"
+          "$RUNNER_TEMP/pkg/bin/pip" install -q .
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/pkg/bin/vault-agent" --version
+          "$RUNNER_TEMP/pkg/bin/vault-agent" check-rules
+          "$RUNNER_TEMP/pkg/bin/vault-agent" attack > /dev/null
       - name: 규칙 파일 검사
         run: python -m vault_agent.cli check-rules
       - name: 유출 평가 (leaks 0이 아니면 실패)

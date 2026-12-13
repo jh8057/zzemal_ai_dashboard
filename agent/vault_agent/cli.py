@@ -10,11 +10,22 @@ from .fake_vault import generate
 from .rules import Rules
 from .scan import build_review_list, build_stats, scan
 
-DEFAULT_RULES = Path(__file__).resolve().parent.parent / "rules.example.toml"
+# 패키지에 들어 있는 예시 규칙 (저장소에서는 agent/rules.example.toml 을 가리키는 링크)
+DEFAULT_RULES = Path(__file__).resolve().parent / "rules.example.toml"
+
+
+def _version() -> str:
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        return version("vault-agent")
+    except PackageNotFoundError:
+        return "dev"
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="vault-agent")
+    p.add_argument("--version", action="version", version=f"%(prog)s {_version()}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     g = sub.add_parser("fake", help="가짜 보관함 만들기")

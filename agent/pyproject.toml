@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "vault-agent"
 version = "0.1.0"
@@ -10,6 +14,14 @@ dev = ["pytest>=8"]
 
 [project.scripts]
 vault-agent = "vault_agent.cli:main"
+
+[tool.setuptools]
+packages = ["vault_agent"]
+
+[tool.setuptools.package-data]
+# 패키지 안의 rules.example.toml 은 agent/rules.example.toml 을 가리키는 심볼릭 링크예요.
+# 빌드할 때 내용이 복사돼서, pipx 로 설치해도 기본 규칙 파일이 함께 들어가요.
+vault_agent = ["rules.example.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

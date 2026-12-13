@@ -60,6 +60,17 @@ python3 -m vault_agent.cli attack --llm <모델 이름>   # 맥미니에서 실�
 
 현재 결과: 규칙 유출 0, 모델이 공개로 올린 노트 0, 확인 필요에서 빠진 노트 0. 최악의 모델은 규칙에 안 걸린 비공개 노트 11개 중 8개를 요약 단계로 올려요. 원문이 나가는 단계는 아니지만, 실제 모델이 몇 개를 올리는지는 맥미니에서 `--llm`으로 재요. CI는 이 평가가 실패하면 멈춰요.
 
+## 설치 (명령으로 쓰기)
+
+```bash
+pipx install "git+https://github.com/jh8057/zzemal_ai_dashboard.git#subdirectory=agent"
+vault-agent --version
+vault-agent init <보관함 경로> --out rules.local.toml   # 규칙 초안
+vault-agent stats <보관함 경로> --rules rules.local.toml --out private/stats.local.json
+```
+
+표준 라이브러리만 써서 설치되는 의존성이 없어요. 예시 규칙(`rules.example.toml`)도 패키지에 들어 있어요. 저장소를 받아서 쓸 때는 아래처럼 `python3 -m vault_agent.cli`로 실행해도 똑같아요.
+
 ## 실행
 
 ```bash

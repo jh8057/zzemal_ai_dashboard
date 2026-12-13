@@ -24,3 +24,8 @@ next-env.d.ts
 
 # 예시 파일은 커밋해요(값 없음).
 !.env.example
+
+# Python 패키지 빌드
+build/
+*.egg-info/
+dist/

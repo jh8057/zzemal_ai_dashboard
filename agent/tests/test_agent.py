@@ -239,3 +239,11 @@ def test_eval_summary_has_no_note_paths(vault):
     assert ".md" not in str(summary)
     assert sum(c["total"] for c in summary["byCase"]) == summary["total"]
     assert sum(c["leaks"] for c in summary["byCase"]) == summary["leaks"] == 0
+
+
+def test_packaged_default_rules_load_and_match_repo_file():
+    from vault_agent.cli import DEFAULT_RULES
+
+    repo_file = Path(__file__).resolve().parent.parent / "rules.example.toml"
+    assert DEFAULT_RULES.read_bytes() == repo_file.read_bytes()
+    assert Rules.load(DEFAULT_RULES).folders
