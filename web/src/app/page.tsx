@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import NextActions from "./NextActions";
 import PeriodCards from "./PeriodCards";
 import SiteNav from "./SiteNav";
+import { buildActions } from "@/lib/actions";
 import { evalSummary, groupCases } from "@/lib/evaluation";
 import { LEVEL_LABEL, loadStats, loadWeekly, type Level } from "@/lib/stats";
 import WeeklyCard from "./WeeklyCard";
@@ -25,10 +27,20 @@ export default function Home() {
   const topTags = tags.slice(0, 6);
   const links = (stats.tagLinks ?? []).slice(0, 8);
   const evalOk = evalSummary.leaks === 0 && evalSummary.piiMissed === 0;
+  const actions = buildActions({
+    mode: mode.kind,
+    stats,
+    weekly: weekly?.report ?? null,
+    evalLeaks: evalSummary.leaks,
+    // 오래됨 판단은 로컬 모드에서만 써요. 데모(정적 빌드)는 통계 생성 시각을 기준으로 둬요.
+    now: mode.kind === "local" ? new Date() : new Date(stats.generatedAt),
+  });
 
   return (
     <main>
       <SiteNav current="/" />
+
+      <NextActions actions={actions} sample={mode.kind !== "local"} />
 
       <header className="hero card">
         {mode.kind === "sample" && <span className="badge">데모 · 가짜 일기 데이터</span>}
