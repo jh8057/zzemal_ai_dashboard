@@ -82,6 +82,8 @@ python3 -m vault_agent.cli gaps ~/path/to/vault --rules rules.local.toml --out .
 
 # 주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요). 대시보드 로컬 모드의 "이번 주" 카드가 읽어요
 python3 -m vault_agent.cli weekly ~/path/to/vault --rules rules.local.toml --out ../private/weekly.local.json
+# 월간 회고 (이번 달 vs 지난달: 기록한 날, 가장 길게 이어 쓴 날, 요일별 수, 기분, 새 주제). 대시보드 "이번 달" 카드가 읽어요
+python3 -m vault_agent.cli monthly ~/path/to/vault --rules rules.local.toml --out ../private/monthly.local.json
 
 # 기록 알림: 마지막 기록 뒤 며칠 지났는지, 연속 기록, 힘든 기분이 이어지는지 (날짜와 기분만, 저장 안 해요)
 python3 -m vault_agent.cli nudge ~/path/to/vault --rules rules.local.toml --notify   # --notify 는 macOS 알림
