@@ -4,6 +4,7 @@ import NextActions from "./NextActions";
 import PeriodCards from "./PeriodCards";
 import SiteNav from "./SiteNav";
 import { buildActions } from "@/lib/actions";
+import { notesHref } from "@/lib/notes";
 import { evalSummary, groupCases } from "@/lib/evaluation";
 import { LEVEL_LABEL, loadStats, loadWeekly, type Level } from "@/lib/stats";
 import WeeklyCard from "./WeeklyCard";
@@ -69,7 +70,7 @@ export default function Home() {
         </div>
         <div className="level-keys">
           {LEVELS.map((lvl) => (
-            <div key={lvl} className="level-key">
+            <Link key={lvl} className="level-key drill" href={notesHref({ level: lvl })}>
               <span className="level-name">
                 <span className="dot" style={{ background: `var(--${lvl})` }} />
                 {LEVEL_LABEL[lvl]}
@@ -79,7 +80,7 @@ export default function Home() {
                 <small>개 · {pct(stats.byLevel[lvl])}%</small>
               </span>
               <span className="level-hint">{LEVEL_HINT[lvl]}</span>
-            </div>
+            </Link>
           ))}
         </div>
 
@@ -110,13 +111,13 @@ export default function Home() {
                 )}
               </p>
               {topTags.map((t) => (
-                <div className="row compact" key={t.tag} title={`#${t.tag} ${t.count}개 노트`}>
+                <Link className="row compact" key={t.tag} href={notesHref({ tag: t.tag })} title={`#${t.tag} ${t.count}개 노트`}>
                   <span>#{t.tag}</span>
                   <div className="track">
                     <div style={{ width: `${(t.count / topTags[0].count) * 100}%` }} />
                   </div>
                   <span className="num">{t.count}</span>
-                </div>
+                </Link>
               ))}
               <p className="note">태그는 기간과 상관없이 전체 기준이에요. 비공개 노트의 태그와 두 번 미만 나온 태그는 빼요.</p>
             </section>
@@ -144,10 +145,10 @@ export default function Home() {
             </span>
             <span className="mini-label">심어 둔 개인정보 가림</span>
           </div>
-          <div>
+          <Link className="drill" href={notesHref({ review: "needs_review" })}>
             <span className="mini-value">{stats.needsReview}</span>
-            <span className="mini-label">사람이 확인할 노트</span>
-          </div>
+            <span className="mini-label">사람이 확인할 노트 →</span>
+          </Link>
         </div>
       </section>
 
@@ -167,7 +168,7 @@ export default function Home() {
           ))}
         </div>
         {stats.byFolder.map((f) => (
-          <div className="row" key={f.folder}>
+          <Link className="row" key={f.folder} href={notesHref({ folder: f.folder })}>
             <span>{f.folder}</span>
             <div className="segments">
               {LEVELS.map((lvl) =>
@@ -181,7 +182,7 @@ export default function Home() {
               )}
             </div>
             <span className="num">{f.total}</span>
-          </div>
+          </Link>
         ))}
 
         {links.length > 0 && (
@@ -202,13 +203,13 @@ export default function Home() {
         )}
 
         <h3>분류 근거</h3>
-        <div className="row">
+        <Link className="row" href={notesHref({ review: "no-frontmatter" })}>
           <span>frontmatter 없음</span>
           <div className="track">
             <div style={{ width: `${pct(stats.missingFrontmatter)}%` }} />
           </div>
           <span className="num">{stats.missingFrontmatter}</span>
-        </div>
+        </Link>
         <div className="row">
           <span>폴더 규칙만으로 분류</span>
           <div className="track">
@@ -216,22 +217,20 @@ export default function Home() {
           </div>
           <span className="num">{stats.folderOnly}</span>
         </div>
-        <div className="row">
+        <Link className="row" href={notesHref({ review: "conflict" })}>
           <span title="폴더와 type 단계가 달라 더 엄격한 쪽을 고른 노트">더 엄격하게 둔 노트</span>
           <div className="track">
             <div style={{ width: `${pct(stats.conflicts)}%` }} />
           </div>
           <span className="num">{stats.conflicts}</span>
-        </div>
-        <div className="row">
-          <span>
-            {mode.kind === "local" ? <Link href="/review">확인 필요 목록</Link> : "확인 필요"}
-          </span>
+        </Link>
+        <Link className="row" href={notesHref({ review: "needs_review" })}>
+          <span>확인 필요</span>
           <div className="track">
             <div style={{ width: `${pct(stats.needsReview)}%` }} />
           </div>
           <span className="num">{stats.needsReview}</span>
-        </div>
+        </Link>
 
         <h3>검증 케이스</h3>
         {groupCases(evalSummary.byCase).map((g) => (

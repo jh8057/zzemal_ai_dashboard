@@ -33,7 +33,10 @@ jobs:
         run: python -m vault_agent.cli attack > /dev/null
       - name: 샘플 통계와 평가 요약이 가짜 보관함과 일치하는지 확인
         run: |
-          python -m vault_agent.cli stats "$RUNNER_TEMP/fake-vault" --out "$RUNNER_TEMP/stats.json" --source sample
+          python -m vault_agent.cli stats "$RUNNER_TEMP/fake-vault" --out "$RUNNER_TEMP/stats.json" --source sample \
+            --notes-out "$RUNNER_TEMP/notes.json"
+          cmp "$RUNNER_TEMP/notes.json" ../web/src/data/notes.sample.json || {
+            echo "notes.sample.json이 오래됐어요. README의 stats --notes-out 명령으로 다시 만들어 주세요."; exit 1; }
           python - "$RUNNER_TEMP/stats.json" ../web/src/data/stats.sample.json <<'PY'
           import json, sys
           fresh, committed = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:])

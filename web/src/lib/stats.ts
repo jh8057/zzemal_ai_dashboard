@@ -2,9 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 import sample from "@/data/stats.sample.json";
+import notesSample from "@/data/notes.sample.json";
 import weeklySample from "@/data/weekly.sample.json";
 
 import { isLocalMode } from "./mode";
+import type { NoteEntry } from "./notes";
 
 export { isLocalMode };
 
@@ -108,3 +110,17 @@ export const LEVEL_LABEL: Record<Level, string> = {
   summary: "요약만",
   public: "공개 후보",
 };
+
+/**
+ * 노트 목록(/notes). 로컬 모드면 private/notes.local.json 을 읽고, 없으면 null 이에요.
+ * 로컬 모드가 아니면 가짜 보관함 노트 목록을 보여줘요.
+ */
+export function loadNotes(env: NodeJS.ProcessEnv = process.env): { notes: NoteEntry[]; sample: boolean } | null {
+  if (!isLocalMode(env)) return { notes: notesSample as NoteEntry[], sample: true };
+  try {
+    const raw = fs.readFileSync(path.join(privateDir(env), "notes.local.json"), "utf-8");
+    return { notes: JSON.parse(raw) as NoteEntry[], sample: false };
+  } catch {
+    return null;
+  }
+}

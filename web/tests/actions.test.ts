@@ -18,7 +18,11 @@ test("샘플 데이터는 확인 필요 노트와 기록 습관부터 안내해�
   assert.ok(actions.length > 0);
   assert.equal(actions[0].priority, "soon");
   assert.ok(ids({}).includes("review-notes"));
-  assert.equal(actions.find((a) => a.id === "review-notes")!.how?.kind, "command");
+  assert.deepEqual(actions.find((a) => a.id === "review-notes")!.how, {
+    kind: "link",
+    href: "/notes?review=needs_review",
+    label: "확인 필요 노트 보기",
+  });
 });
 
 test("유출이 있으면 무엇보다 먼저 규칙을 고치라고 해요", () => {

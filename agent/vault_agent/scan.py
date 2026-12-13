@@ -179,3 +179,28 @@ def build_review_list(records: list[NoteRecord]) -> list[dict[str, object]]:
         for r in records
         if r.decision.needs_review or r.decision.conflict
     ]
+
+
+def build_note_index(records: list[NoteRecord]) -> list[dict[str, object]]:
+    """대시보드에서 숫자를 눌렀을 때 보여 줄 노트 목록이에요.
+
+    경로가 들어 있으니 실제 보관함 결과는 private/ 에만 저장하고 웹으로 배포하지 않아요.
+    본문·제목·요약은 담지 않고, 통계와 같은 재료(경로, 단계, 날짜, mood, 태그)만 담아요.
+    """
+    out = []
+    for r in sorted(records, key=lambda r: (r.day or "", r.rel_path), reverse=True):
+        review = "needs_review" if r.decision.needs_review else "conflict" if r.decision.conflict else None
+        out.append(
+            {
+                "path": r.rel_path,
+                "folder": top_folder(r.rel_path),
+                "level": r.decision.level.label,
+                "day": r.day,
+                "month": r.month,
+                "mood": r.mood,
+                "tags": list(r.tags),
+                "review": review,
+                "hasFrontmatter": r.has_frontmatter,
+            }
+        )
+    return out
