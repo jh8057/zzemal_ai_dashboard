@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import MonthBars from "./MonthBars";
+import MoodFlow from "./MoodFlow";
+
 import {
   formatMonth,
   fullRange,
@@ -47,7 +50,6 @@ export default function PeriodCards({ byMonth, moodByMonth, byWeek, moods, tagsC
   const months = inRange(byMonth, r);
   const moodRows = inRange(moodByMonth, r);
   const summary = summarizePeriod(byMonth, moodByMonth, r);
-  const maxMonth = Math.max(1, ...months.map((m) => m.count));
   // 프리셋 중 통계 달 수보다 긴 것은 '전체'와 같아서 빼요.
   const presets = PRESETS.filter((p) => p.months === 0 || p.months < allMonths.length);
 
@@ -108,23 +110,7 @@ export default function PeriodCards({ byMonth, moodByMonth, byWeek, moods, tagsC
               "이 기간에는 날짜가 있는 노트가 없어요"
             )}
           </p>
-          <div className="months">
-            {months.map((m) => (
-              <Link
-                className="month"
-                key={m.month}
-                href={notesHref({ month: m.month })}
-                title={`${formatMonth(m.month)} ${m.count}개 · 눌러서 노트 보기`}
-              >
-                <span className="month-num">{m.count}</span>
-                <div
-                  className={`bar ${summary.busiest?.month === m.month ? "peak" : ""}`}
-                  style={{ height: `${(m.count / maxMonth) * 110}px` }}
-                />
-                <span>{m.month.slice(2).replace("-", ".")}</span>
-              </Link>
-            ))}
-          </div>
+          <MonthBars months={months} moodRows={moodRows} busiest={summary.busiest?.month ?? null} />
         </section>
         {tagsCard}
       </div>
@@ -149,26 +135,7 @@ export default function PeriodCards({ byMonth, moodByMonth, byWeek, moods, tagsC
             ))}
           </div>
           {moodRows.length === 0 && <p className="note">이 기간에는 기분 기록이 없어요.</p>}
-          {moodRows.map((row) => {
-            const total = moods.reduce((sum, m) => sum + (row.counts[m] ?? 0), 0);
-            return (
-              <Link className="row" key={row.month} href={notesHref({ month: row.month })}>
-                <span>{row.month}</span>
-                <div className="segments">
-                  {moods.map((m, i) =>
-                    row.counts[m] ? (
-                      <div
-                        key={m}
-                        title={`${row.month} ${m} ${row.counts[m]}개`}
-                        style={{ flexGrow: row.counts[m], background: moodColor(i) }}
-                      />
-                    ) : null,
-                  )}
-                </div>
-                <span className="num">{total}</span>
-              </Link>
-            );
-          })}
+          <MoodFlow rows={moodRows} moods={moods} />
         </section>
       )}
 
