@@ -22,7 +22,7 @@ Local agent (Python, standard library only)
    └─ writes aggregated stats only (counts per level, per top-level folder, per month, frequent tags, mood counts)
    ▼
 stats JSON ──► Next.js dashboard  (GitHub Pages shows the fake-data build)
-          ──► Ask window          (Claude answers using 4 read-only stats tools, localhost only)
+          ──► Ask window          (Gemini answers using 4 read-only stats tools, localhost only)
           ──► MCP server          (same 4 tools for Claude Desktop / Claude Code)
 ```
 
@@ -82,7 +82,7 @@ The tools are read-only and see only the aggregated stats, so note text and file
 
 ## Ask window
 
-`/ask` lets Claude (`claude-opus-5-5`) answer questions about the stats with the same four tools and shows which tools it called. Because it uses my API key, it is off by default, only accepts requests from `localhost`, and is rate limited. The GitHub Pages build is static, so the page there shows a notice instead.
+`/ask` lets Gemini (`gemini-3.8-flash` by default, via function calling) answer questions about the stats with the same four tools and shows which tools it called. Because it uses my API key, it is off by default, only accepts requests from `localhost`, and is rate limited. The GitHub Pages build is static, so the page there shows a notice instead.
 
 ## Limitations
 

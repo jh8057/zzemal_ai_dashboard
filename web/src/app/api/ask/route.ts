@@ -1,6 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
-
-import { askVault, validateQuestion } from "@/lib/ask-agent";
+import { askVault, createGeminiClient, GeminiError, validateQuestion } from "@/lib/ask-agent";
 import { askGate, createRateLimiter, isAllowedHost } from "@/lib/ask-guard";
 import { loadStats } from "@/lib/stats";
 
@@ -38,18 +36,26 @@ export async function POST(request: Request) {
 
   const { stats, mode } = loadStats();
   try {
-    const result = await askVault(new Anthropic(), stats, question);
+    const result = await askVault(createGeminiClient(), stats, question);
     return Response.json({ ...result, data: mode.kind === "local" ? "local" : "sample" });
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      return Response.json({ error: "Claude API 요청 한도에 걸렸어요. 잠시 뒤 다시 시도해 주세요." }, { status: 429 });
+    if (!(error instanceof GeminiError)) throw error;
+    if (error.status === 429) {
+      return Response.json({ error: "Gemini API 요청 한도에 걸렸어요. 잠시 뒤 다시 시도해 주세요." }, { status: 429 });
     }
-    if (error instanceof Anthropic.AuthenticationError) {
-      return Response.json({ error: "Claude API 키가 없거나 올바르지 않아요. web/.env.local 의 ANTHROPIC_API_KEY 를 확인해 주세요." }, { status: 503 });
+    if (error.status === 401 || error.status === 403 || /api key/i.test(error.message)) {
+      return Response.json(
+        { error: "Gemini API 키가 없거나 올바르지 않아요. web/.env.local 의 GEMINI_API_KEY 를 확인해 주세요." },
+        { status: 503 },
+      );
     }
-    if (error instanceof Anthropic.APIError) {
-      return Response.json({ error: `Claude API 오류 (${error.status ?? "연결"})` }, { status: 502 });
+    if (error.status === 404) {
+      return Response.json(
+        { error: "Gemini 모델을 찾지 못했어요. web/.env.local 의 GEMINI_MODEL 을 확인해 주세요." },
+        { status: 502 },
+      );
     }
-    throw error;
+    // 오류 본문에는 키가 들어가지 않지만, 화면에는 상태 코드만 보여줘요.
+    return Response.json({ error: `Gemini API 오류 (${error.status || "연결"})` }, { status: 502 });
   }
 }

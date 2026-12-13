@@ -83,26 +83,27 @@ cd web && npm run dev:local
 
 ## 질문 창 (`/ask`)
 
-Claude(`claude-opus-5-5`)가 가공 통계만 조회하는 도구 4개(`web/src/lib/ask-tools.ts`: `get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`)로 답해요. 노트 본문과 파일 이름은 웹 서버에 없어서 모델도 볼 수 없고, 답 아래에 어떤 도구를 불렀는지 그대로 보여줘요.
+Gemini(기본 `gemini-3.8-flash`, 함수 호출)가 가공 통계만 조회하는 도구 4개(`web/src/lib/ask-tools.ts`: `get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`)로 답해요. 노트 본문과 파일 이름은 웹 서버에 없어서 모델도 볼 수 없고, 답 아래에 어떤 도구를 불렀는지 그대로 보여줘요.
 
 API 키는 공개 서버에 두지 않고, 키를 가진 내 컴퓨터(맥미니)에서만 질문 창을 써요.
 
 ```bash
 cd web
-cp .env.example .env.local   # ANTHROPIC_API_KEY 채우기 (.env.local 은 커밋 안 됨)
+cp .env.example .env.local   # GEMINI_API_KEY 채우기 (.env.local 은 커밋 안 됨)
 npm run dev                  # http://localhost:3000/ask
 ```
 
 | 환경 변수 | 뜻 |
 |---|---|
 | `ASK_ENABLED=1` | 질문 창 켜기 (없으면 꺼짐) |
-| `ANTHROPIC_API_KEY` | Claude API 키. `ant auth login`으로 로그인했다면 없어도 돼요 |
-| `VAULT_ASK_LOCAL=1` | 로컬 모드의 실제 통계로 질문하기. 집계 숫자가 Claude API로 전송되니 따로 한 번 더 켜야 해요 |
+| `GEMINI_API_KEY` | Gemini API 키([Google AI Studio](https://aistudio.google.com/apikey)에서 발급). 없으면 질문 창이 꺼진 채로 안내해요 |
+| `GEMINI_MODEL` | 선택. 다른 Gemini 모델을 쓸 때만 (기본 `gemini-3.8-flash`) |
+| `VAULT_ASK_LOCAL=1` | 로컬 모드의 실제 통계로 질문하기. 집계 숫자가 Gemini API로 전송되니 따로 한 번 더 켜야 해요 |
 | `ASK_PUBLIC=1` | localhost가 아닌 주소에서 온 요청도 받기. 기본은 꺼져 있어서 서버가 밖에 열려도 남이 내 키로 질문할 수 없어요 |
 
 GitHub Pages 판은 정적 파일뿐이라 키가 쓰일 곳이 없고, `/ask`는 안내 문구만 보여요.
 
-요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Anthropic 콘솔의 사용 한도로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요.
+요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Google AI Studio·Cloud 콘솔의 사용 한도와 결제 예산으로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요. SDK 없이 REST(`generateContent`)를 `fetch`로 부르고, 키는 URL이 아닌 `x-goog-api-key` 헤더로만 보내요.
 
 ## Claude Desktop·Claude Code에서 쓰기 (MCP)
 

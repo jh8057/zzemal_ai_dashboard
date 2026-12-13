@@ -23,7 +23,7 @@ const STEPS = [
   {
     where: "웹",
     title: "대시보드 · 질문 창",
-    body: "숫자로 그래프를 그리고, Claude가 조회 도구 4개로 그 숫자에 대해서만 답해요.",
+    body: "숫자로 그래프를 그리고, Gemini가 조회 도구 4개로 그 숫자에 대해서만 답해요.",
   },
 ];
 
@@ -60,7 +60,7 @@ const GUARANTEES: { rule: string; how: string; check: string }[] = [
   },
   {
     rule: "질문 창은 숫자만 봐요",
-    how: "Claude가 쓸 수 있는 건 가공 통계를 읽는 도구 4개뿐이고, 내 컴퓨터(localhost)에서만 열려요.",
+    how: "질문 창 모델(Gemini)이 쓸 수 있는 건 가공 통계를 읽는 도구 4개뿐이고, 내 컴퓨터(localhost)에서만 열려요.",
     check: "npm test: 도구 결과에 경로가 없는지",
   },
 ];
@@ -107,7 +107,7 @@ export default function AboutPage() {
         <ul className="stack-list">
           <li>로컬 에이전트: Python 표준 라이브러리만 사용, 규칙(TOML) + 선택적 로컬 모델(Ollama)</li>
           <li>평가: 정답과 함정·개인정보를 심은 가짜 보관함 생성기, 유출·정확도·가림 누락 지표</li>
-          <li>웹: Next.js, 질문 창은 Claude API 도구 호출(조회 도구 4개, 호출 기록 공개)</li>
+          <li>웹: Next.js, 질문 창은 Gemini API 함수 호출(조회 도구 4개, 호출 기록 공개)</li>
           <li>운영: GitHub Actions(테스트·유출 평가·빌드), GitHub Pages 배포</li>
         </ul>
         <p className="lead small">
