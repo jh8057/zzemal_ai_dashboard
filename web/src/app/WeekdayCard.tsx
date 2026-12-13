@@ -42,7 +42,7 @@ export default function WeekdayCard({ summary, moods }: { summary: WeekdaySummar
           ))}
           <span>
             <span className="dot weekday-none" />
-            기분 없음
+            기분 없음·드문 기분
           </span>
         </div>
       )}
@@ -82,7 +82,7 @@ export default function WeekdayCard({ summary, moods }: { summary: WeekdaySummar
                         </span>
                       ) : null,
                     )}
-                    {notes[i] - withMood > 0 && <span className="wt-tip-row">기분 없음 {notes[i] - withMood}</span>}
+                    {notes[i] - withMood > 0 && <span className="wt-tip-row">기분 없음·드문 기분 {notes[i] - withMood}</span>}
                   </div>
                 )}
               </div>
@@ -103,7 +103,7 @@ export default function WeekdayCard({ summary, moods }: { summary: WeekdaySummar
         </div>
       )}
       <p className="note">
-        기분이 자주 나온 요일은 그 요일에 적은 기분 중 비율이 가장 높은 곳이에요. {MIN_MOOD_FOR_DAY}번 미만 나온 기분은 빼요.
+        회색은 기분을 안 적었거나 전체에서 2번 미만 나온 기분이에요(감정 흐름과 같은 규칙). 기분이 자주 나온 요일은 그 요일에 적은 기분 중 비율이 가장 높은 곳이에요. {MIN_MOOD_FOR_DAY}번 미만 나온 기분은 빼요.
       </p>
 
       <details className="action-more">
