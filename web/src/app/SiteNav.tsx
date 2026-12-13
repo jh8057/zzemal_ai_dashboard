@@ -4,6 +4,7 @@ import ThemeToggle from "./ThemeToggle";
 
 const ITEMS = [
   { href: "/", label: "대시보드" },
+  { href: "/notes", label: "노트" },
   { href: "/about", label: "작동 방식" },
   { href: "/ask", label: "질문 창" },
 ];

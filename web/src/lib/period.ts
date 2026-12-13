@@ -56,3 +56,51 @@ export function formatMonth(month: string): string {
   const [y, m] = month.split("-");
   return `${y}년 ${Number(m)}월`;
 }
+
+export type WeekRow = { week: string; from: string; count: number; days: number; moods: Record<string, number> };
+
+const DAY = 86_400_000;
+
+/** 주의 마지막 날(일요일) YYYY-MM-DD */
+export function weekEnd(from: string): string {
+  return new Date(Date.parse(`${from}T00:00:00Z`) + 6 * DAY).toISOString().slice(0, 10);
+}
+
+/** 기간(달)과 하루라도 겹치는 주만 남겨요. */
+export function weeksInRange(weeks: WeekRow[], r: Range | null): WeekRow[] {
+  if (!r) return weeks;
+  const { from, to } = normalizeRange(r);
+  return weeks.filter((w) => weekEnd(w.from).slice(0, 7) >= from && w.from.slice(0, 7) <= to);
+}
+
+export type WeekTrend = {
+  /** 최근 n주 평균 노트 수 */
+  recent: number;
+  /** 그 앞 n주 평균. 앞 주가 모자라면 null */
+  before: number | null;
+  /** 기록이 하나도 없던 주 수 */
+  emptyWeeks: number;
+  /** 노트가 가장 많은 주 */
+  peak: WeekRow | null;
+};
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** 마지막 n주와 그 앞 n주의 주 평균을 비교해요. */
+export function summarizeWeeks(weeks: WeekRow[], n = 4): WeekTrend {
+  const avg = (rows: WeekRow[]) => round1(rows.reduce((s, w) => s + w.count, 0) / rows.length);
+  const recentRows = weeks.slice(-n);
+  const beforeRows = weeks.slice(-2 * n, -n);
+  return {
+    recent: recentRows.length ? avg(recentRows) : 0,
+    before: beforeRows.length === n ? avg(beforeRows) : null,
+    emptyWeeks: weeks.filter((w) => w.count === 0).length,
+    peak: weeks.reduce<WeekRow | null>((best, w) => (!best || w.count > best.count ? w : best), null),
+  };
+}
+
+/** "11.9~11.15" */
+export function formatWeek(from: string): string {
+  const short = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}`;
+  return `${short(from)}~${short(weekEnd(from))}`;
+}

@@ -62,7 +62,7 @@ export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInpu
       why: "로컬 모드인데 통계 파일이 없어서 가짜 데이터를 보여주고 있어요.",
       how: {
         kind: "command",
-        text: `python3 -m vault_agent.cli stats ${VAULT} --rules rules.local.toml --out ../private/stats.local.json --review-out ../private/review.local.json`,
+        text: `python3 -m vault_agent.cli stats ${VAULT} --rules rules.local.toml --out ../private/stats.local.json --review-out ../private/review.local.json --notes-out ../private/notes.local.json`,
       },
     });
   }
@@ -77,7 +77,7 @@ export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInpu
         why: Number.isFinite(age) ? `마지막 통계가 ${age}일 전이에요. 그 뒤에 쓴 노트는 빠져 있어요.` : "통계 생성 날짜를 읽지 못했어요.",
         how: {
           kind: "command",
-          text: `python3 -m vault_agent.cli stats ${VAULT} --rules rules.local.toml --out ../private/stats.local.json --review-out ../private/review.local.json`,
+          text: `python3 -m vault_agent.cli stats ${VAULT} --rules rules.local.toml --out ../private/stats.local.json --review-out ../private/review.local.json --notes-out ../private/notes.local.json`,
         },
       });
     }
@@ -91,7 +91,7 @@ export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInpu
       why: "규칙에 안 걸려 비공개로 둔 노트예요. 폴더 규칙을 하나 더 쓰면 다음부터 자동으로 분류돼요.",
       how: local
         ? { kind: "link", href: "/review", label: "확인 필요 목록 열기" }
-        : { kind: "command", text: `python3 -m vault_agent.cli check-rules --rules rules.local.toml --vault ${VAULT}` },
+        : { kind: "link", href: "/notes?review=needs_review", label: "확인 필요 노트 보기" },
     });
   }
 
@@ -121,6 +121,7 @@ export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInpu
       priority: "later",
       title: `속성 없는 노트 ${stats.missingFrontmatter}개에 type 붙이기`,
       why: "frontmatter가 없으면 폴더만 보고 분류해요. type을 적으면 더 정확해져요.",
+      how: { kind: "link", href: "/notes?review=no-frontmatter", label: "속성 없는 노트 보기" },
     });
   }
 
@@ -130,7 +131,9 @@ export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInpu
       priority: "later",
       title: `폴더와 type이 다른 노트 ${stats.conflicts}개 맞추기`,
       why: "더 엄격한 쪽으로 둬서 새지는 않지만, 공개해도 될 노트가 묶여 있을 수 있어요.",
-      how: local ? { kind: "link", href: "/review", label: "목록 보기" } : undefined,
+      how: local
+        ? { kind: "link", href: "/review", label: "목록 보기" }
+        : { kind: "link", href: "/notes?review=conflict", label: "노트 보기" },
     });
   }
 

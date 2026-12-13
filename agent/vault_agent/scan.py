@@ -6,7 +6,7 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .frontmatter import read_frontmatter
@@ -116,6 +116,47 @@ def build_mood_flow(records: list[NoteRecord]) -> dict[str, list]:
     }
 
 
+def build_week_flow(records: list[NoteRecord], moods: list[str]) -> list[dict[str, object]]:
+    """주별 기록 빈도와 기분. 첫 주부터 마지막 주까지 빈 주도 0으로 채워요(쉰 주가 보이게).
+
+    주는 월요일 시작(ISO)이에요. 대시보드 기간 필터는 기간과 하루라도 겹치는 주를 보여 줘요.
+    기분은 build_mood_flow 가 고른 값(두 번 이상 나온 것)만 세요.
+    """
+    days = [date.fromisoformat(r.day) for r in records if r.day]
+    if not days:
+        return []
+    keep = set(moods)
+    notes: Counter = Counter()
+    written: dict[date, set] = defaultdict(set)
+    mood_counts: dict[date, Counter] = defaultdict(Counter)
+    for r in records:
+        if not r.day:
+            continue
+        d = date.fromisoformat(r.day)
+        monday = d - timedelta(days=d.weekday())
+        notes[monday] += 1
+        written[monday].add(d)
+        if r.mood in keep:
+            mood_counts[monday][r.mood] += 1
+    first = min(days)
+    monday = first - timedelta(days=first.weekday())
+    last = max(days)
+    out = []
+    while monday <= last:
+        y, w, _ = monday.isocalendar()
+        out.append(
+            {
+                "week": f"{y}-W{w:02d}",
+                "from": monday.isoformat(),
+                "count": notes.get(monday, 0),
+                "days": len(written.get(monday, ())),
+                "moods": {m: mood_counts[monday].get(m, 0) for m in moods},
+            }
+        )
+        monday += timedelta(days=7)
+    return out
+
+
 def build_tag_map(records: list[NoteRecord], private_tags: set[str] = frozenset()) -> dict[str, list]:
     """비공개가 아닌 노트의 태그 빈도와 함께 나온 태그 쌍. 비공개 태그와 드문 태그는 빼요."""
     usable = [
@@ -162,7 +203,8 @@ def build_stats(records: list[NoteRecord], source: str, private_tags: set[str] =
         "missingFrontmatter": sum(1 for r in records if not r.has_frontmatter),
         # frontmatter 신호 없이 폴더 규칙만으로 정해진 노트 수
         "folderOnly": sum(1 for r in records if r.decision.basis == "folder"),
-        **build_mood_flow(records),
+        **(flow := build_mood_flow(records)),
+        "byWeek": build_week_flow(records, flow["moods"]),
         **build_tag_map(records, private_tags),
     }
 
@@ -179,3 +221,28 @@ def build_review_list(records: list[NoteRecord]) -> list[dict[str, object]]:
         for r in records
         if r.decision.needs_review or r.decision.conflict
     ]
+
+
+def build_note_index(records: list[NoteRecord]) -> list[dict[str, object]]:
+    """대시보드에서 숫자를 눌렀을 때 보여 줄 노트 목록이에요.
+
+    경로가 들어 있으니 실제 보관함 결과는 private/ 에만 저장하고 웹으로 배포하지 않아요.
+    본문·제목·요약은 담지 않고, 통계와 같은 재료(경로, 단계, 날짜, mood, 태그)만 담아요.
+    """
+    out = []
+    for r in sorted(records, key=lambda r: (r.day or "", r.rel_path), reverse=True):
+        review = "needs_review" if r.decision.needs_review else "conflict" if r.decision.conflict else None
+        out.append(
+            {
+                "path": r.rel_path,
+                "folder": top_folder(r.rel_path),
+                "level": r.decision.level.label,
+                "day": r.day,
+                "month": r.month,
+                "mood": r.mood,
+                "tags": list(r.tags),
+                "review": review,
+                "hasFrontmatter": r.has_frontmatter,
+            }
+        )
+    return out

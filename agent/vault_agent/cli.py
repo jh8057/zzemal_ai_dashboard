@@ -8,7 +8,7 @@ from pathlib import Path
 from .evaluate import evaluate, summarize
 from .fake_vault import generate
 from .rules import Rules
-from .scan import build_review_list, build_stats, scan
+from .scan import build_note_index, build_review_list, build_stats, scan
 
 DEFAULT_RULES = Path(__file__).resolve().parent.parent / "rules.example.toml"
 
@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--review-out", type=Path, help="확인 필요 목록 (로컬 전용, 커밋 금지)")
+    s.add_argument("--notes-out", type=Path, help="대시보드 노트 목록용 경로·단계·날짜 (로컬 전용, 커밋 금지)")
     s.add_argument("--source", default="local")
     s.add_argument(
         "--llm",
@@ -224,6 +225,9 @@ def main(argv: list[str] | None = None) -> int:
         a.out.write_text(json.dumps(build_stats(records, a.source, rules.private_tags), ensure_ascii=False, indent=2), encoding="utf-8")
         if a.review_out:
             a.review_out.write_text(json.dumps(build_review_list(records), ensure_ascii=False, indent=2), encoding="utf-8")
+        if a.notes_out:
+            a.notes_out.parent.mkdir(parents=True, exist_ok=True)
+            a.notes_out.write_text(json.dumps(build_note_index(records), ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"{len(records)}개 노트 통계를 저장했어요: {a.out}")
         return 0
 
