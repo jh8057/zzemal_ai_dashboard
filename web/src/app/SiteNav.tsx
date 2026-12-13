@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import ThemeToggle from "./ThemeToggle";
+
 const ITEMS = [
   { href: "/", label: "대시보드" },
   { href: "/about", label: "작동 방식" },
@@ -16,6 +18,7 @@ export default function SiteNav({ current }: { current: string }) {
             {item.label}
           </Link>
         ))}
+        <ThemeToggle />
       </span>
     </nav>
   );
