@@ -1,6 +1,6 @@
 import { askVault, createGeminiClient, GeminiError, validateQuestion } from "@/lib/ask-agent";
 import { askGate, createRateLimiter, isAllowedHost } from "@/lib/ask-guard";
-import { loadStats } from "@/lib/stats";
+import { loadStats, loadWeekly } from "@/lib/stats";
 
 const allow = createRateLimiter();
 
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
 
   const { stats, mode } = loadStats();
   try {
-    const result = await askVault(createGeminiClient(), stats, question);
+    const result = await askVault(createGeminiClient(), stats, question, loadWeekly()?.report ?? null);
     return Response.json({ ...result, data: mode.kind === "local" ? "local" : "sample" });
   } catch (error) {
     if (!(error instanceof GeminiError)) throw error;

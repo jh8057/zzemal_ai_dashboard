@@ -58,7 +58,7 @@ test("도구를 부르고 결과를 돌려준 뒤 답을 받아요", async () =>
   assert.equal(out.trace[0].name, "get_overview");
   assert.equal(calls.length, 2);
   const declared = calls[0].tools[0].functionDeclarations.map((t) => t.name).sort();
-  assert.deepEqual(declared, ["get_folders", "get_monthly_activity", "get_overview", "get_topics"]);
+  assert.deepEqual(declared, ["get_folders", "get_monthly_activity", "get_overview", "get_topics", "get_week"]);
   // 두 번째 요청: 모델 차례가 서명까지 그대로 들어가고, 그 뒤에 도구 결과가 들어가요.
   const contents = calls[1].contents;
   assert.equal(contents.at(-2)?.role, "model");
