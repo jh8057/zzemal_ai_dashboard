@@ -106,7 +106,7 @@ export default function NextActions({ actions, sample }: { actions: NextAction[]
   );
 
   return (
-    <section className="card actions" aria-labelledby="actions-title">
+    <section className="card actions" id="actions" aria-labelledby="actions-title">
       <h2 id="actions-title">
         지금 할 일
         {sample && <span className="badge">가짜 데이터 기준</span>}

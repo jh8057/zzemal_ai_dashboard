@@ -97,7 +97,7 @@ export default function PeriodCards({ byMonth, moodByMonth, byWeek, moods, tagsC
       )}
 
       <div className="grid-2">
-        <section className="card">
+        <section className="card" id="when">
           <h2>언제 썼나</h2>
           <p className="takeaway">
             {summary.busiest ? (
@@ -130,7 +130,7 @@ export default function PeriodCards({ byMonth, moodByMonth, byWeek, moods, tagsC
       </div>
 
       {moods.length > 0 && moodByMonth.length > 0 && (
-        <section className="card">
+        <section className="card" id="moods">
           <h2>감정 흐름</h2>
           <p className="takeaway">
             일기 본문은 보지 않고, 일기에 적어 둔 기분(mood) 값만 월별로 세요.

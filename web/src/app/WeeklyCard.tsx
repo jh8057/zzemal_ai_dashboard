@@ -13,7 +13,7 @@ const short = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}
 export default function WeeklyCard({ report, sample }: { report: WeeklyReport; sample: boolean }) {
   const top = report.moods[0];
   return (
-    <section className="card weekly">
+    <section className="card weekly" id="weekly">
       <h2>
         이번 주 <span className="weekly-range">{short(report.from)}~{short(report.to)}</span>
         {sample && <span className="badge">가짜 데이터의 한 주</span>}

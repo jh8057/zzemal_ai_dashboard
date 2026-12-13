@@ -32,7 +32,7 @@ export default function ReviewPage() {
         <h1>확인 필요 목록</h1>
         <p className="lead">
           규칙에 안 걸려 기본값(비공개)으로 간 노트예요. <code>rules.local.toml</code>에 폴더 규칙을 추가하면
-          줄어들어요. <Link href="/">대시보드로</Link>
+          줄어들어요. <Link href="/dashboard">대시보드로</Link>
         </p>
       </header>
 

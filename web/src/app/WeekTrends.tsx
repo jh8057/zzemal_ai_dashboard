@@ -49,7 +49,7 @@ export default function WeekTrends({ weeks, moods }: { weeks: WeekRow[]; moods: 
     );
 
   return (
-    <section className="card week-trends">
+    <section className="card week-trends" id="trends">
       <h2>주별 추세</h2>
       <p className="takeaway">
         {trendText(t.recent, t.before)}
