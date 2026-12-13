@@ -4,6 +4,8 @@
 
 A local agent that sorts a personal Obsidian vault into **private / summary / public** without sending a single note anywhere, plus a dashboard and AI tools that only ever see the aggregated numbers.
 
+![A 30-second tour of the dashboard on fake data](docs/demo.gif)
+
 ## The problem
 
 I keep years of journals and notes in Obsidian. I want an AI agent to help me understand them (how much I write, how my mood moves, which topics are growing) and to pick out notes that are safe to publish. But a journal is the last thing I want to paste into a hosted model.
