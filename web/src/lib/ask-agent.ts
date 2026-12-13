@@ -1,5 +1,5 @@
 /**
- * 질문 창 에이전트: 질문 하나를 받아 조회 도구 4개(ask-tools.ts)만 써서 답해요.
+ * 질문 창 에이전트: 질문 하나를 받아 조회 도구 5개(ask-tools.ts)만 써서 답해요.
  * 모델이 볼 수 있는 건 가공 통계뿐이고, 도구 호출 기록은 화면에 그대로 보여줘요.
  *
  * 모델은 Gemini API(generateContent, 함수 호출)를 써요. SDK 없이 fetch로 REST를 불러서
@@ -7,7 +7,7 @@
  */
 import { ASK_TOOLS, runAskTool, type AskToolDef } from "./ask-tools.ts";
 import type { Env } from "./mode.ts";
-import type { VaultStats } from "./stats.ts";
+import type { VaultStats, WeeklyReport } from "./stats.ts";
 
 // 기본 모델. 바꾸려면 web/.env.local 에 GEMINI_MODEL 을 적어요.
 export const DEFAULT_ASK_MODEL = "gemini-3.8-flash";
@@ -17,7 +17,7 @@ export const MAX_QUESTION_CHARS = 300;
 export const MAX_STEPS = 6;
 
 export const SYSTEM_PROMPT = `당신은 개인 노트 보관함의 "가공된 통계"만 볼 수 있는 안내자예요.
-- 쓸 수 있는 정보는 도구 4개(get_overview, get_folders, get_monthly_activity, get_topics)의 결과뿐이에요. 노트 본문, 제목, 파일 이름은 이 시스템 어디에도 없어요.
+- 쓸 수 있는 정보는 도구 5개(get_overview, get_folders, get_monthly_activity, get_topics, get_week)의 결과뿐이에요. "이번 주"나 "지난주"를 물으면 get_week를 써요. 노트 본문, 제목, 파일 이름은 이 시스템 어디에도 없어요.
 - 숫자는 반드시 도구로 확인한 값만 말해요. 도구로 알 수 없는 것(특정 노트 내용, 개인의 사생활 추측 등)은 알 수 없다고 짧게 말해요.
 - 감정(mood)과 태그 통계로 개인의 상태를 진단하거나 단정하지 말고, 숫자가 보여주는 흐름만 설명해요.
 - 한국어 "~해요"체로 3~6문장, 마크다운 없이 평문으로 답해요. "~합니다"체는 쓰지 않아요.`;
@@ -122,7 +122,12 @@ function textOf(parts: GeminiPart[]): string {
 // 안전 필터 등으로 막힌 응답. 짧은 안내로 바꿔요.
 const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
 
-export async function askVault(client: GeminiClient, stats: VaultStats, question: string): Promise<AskResult> {
+export async function askVault(
+  client: GeminiClient,
+  stats: VaultStats,
+  question: string,
+  weekly?: WeeklyReport | null,
+): Promise<AskResult> {
   const contents: GeminiContent[] = [{ role: "user", parts: [{ text: question }] }];
   const trace: ToolTrace[] = [];
   const tools = [{ functionDeclarations: ASK_TOOLS.map(toFunctionDeclaration) }];
@@ -153,7 +158,7 @@ export async function askVault(client: GeminiClient, stats: VaultStats, question
     const results: GeminiPart[] = [];
     for (const call of calls) {
       const input = call.args ?? {};
-      const output = runAskTool(stats, call.name, input);
+      const output = runAskTool(stats, call.name, input, weekly);
       trace.push({ name: call.name, input, output });
       results.push({
         functionResponse: {

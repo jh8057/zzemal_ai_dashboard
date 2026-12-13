@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  맥미니에서 매일 21:30에 통계·주간 회고·기록 알림을 돌리는 launchd 템플릿이에요.
+  1) 저장소 밖(~/Library/LaunchAgents)에 실제 경로를 넣은 복사본을 만들어요. 저장소 안 파일은 그대로 둬요.
+     sed -e "s|__REPO__|$PWD|g" -e "s|__VAULT__|<보관함 경로>|g" \
+       scripts/macmini/com.vault-agent.daily.plist.example > ~/Library/LaunchAgents/com.vault-agent.daily.plist
+  2) plutil -lint ~/Library/LaunchAgents/com.vault-agent.daily.plist
+  3) launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.vault-agent.daily.plist
+  끄기: launchctl bootout gui/$(id -u)/com.vault-agent.daily
+  로그는 커밋 제외 폴더 private/ 에 쌓여요.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.vault-agent.daily</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__REPO__/scripts/macmini/run-daily.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>VAULT</key>
+    <string>__VAULT__</string>
+    <key>REPO</key>
+    <string>__REPO__</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>21</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__REPO__/private/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>__REPO__/private/launchd.log</string>
+</dict>
+</plist>
