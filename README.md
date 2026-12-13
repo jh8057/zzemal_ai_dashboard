@@ -105,6 +105,18 @@ GitHub Pages 판은 정적 파일뿐이라 키가 쓰일 곳이 없고, `/ask`�
 
 요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Google AI Studio·Cloud 콘솔의 사용 한도와 결제 예산으로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요. SDK 없이 REST(`generateContent`)를 `fetch`로 부르고, 키는 URL이 아닌 `x-goog-api-key` 헤더로만 보내요.
 
+### 질문 창 평가 세트
+
+정답을 숫자로 확인할 수 있는 질문 10개(전체 수, 공개 후보 수, 비공개 비율, 가장 많은 폴더와 달, 기간 합계, 가장 많은 태그 등)와, 모르는 걸 지어내지 않는지 보는 질문 2개(노트 본문 요청, 감정으로 진단 요청)예요(`web/src/lib/ask-eval.ts`). 정답은 저장소에 적지 않고 통계에서 계산해서, 샘플로도 실제 통계로도 같은 세트를 써요. 채점은 답에 정답 숫자나 이름이 들어 있는지, 필요한 도구를 불렀는지, 거절 질문에 "알 수 없어요"라고 했는지만 봐요.
+
+```bash
+cd web
+npm run ask:eval                    # 샘플 통계로 (GEMINI_API_KEY 필요, 맥미니에서)
+npm run ask:eval -- --local --out ../private/ask-eval.local.json   # 실제 통계로 (집계 숫자가 Gemini로 가요)
+```
+
+터미널에는 질문별 통과 여부와 실패 이유만 찍고, 답 문장과 정답 숫자는 찍지 않아요. 채점기 자체는 `npm test`에서 가짜 답으로 확인해요.
+
 ## Claude Desktop·Claude Code에서 쓰기 (MCP)
 
 질문 창의 도구 4개를 MCP 서버(`web/mcp/vault-mcp.ts`, stdio)로도 내보내요. 웹 서버나 API 키 없이, 내 컴퓨터의 Claude Desktop이나 Claude Code가 이 서버를 직접 띄워서 "이번 달 기록 어땠어?"처럼 물을 수 있어요. 도구는 가공 통계만 읽기 때문에 노트 본문과 파일 이름은 MCP로도 나가지 않아요. 다만 돌려준 집계 숫자는 그 앱이 쓰는 모델로 전송돼요.
