@@ -48,6 +48,11 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--week", help="그 주의 아무 날짜 YYYY-MM-DD (기본: 오늘)")
     w.add_argument("--out", type=Path, help="*.local.json (실제 보관함) 또는 가짜 보관함일 때만 *.sample.json")
 
+    f = sub.add_parser("gaps", help="frontmatter 빈칸 찾기 (frontmatter만 읽고, 파일은 바꾸지 않아요)")
+    f.add_argument("vault", type=Path)
+    f.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    f.add_argument("--out", type=Path, help="노트별 목록 (*.local.json 만, 경로가 들어 있어 커밋 금지)")
+
     t = sub.add_parser("attack", help="프롬프트 주입 평가 (가짜 공격 노트로 규칙과 모델 보정을 공격)")
     t.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     t.add_argument("--vault", type=Path, help="공격 노트를 만들 폴더 (기본은 임시 폴더)")
@@ -122,6 +127,28 @@ def main(argv: list[str] | None = None) -> int:
             a.out.parent.mkdir(parents=True, exist_ok=True)
             a.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             print(f"저장했어요: {a.out}")
+        return 0
+
+    if a.cmd == "gaps":
+        from dataclasses import asdict
+
+        from .gaps import KINDS, find_gaps, summarize_gaps
+
+        if a.out and not a.out.name.endswith(".local.json"):
+            print("노트 경로가 들어 있어서 커밋되지 않는 *.local.json 으로만 저장해요.", file=sys.stderr)
+            return 2
+        gaps = find_gaps(a.vault, Rules.load(a.rules))
+        summary = summarize_gaps(gaps)
+        print(f"속성을 채우면 좋은 노트 {summary['notes']}개 (제안 있음 {summary['withSuggestion']}개)")
+        for kind, label in KINDS.items():
+            n = summary["byKind"][kind]
+            if n:
+                where = ", ".join(summary["topFolders"].get(kind, []))
+                print(f"- {label}: {n}개 ({where})")
+        if a.out:
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            a.out.write_text(json.dumps([asdict(g) for g in gaps], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"노트별 목록을 저장했어요: {a.out}")
         return 0
 
     if a.cmd == "attack":
