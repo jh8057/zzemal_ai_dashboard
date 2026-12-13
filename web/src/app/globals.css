@@ -648,3 +648,62 @@ details.more[open] summary h2::before {
     display: none;
   }
 }
+
+/* ---- 기간 필터 ---- */
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.period-presets {
+  display: flex;
+  gap: 6px;
+}
+
+.period button,
+.period select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.period select {
+  border-radius: 8px;
+  margin-left: 6px;
+  padding: 4px 8px;
+}
+
+.period button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+
+.period label {
+  color: var(--quiet);
+}
+
+.period-total {
+  margin-left: auto;
+  color: var(--quiet);
+}
+
+.period-total strong {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .period-total {
+    margin-left: 0;
+    width: 100%;
+  }
+}
