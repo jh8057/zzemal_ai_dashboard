@@ -706,6 +706,7 @@ details.more[open] summary h2::before {
     margin-left: 0;
     width: 100%;
   }
+}
 
 /* ---- 주간 회고 ---- */
 .weekly h2 {
@@ -752,4 +753,90 @@ details.more[open] summary h2::before {
 .week-dots span.on {
   background: var(--public);
   color: #fff;
+}
+
+/* ---- 지금 할 일 ---- */
+.actions h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.action-list {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.action {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--private);
+  border-radius: 8px;
+}
+
+.action.now {
+  border-left-color: var(--bad);
+}
+
+.action.soon {
+  border-left-color: var(--public);
+}
+
+.action-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  padding-top: 2px;
+}
+
+.action.now .action-tag {
+  color: var(--bad);
+}
+
+.action.soon .action-tag {
+  color: var(--public);
+}
+
+.action-body p {
+  font-size: 13px;
+  color: var(--quiet);
+  margin: 4px 0 6px;
+  line-height: 1.5;
+}
+
+.action-body a {
+  font-size: 13px;
+}
+
+.action-cmd {
+  display: block;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.action-more {
+  margin-top: 10px;
+}
+
+.action-more summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--quiet);
+  margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  .action {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
 }
