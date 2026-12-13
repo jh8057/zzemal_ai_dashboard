@@ -8,6 +8,7 @@ import {
   createGeminiClient,
   GeminiError,
   MAX_STEPS,
+  SYSTEM_PROMPT,
   toFunctionDeclaration,
   validateQuestion,
   type GeminiClient,
@@ -151,4 +152,8 @@ test("질문 창은 기본으로 localhost 요청만 받아요", () => {
   assert.equal(isAllowedHost("jh.github.io", {}), false);
   assert.equal(isAllowedHost(null, {}), false);
   assert.ok(isAllowedHost("example.com", { ASK_PUBLIC: "1" }));
+});
+
+test("지시문은 대시보드 문구와 같은 ~해요체로 답하라고 해요", () => {
+  assert.match(SYSTEM_PROMPT, /해요"체/);
 });
