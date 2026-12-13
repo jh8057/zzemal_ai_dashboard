@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import PeriodCards from "./PeriodCards";
 import SiteNav from "./SiteNav";
 import { evalSummary, groupCases } from "@/lib/evaluation";
 import { LEVEL_LABEL, loadStats, loadWeekly, type Level } from "@/lib/stats";
@@ -20,15 +21,9 @@ export default function Home() {
 
   const moods = (stats.moods ?? []).slice(0, MOOD_SLOTS);
   const moodRows = stats.moodByMonth ?? [];
-  const moodColor = (i: number) => `var(--mood-${i + 1})`;
   const tags = stats.tags ?? [];
   const topTags = tags.slice(0, 6);
   const links = (stats.tagLinks ?? []).slice(0, 8);
-  const maxMonth = Math.max(1, ...stats.byMonth.map((m) => m.count));
-  const busiest = stats.byMonth.reduce<{ month: string; count: number } | null>(
-    (best, m) => (!best || m.count > best.count ? m : best),
-    null,
-  );
   const evalOk = evalSummary.leaks === 0 && evalSummary.piiMissed === 0;
 
   return (
@@ -86,90 +81,35 @@ export default function Home() {
 
       {weekly && <WeeklyCard report={weekly.report} sample={weekly.sample} />}
 
-      <div className="grid-2">
-        <section className="card">
-          <h2>언제 썼나</h2>
-          <p className="takeaway">
-            {busiest ? (
-              <>
-                가장 많이 쓴 달은 <strong>{busiest.month}</strong> ({busiest.count}개)
-              </>
-            ) : (
-              "날짜가 있는 노트가 없어요"
-            )}
-          </p>
-          <div className="months">
-            {stats.byMonth.map((m) => (
-              <div className="month" key={m.month} title={`${m.month} ${m.count}개`}>
-                <span className="month-num">{m.count}</span>
-                <div
-                  className={`bar ${busiest?.month === m.month ? "peak" : ""}`}
-                  style={{ height: `${(m.count / maxMonth) * 110}px` }}
-                />
-                <span>{m.month.slice(2).replace("-", ".")}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="card">
-          <h2>무엇을 썼나</h2>
-          <p className="takeaway">
-            {topTags[0] ? (
-              <>
-                가장 많은 주제는 <strong>#{topTags[0].tag}</strong> ({topTags[0].count}개 노트)
-              </>
-            ) : (
-              "공개할 수 있는 태그가 없어요"
-            )}
-          </p>
-          {topTags.map((t) => (
-            <div className="row compact" key={t.tag} title={`#${t.tag} ${t.count}개 노트`}>
-              <span>#{t.tag}</span>
-              <div className="track">
-                <div style={{ width: `${(t.count / topTags[0].count) * 100}%` }} />
-              </div>
-              <span className="num">{t.count}</span>
-            </div>
-          ))}
-          <p className="note">비공개 노트의 태그와 두 번 미만 나온 태그는 빼요.</p>
-        </section>
-      </div>
-
-      {moods.length > 0 && moodRows.length > 0 && (
-        <section className="card">
-          <h2>감정 흐름</h2>
-          <p className="takeaway">일기 본문은 보지 않고, 일기에 적어 둔 기분(mood) 값만 월별로 세요.</p>
-          <div className="legend">
-            {moods.map((m, i) => (
-              <span key={m}>
-                <span className="dot" style={{ background: moodColor(i) }} />
-                {m}
-              </span>
-            ))}
-          </div>
-          {moodRows.map((row) => {
-            const total = moods.reduce((sum, m) => sum + (row.counts[m] ?? 0), 0);
-            return (
-              <div className="row" key={row.month}>
-                <span>{row.month}</span>
-                <div className="segments">
-                  {moods.map((m, i) =>
-                    row.counts[m] ? (
-                      <div
-                        key={m}
-                        title={`${row.month} ${m} ${row.counts[m]}개`}
-                        style={{ flexGrow: row.counts[m], background: moodColor(i) }}
-                      />
-                    ) : null,
-                  )}
+      <PeriodCards
+        byMonth={stats.byMonth}
+        moodByMonth={moodRows}
+        moods={moods}
+        tagsCard={
+            <section className="card">
+              <h2>무엇을 썼나</h2>
+              <p className="takeaway">
+                {topTags[0] ? (
+                  <>
+                    가장 많은 주제는 <strong>#{topTags[0].tag}</strong> ({topTags[0].count}개 노트)
+                  </>
+                ) : (
+                  "공개할 수 있는 태그가 없어요"
+                )}
+              </p>
+              {topTags.map((t) => (
+                <div className="row compact" key={t.tag} title={`#${t.tag} ${t.count}개 노트`}>
+                  <span>#{t.tag}</span>
+                  <div className="track">
+                    <div style={{ width: `${(t.count / topTags[0].count) * 100}%` }} />
+                  </div>
+                  <span className="num">{t.count}</span>
                 </div>
-                <span className="num">{total}</span>
-              </div>
-            );
-          })}
-        </section>
-      )}
+              ))}
+              <p className="note">태그는 기간과 상관없이 전체 기준이에요. 비공개 노트의 태그와 두 번 미만 나온 태그는 빼요.</p>
+            </section>
+        }
+      />
 
       <section className="card" id="verify">
         <h2>검증: 비공개가 새지 않는지</h2>
