@@ -1,6 +1,6 @@
 # Private Notes Dashboard
 
-[한국어](README.md) · [Live demo (fake data)](https://jh8057.github.io/zzemal_ai_dashboard/)
+[한국어](README.md) · [Live demo (fake data)](https://jh8057.github.io/zzemal_ai_dashboard/) · [Case study (Korean)](docs/case-study.md)
 
 A local agent that sorts a personal Obsidian vault into **private / summary / public** without sending a single note anywhere, plus a dashboard and AI tools that only ever see the aggregated numbers.
 
