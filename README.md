@@ -76,6 +76,10 @@ python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml \
 # 주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요). 대시보드 로컬 모드의 "이번 주" 카드가 읽어요
 python3 -m vault_agent.cli weekly ~/path/to/vault --rules rules.local.toml --out ../private/weekly.local.json
 
+# 기록 알림: 마지막 기록 뒤 며칠 지났는지, 연속 기록, 힘든 기분이 이어지는지 (날짜와 기분만, 저장 안 해요)
+python3 -m vault_agent.cli nudge ~/path/to/vault --rules rules.local.toml --notify   # --notify 는 macOS 알림
+# 맥미니에서 매일 자동으로: scripts/macmini/ 의 launchd 템플릿 (docs/맥미니 작업 가이드.md 4-3)
+
 # 웹 (기본: 가짜 데이터)
 cd web && npm install && npm run dev
 
