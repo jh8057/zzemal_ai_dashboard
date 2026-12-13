@@ -97,6 +97,7 @@ export default function Home() {
       <PeriodCards
         byMonth={stats.byMonth}
         moodByMonth={moodRows}
+        byWeek={stats.byWeek ?? []}
         moods={moods}
         tagsCard={
             <section className="card">

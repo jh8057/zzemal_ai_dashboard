@@ -26,6 +26,8 @@ export type VaultStats = {
   // frontmatter mood 값만, 월별 개수로만 (agent/scan.py build_mood_flow)
   moods?: string[];
   moodByMonth?: { month: string; counts: Record<string, number> }[];
+  // 주별 노트 수·기록한 날 수·기분 개수, 빈 주는 0 (agent/scan.py build_week_flow)
+  byWeek?: { week: string; from: string; count: number; days: number; moods: Record<string, number> }[];
   // 비공개가 아닌 노트의 태그만, 2번 이상 나온 것만 (agent/scan.py build_tag_map)
   tags?: { tag: string; count: number }[];
   tagLinks?: { a: string; b: string; count: number }[];

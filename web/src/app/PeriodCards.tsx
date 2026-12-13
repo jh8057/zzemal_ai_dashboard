@@ -13,12 +13,16 @@ import {
   type MonthCount,
   type MonthMoods,
   type Range,
+  type WeekRow,
+  weeksInRange,
 } from "@/lib/period";
 import { notesHref } from "@/lib/notes";
+import WeekTrends from "./WeekTrends";
 
 type Props = {
   byMonth: MonthCount[];
   moodByMonth: MonthMoods[];
+  byWeek: WeekRow[];
   /** 범례 순서와 색이 기간에 따라 바뀌지 않게, 전체 기간 기준 감정 목록을 받아요. */
   moods: string[];
   /** 태그는 월별 집계가 없어서 전체 기간 카드 그대로 받아요. */
@@ -34,7 +38,7 @@ const PRESETS = [
 const sameRange = (a: Range | null, b: Range | null) => a?.from === b?.from && a?.to === b?.to;
 const moodColor = (i: number) => `var(--mood-${i + 1})`;
 
-export default function PeriodCards({ byMonth, moodByMonth, moods, tagsCard }: Props) {
+export default function PeriodCards({ byMonth, moodByMonth, byWeek, moods, tagsCard }: Props) {
   const allMonths = byMonth.map((m) => m.month).sort();
   const all = fullRange(allMonths);
   const [range, setRange] = useState<Range | null>(all);
@@ -167,6 +171,8 @@ export default function PeriodCards({ byMonth, moodByMonth, moods, tagsCard }: P
           })}
         </section>
       )}
+
+      <WeekTrends weeks={weeksInRange(byWeek, r)} moods={moods} />
     </>
   );
 }
