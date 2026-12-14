@@ -1641,6 +1641,7 @@ a.site-name {
 /* 막대 위 가운데에 띄워요. 다음 줄은 가리지 않아요. */
 .mood-tip {
   bottom: calc(100% + 6px);
+}
 
 /* ---- 요일 패턴 ---- */
 .weekday-rows .row {
