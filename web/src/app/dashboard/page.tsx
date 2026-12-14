@@ -6,7 +6,8 @@ import SiteNav from "../SiteNav";
 import { buildActions } from "@/lib/actions";
 import { notesHref } from "@/lib/notes";
 import { evalSummary, groupCases } from "@/lib/evaluation";
-import { LEVEL_LABEL, loadStats, loadWeekly, type Level } from "@/lib/stats";
+import { LEVEL_LABEL, loadMonthly, loadStats, loadWeekly, type Level } from "@/lib/stats";
+import MonthlyCard from "../MonthlyCard";
 import WeeklyCard from "../WeeklyCard";
 
 const LEVELS: Level[] = ["private", "summary", "public"];
@@ -20,6 +21,7 @@ const MOOD_SLOTS = 5;
 export default function Home() {
   const { stats, mode } = loadStats();
   const weekly = loadWeekly();
+  const monthly = loadMonthly();
   const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
 
   const moods = (stats.moods ?? []).slice(0, MOOD_SLOTS);
@@ -93,6 +95,7 @@ export default function Home() {
       </header>
 
       {weekly && <WeeklyCard report={weekly.report} sample={weekly.sample} />}
+      {monthly && <MonthlyCard report={monthly.report} sample={monthly.sample} />}
 
       <PeriodCards
         byMonth={stats.byMonth}

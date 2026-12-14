@@ -29,4 +29,5 @@ cd agent
 "$PYTHON" -m vault_agent.cli stats "$VAULT" --rules rules.local.toml \
   --out ../private/stats.local.json --review-out ../private/review.local.json
 "$PYTHON" -m vault_agent.cli weekly "$VAULT" --rules rules.local.toml --out ../private/weekly.local.json
+"$PYTHON" -m vault_agent.cli monthly "$VAULT" --rules rules.local.toml --out ../private/monthly.local.json
 "$PYTHON" -m vault_agent.cli nudge "$VAULT" --rules rules.local.toml --notify

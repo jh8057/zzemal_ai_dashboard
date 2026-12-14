@@ -43,6 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("vault", type=Path)
     i.add_argument("--out", type=Path, help="저장할 파일 (*.local.toml 만, 이미 있으면 덮어쓰지 않아요)")
 
+    mo = sub.add_parser("monthly", help="월간 회고 (이번 달 vs 지난달, 날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
+    mo.add_argument("vault", type=Path)
+    mo.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    mo.add_argument("--month", help="YYYY-MM (기본: 이번 달)")
+    mo.add_argument("--out", type=Path, help="*.local.json (실제 보관함) 또는 가짜 보관함일 때만 *.sample.json")
+
     w = sub.add_parser("weekly", help="주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
     w.add_argument("vault", type=Path)
     w.add_argument("--rules", type=Path, default=DEFAULT_RULES)
@@ -111,6 +117,32 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         a.out.write_text(text, encoding="utf-8")
         print(f"규칙 초안을 저장했어요: {a.out} (고친 뒤 check-rules --vault 로 확인하세요)")
+        return 0
+
+    if a.cmd == "monthly":
+        from datetime import date
+
+        from .weekly import build_monthly, describe_monthly
+
+        try:
+            day = date.fromisoformat(f"{a.month}-01") if a.month else date.today()
+        except ValueError:
+            print("--month 는 YYYY-MM 형식이에요.", file=sys.stderr)
+            return 2
+        if a.out:
+            fake = (a.vault / "manifest.json").exists()
+            ok = a.out.name.endswith(".local.json") or (fake and a.out.name.endswith(".sample.json"))
+            if not ok:
+                print("실제 보관함 결과는 커밋되지 않는 *.local.json 으로만 저장해요.", file=sys.stderr)
+                return 2
+        rules = Rules.load(a.rules)
+        report = build_monthly(scan(a.vault, rules), day, rules.private_tags)
+        for line in describe_monthly(report):
+            print(line)
+        if a.out:
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            a.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"저장했어요: {a.out}")
         return 0
 
     if a.cmd == "weekly":

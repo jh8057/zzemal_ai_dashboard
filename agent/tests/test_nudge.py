@@ -93,4 +93,5 @@ def test_macmini_templates_have_no_real_paths_and_parse():
         "../private/stats.local.json",
         "../private/review.local.json",
         "../private/weekly.local.json",
+        "../private/monthly.local.json",
     }
