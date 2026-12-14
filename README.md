@@ -86,7 +86,7 @@ python3 -m vault_agent.cli weekly ~/path/to/vault --rules rules.local.toml --out
 python3 -m vault_agent.cli monthly ~/path/to/vault --rules rules.local.toml --out ../private/monthly.local.json
 
 # 기록 알림: 마지막 기록 뒤 며칠 지났는지, 연속 기록, 힘든 기분이 이어지는지 (날짜와 기분만, 저장 안 해요)
-python3 -m vault_agent.cli nudge ~/path/to/vault --rules rules.local.toml --notify   # --notify 는 macOS 알림
+python3 -m vault_agent.cli nudge ~/path/to/vault --rules rules.local.toml --notify --out ../private/nudge.local.json   # --notify 는 macOS 알림, --out 은 대시보드 "지금 할 일"이 읽어요
 # 맥미니에서 매일 자동으로: scripts/macmini/ 의 launchd 템플릿 (docs/맥미니 작업 가이드.md 4-3)
 
 # 웹 (기본: 가짜 데이터)

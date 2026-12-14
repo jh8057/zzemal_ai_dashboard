@@ -76,6 +76,18 @@ def test_cli_on_fake_vault_prints_and_writes_nothing(tmp_path: Path, capsys):
     assert main(["nudge", str(vault), "--today", "bad"]) == 2
 
 
+def test_cli_out_is_local_only_and_sample_matches(tmp_path: Path):
+    import json
+
+    vault = tmp_path / "fv"
+    generate(vault)
+    assert main(["nudge", str(vault), "--today", "2026-12-10", "--out", str(tmp_path / "n.json")]) == 2
+    out = tmp_path / "n.sample.json"
+    assert main(["nudge", str(vault), "--today", "2026-12-10", "--out", str(out)]) == 0
+    committed = Path(__file__).resolve().parents[2] / "web/src/data/nudge.sample.json"
+    assert json.loads(out.read_text(encoding="utf-8")) == json.loads(committed.read_text(encoding="utf-8"))
+
+
 def test_macmini_templates_have_no_real_paths_and_parse():
     import plistlib
     import re
@@ -94,4 +106,5 @@ def test_macmini_templates_have_no_real_paths_and_parse():
         "../private/review.local.json",
         "../private/weekly.local.json",
         "../private/monthly.local.json",
+        "../private/nudge.local.json",
     }

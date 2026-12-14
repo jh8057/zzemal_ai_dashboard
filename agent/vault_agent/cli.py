@@ -68,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--low-mood", action="append", help="힘든 기분으로 볼 mood 값 (여러 번 줄 수 있어요, 주면 기본 목록 대신 써요)")
     n.add_argument("--notify", action="store_true", help="알릴 일이 있을 때만 macOS 알림 센터에 띄워요")
     n.add_argument("--json", action="store_true", help="결과를 JSON으로 출력 (터미널에만)")
+    n.add_argument("--out", type=Path, help="대시보드 '지금 할 일'용 *.local.json (가짜 보관함일 때만 *.sample.json)")
 
     t = sub.add_parser("attack", help="프롬프트 주입 평가 (가짜 공격 노트로 규칙과 모델 보정을 공격)")
     t.add_argument("--rules", type=Path, default=DEFAULT_RULES)
@@ -204,8 +205,17 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError:
             print("--today 는 YYYY-MM-DD 형식이에요.", file=sys.stderr)
             return 2
+        if a.out:
+            fake = (a.vault / "manifest.json").exists()
+            ok = a.out.name.endswith(".local.json") or (fake and a.out.name.endswith(".sample.json"))
+            if not ok:
+                print("실제 보관함 결과는 커밋되지 않는 *.local.json 으로만 저장해요.", file=sys.stderr)
+                return 2
         lows = frozenset(a.low_mood) if a.low_mood else LOW_MOODS
         result = build_nudge(scan(a.vault, Rules.load(a.rules)), today, a.gap_days, lows)
+        if a.out:
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            a.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if a.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:

@@ -3,6 +3,7 @@ import path from "node:path";
 
 import sample from "@/data/stats.sample.json";
 import notesSample from "@/data/notes.sample.json";
+import nudgeSample from "@/data/nudge.sample.json";
 import monthlySample from "@/data/monthly.sample.json";
 import weeklySample from "@/data/weekly.sample.json";
 
@@ -138,6 +139,33 @@ export function loadMonthly(env: NodeJS.ProcessEnv = process.env): { report: Mon
   try {
     const raw = fs.readFileSync(path.join(privateDir(env), "monthly.local.json"), "utf-8");
     return { report: JSON.parse(raw) as MonthlyReport, sample: false };
+  } catch {
+    return null;
+  }
+}
+
+/** agent/vault_agent/nudge.py build_nudge 결과. 기록 공백·연속 기록·힘든 기분 흐름. */
+export type NudgeReport = {
+  /** 계산한 날 YYYY-MM-DD */
+  today: string;
+  lastDay: string | null;
+  gapDays: number | null;
+  streak: number;
+  lowMoodRun: number;
+  lowMoods: string[];
+  nudge: boolean;
+  messages: string[];
+};
+
+/**
+ * 기록 알림. 로컬 모드면 private/nudge.local.json 을 읽고, 없으면 null 이에요.
+ * 로컬 모드가 아니면 가짜 보관함으로 만든 샘플을 보여줘요.
+ */
+export function loadNudge(env: NodeJS.ProcessEnv = process.env): { report: NudgeReport; sample: boolean } | null {
+  if (!isLocalMode(env)) return { report: nudgeSample as NudgeReport, sample: true };
+  try {
+    const raw = fs.readFileSync(path.join(privateDir(env), "nudge.local.json"), "utf-8");
+    return { report: JSON.parse(raw) as NudgeReport, sample: false };
   } catch {
     return null;
   }
