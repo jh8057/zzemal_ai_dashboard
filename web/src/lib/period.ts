@@ -104,3 +104,43 @@ export function formatWeek(from: string): string {
   const short = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}`;
   return `${short(from)}~${short(weekEnd(from))}`;
 }
+
+/** 달마다 요일별(월~일) 노트 수와 기분 개수 (agent/scan.py build_weekday_flow) */
+export type MonthWeekday = { month: string; notes: number[]; moods: Record<string, number[]> };
+
+export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
+
+export type WeekdaySummary = {
+  /** 요일별 노트 수 (월~일) */
+  notes: number[];
+  /** 요일별 기분 개수: moods 순서대로 */
+  moods: Record<string, number[]>;
+  /** 노트가 가장 많은 요일 번호, 노트가 없으면 null */
+  busiest: number | null;
+  /** 기분마다 비율이 가장 높은 요일 (그 기분이 MIN_MOOD_FOR_DAY번 이상일 때만) */
+  moodPeaks: { mood: string; day: number; share: number }[];
+};
+
+/** 이보다 적게 나온 기분은 '자주 나오는 요일'을 말하지 않아요(우연일 수 있어서). */
+export const MIN_MOOD_FOR_DAY = 4;
+
+/** 고른 기간(달)의 요일 패턴을 더해요. */
+export function summarizeWeekdays(rows: MonthWeekday[], r: Range | null, moods: string[]): WeekdaySummary {
+  const notes = Array(7).fill(0) as number[];
+  const moodSums: Record<string, number[]> = Object.fromEntries(moods.map((m) => [m, Array(7).fill(0) as number[]]));
+  for (const row of inRange(rows, r)) {
+    row.notes.forEach((n, i) => (notes[i] += n));
+    for (const m of moods) (row.moods[m] ?? []).forEach((n, i) => (moodSums[m][i] += n));
+  }
+  const busiest = notes.some((n) => n > 0) ? notes.indexOf(Math.max(...notes)) : null;
+  // 요일마다 기분을 적은 개수 (비율의 분모)
+  const dayMoodTotals = notes.map((_, i) => moods.reduce((s, m) => s + moodSums[m][i], 0));
+  const moodPeaks = moods
+    .filter((m) => moodSums[m].reduce((a, b) => a + b, 0) >= MIN_MOOD_FOR_DAY)
+    .map((m) => {
+      const shares = moodSums[m].map((n, i) => (dayMoodTotals[i] ? n / dayMoodTotals[i] : 0));
+      const day = shares.indexOf(Math.max(...shares));
+      return { mood: m, day, share: Math.round(shares[day] * 100) / 100 };
+    });
+  return { notes, moods: moodSums, busiest, moodPeaks };
+}

@@ -98,6 +98,7 @@ export default function Home() {
         byMonth={stats.byMonth}
         moodByMonth={moodRows}
         byWeek={stats.byWeek ?? []}
+        weekdayByMonth={stats.weekdayByMonth ?? []}
         moods={moods}
         tagsCard={
             <section className="card" id="topics">

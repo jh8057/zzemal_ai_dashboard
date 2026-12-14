@@ -116,6 +116,33 @@ def build_mood_flow(records: list[NoteRecord]) -> dict[str, list]:
     }
 
 
+def build_weekday_flow(records: list[NoteRecord], moods: list[str]) -> list[dict[str, object]]:
+    """달마다 요일별(월=0 ... 일=6) 노트 수와 기분 개수. 날짜 자체는 내보내지 않고 달 단위로만 묶어요.
+
+    대시보드 기간 필터가 달 단위라서 달별로 나눠 두고, 화면에서 고른 기간만 더해요.
+    기분은 build_mood_flow 가 고른 값(두 번 이상 나온 것)만 세요.
+    """
+    keep = set(moods)
+    notes: dict[str, list[int]] = {}
+    mood_counts: dict[str, dict[str, list[int]]] = {}
+    for r in records:
+        if not r.day:
+            continue
+        try:
+            d = date.fromisoformat(r.day)
+        except ValueError:
+            continue
+        month = r.day[:7]
+        wd = d.weekday()
+        notes.setdefault(month, [0] * 7)[wd] += 1
+        if r.mood in keep:
+            mood_counts.setdefault(month, {m: [0] * 7 for m in moods})[r.mood][wd] += 1
+    return [
+        {"month": m, "notes": notes[m], "moods": mood_counts.get(m, {mood: [0] * 7 for mood in moods})}
+        for m in sorted(notes)
+    ]
+
+
 def build_week_flow(records: list[NoteRecord], moods: list[str]) -> list[dict[str, object]]:
     """주별 기록 빈도와 기분. 첫 주부터 마지막 주까지 빈 주도 0으로 채워요(쉰 주가 보이게).
 
@@ -205,6 +232,7 @@ def build_stats(records: list[NoteRecord], source: str, private_tags: set[str] =
         "folderOnly": sum(1 for r in records if r.decision.basis == "folder"),
         **(flow := build_mood_flow(records)),
         "byWeek": build_week_flow(records, flow["moods"]),
+        "weekdayByMonth": build_weekday_flow(records, flow["moods"]),
         **build_tag_map(records, private_tags),
     }
 
