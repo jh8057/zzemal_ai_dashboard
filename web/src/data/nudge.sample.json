@@ -1,0 +1,12 @@
+{
+  "today": "2026-12-10",
+  "lastDay": "2026-11-28",
+  "gapDays": 12,
+  "streak": 0,
+  "lowMoodRun": 1,
+  "lowMoods": [],
+  "nudge": true,
+  "messages": [
+    "마지막 기록이 12일 전이에요. 오늘 한 줄만 남겨 볼까요?"
+  ]
+}

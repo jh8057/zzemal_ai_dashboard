@@ -2,7 +2,7 @@
  * 대시보드 "지금 할 일". 통계·주간 회고·검증 숫자만 보고 다음 행동을 골라요.
  * 다른 모듈을 런타임에 가져오지 않아서 node --test 로 바로 시험해요.
  */
-import type { VaultStats, WeeklyReport } from "./stats";
+import type { NudgeReport, VaultStats, WeeklyReport } from "./stats";
 
 export type Priority = "now" | "soon" | "later";
 
@@ -21,6 +21,8 @@ export type ActionInput = {
   mode: "sample" | "local" | "local-missing";
   stats: VaultStats;
   weekly: WeeklyReport | null;
+  /** 기록 알림(vault-agent nudge). 없으면 주간 회고만 보고 판단해요. */
+  nudge?: NudgeReport | null;
   evalLeaks: number;
   now: Date;
 };
@@ -29,6 +31,12 @@ export const PRIORITY_LABEL: Record<Priority, string> = { now: "지금", soon: "
 
 /** 통계가 이보다 오래되면 다시 만들라고 해요(로컬 모드만). */
 export const STALE_DAYS = 7;
+/** 마지막 기록 뒤 이만큼 비면 '지금' 할 일로 올려요. */
+export const GAP_DAYS = 3;
+/** 이만큼 연속으로 썼으면 이어 가자고 해요. */
+export const STREAK_DAYS = 3;
+/** 힘든 기분이 이만큼 이어지면 쉬어 가자고 해요. */
+export const LOW_RUN_DAYS = 3;
 /** 일주일에 이만큼은 기록하자는 기준이에요. */
 export const WEEKLY_GOAL_DAYS = 4;
 
@@ -40,7 +48,18 @@ function daysBetween(iso: string, now: Date): number {
   return Number.isNaN(t) ? Infinity : Math.floor((now.getTime() - t) / 86_400_000);
 }
 
-export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInput): NextAction[] {
+/**
+ * 알림 파일을 만든 날과 지금 사이에 지난 날을 더해서, 지금 기준 공백과 연속 기록을 다시 계산해요.
+ * 파일이 오래돼도 "어제까지 연속"을 오늘 그대로 믿지 않게 해요.
+ */
+export function nudgeNow(n: NudgeReport, now: Date): { gap: number | null; streak: number } {
+  if (n.gapDays === null) return { gap: null, streak: 0 };
+  const passed = Math.max(0, daysBetween(`${n.today}T00:00:00`, now));
+  const gap = Number.isFinite(passed) ? n.gapDays + passed : n.gapDays;
+  return { gap, streak: gap <= 1 ? n.streak : 0 };
+}
+
+export function buildActions({ mode, stats, weekly, nudge = null, evalLeaks, now }: ActionInput): NextAction[] {
   const out: NextAction[] = [];
   const local = mode === "local";
 
@@ -95,7 +114,41 @@ export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInpu
     });
   }
 
-  if (weekly) {
+  const n = nudge ? nudgeNow(nudge, now) : null;
+  if (n && n.gap !== null && n.gap >= GAP_DAYS) {
+    out.push({
+      id: "write-today",
+      priority: "now",
+      title: "오늘 한 줄 기록하기",
+      why: `마지막 기록이 ${n.gap}일 전이에요. 길게 쓰지 않아도 돼요.`,
+    });
+  } else if (n && n.gap === 1 && n.streak >= STREAK_DAYS) {
+    out.push({
+      id: "keep-streak",
+      priority: "soon",
+      title: `${n.streak + 1}일째 이어 쓰기`,
+      why: `어제까지 ${n.streak}일 연속으로 기록했어요. 오늘도 쓰면 ${n.streak + 1}일이에요.`,
+    });
+  }
+  if (nudge && nudge.lowMoodRun >= LOW_RUN_DAYS) {
+    out.push({
+      id: "take-rest",
+      priority: "soon",
+      title: "오늘은 쉬어 가기",
+      why: `최근 기분을 적은 ${nudge.lowMoodRun}일이 연달아 '${nudge.lowMoods.join("/")}'였어요. 기록보다 쉬는 게 먼저예요.`,
+    });
+  }
+  if (local && !nudge) {
+    out.push({
+      id: "make-nudge",
+      priority: "later",
+      title: "기록 알림 켜기",
+      why: "기록 공백과 연속 기록을 보려면 알림 파일이 필요해요. 맥미니 자동 실행(run-daily.sh)에도 들어 있어요.",
+      how: { kind: "command", text: `python3 -m vault_agent.cli nudge ${VAULT} --rules rules.local.toml --out ../private/nudge.local.json` },
+    });
+  }
+
+  if (weekly && !out.some((a) => a.id === "write-today")) {
     const left = WEEKLY_GOAL_DAYS - weekly.daysWritten;
     if (left > 0) {
       out.push({
@@ -105,7 +158,7 @@ export function buildActions({ mode, stats, weekly, evalLeaks, now }: ActionInpu
         why: `이번 주 7일 중 ${weekly.daysWritten}일 기록했어요. 주 ${WEEKLY_GOAL_DAYS}일까지 ${left}일 남았어요.`,
       });
     }
-  } else if (local) {
+  } else if (!weekly && local) {
     out.push({
       id: "make-weekly",
       priority: "soon",

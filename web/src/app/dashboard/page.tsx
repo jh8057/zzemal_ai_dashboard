@@ -6,7 +6,7 @@ import SiteNav from "../SiteNav";
 import { buildActions } from "@/lib/actions";
 import { notesHref } from "@/lib/notes";
 import { evalSummary, groupCases } from "@/lib/evaluation";
-import { LEVEL_LABEL, loadMonthly, loadStats, loadWeekly, type Level } from "@/lib/stats";
+import { LEVEL_LABEL, loadMonthly, loadNudge, loadStats, loadWeekly, type Level } from "@/lib/stats";
 import MonthlyCard from "../MonthlyCard";
 import WeeklyCard from "../WeeklyCard";
 
@@ -22,6 +22,7 @@ export default function Home() {
   const { stats, mode } = loadStats();
   const weekly = loadWeekly();
   const monthly = loadMonthly();
+  const nudge = loadNudge();
   const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
 
   const moods = (stats.moods ?? []).slice(0, MOOD_SLOTS);
@@ -34,6 +35,7 @@ export default function Home() {
     mode: mode.kind,
     stats,
     weekly: weekly?.report ?? null,
+    nudge: nudge?.report ?? null,
     evalLeaks: evalSummary.leaks,
     // 오래됨 판단은 로컬 모드에서만 써요. 데모(정적 빌드)는 통계 생성 시각을 기준으로 둬요.
     now: mode.kind === "local" ? new Date() : new Date(stats.generatedAt),
