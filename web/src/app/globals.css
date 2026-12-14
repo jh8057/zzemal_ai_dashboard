@@ -1599,3 +1599,54 @@ a.site-name {
     padding: 6px var(--space-2);
   }
 }
+
+/* ---- 요일 패턴 ---- */
+.weekday-rows .row {
+  grid-template-columns: 32px 1fr 32px;
+  padding: var(--space-1) var(--space-2);
+  margin: 0 calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
+  outline-offset: 2px;
+}
+
+.weekday-row.on {
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.weekday-peak {
+  font-weight: 700;
+}
+
+.weekday-track {
+  position: relative;
+}
+
+.weekday-track .segments {
+  min-width: 4px;
+}
+
+.weekday-none {
+  background: color-mix(in srgb, var(--quiet) 35%, var(--card));
+}
+
+.dot.weekday-none {
+  background: color-mix(in srgb, var(--quiet) 35%, var(--card));
+}
+
+/* 막대 오른쪽 끝(빈 자리)에 띄워서 다른 줄을 가리지 않게 해요. */
+.weekday-tip {
+  left: auto;
+  right: 0;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.weekday .legend {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.weekday .legend > span {
+  white-space: nowrap;
+}
