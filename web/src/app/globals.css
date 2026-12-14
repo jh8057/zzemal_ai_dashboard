@@ -89,6 +89,11 @@ main {
   gap: var(--space-5);
 }
 
+/* 격자 칸이 안쪽 입력창·표의 최소 너비 때문에 화면 밖으로 밀리지 않게 */
+main > * {
+  min-width: 0;
+}
+
 h1 {
   font-size: var(--text-3xl);
 }
@@ -267,6 +272,7 @@ h3 {
 
 .ask-form input {
   flex: 1;
+  min-width: 0;
   font: inherit;
   padding: var(--space-3) var(--space-3);
   border: 1px solid var(--line);
@@ -737,9 +743,48 @@ details.more[open] summary h2::before {
 }
 
 @media (max-width: 640px) {
-  .period-total {
+  /* 좁은 화면: 프리셋 한 줄, 시작·끝을 나란히, 합계는 맨 아래 */
+  .period {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .period-presets {
+    grid-column: 1 / -1;
+  }
+
+  .period label {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-xs);
+  }
+
+  .period select {
     margin-left: 0;
     width: 100%;
+  }
+
+  .period-total {
+    grid-column: 1 / -1;
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* 달·요일 이름 칸을 줄여서 막대가 넓게 보이게 */
+  .row {
+    grid-template-columns: 64px 1fr 32px;
+    gap: var(--space-2);
+  }
+
+  .row.compact {
+    grid-template-columns: 96px 1fr 28px;
+  }
+
+  /* 요일 패턴 칩: 두 개씩 한 줄에 들어가게 작게 */
+  .weekday .chip {
+    font-size: var(--text-xs);
+    padding: 2px var(--space-2);
   }
 }
 
