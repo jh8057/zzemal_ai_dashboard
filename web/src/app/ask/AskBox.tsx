@@ -54,7 +54,8 @@ function LiveAskBox() {
 
   const continuing = followUp && turns.length > 0;
   const last = turns.at(-1);
-  const suggestions = last
+  // 추천 질문은 "방금 폴더들"처럼 앞 답을 가리키니, 이어서 묻기를 끄면 예시 질문으로 돌아가요.
+  const suggestions = last && followUp
     ? suggestFollowUps(
         last.result.trace.map((t) => t.name),
         turns.map((t) => t.question),
@@ -174,7 +175,7 @@ function LiveAskBox() {
               disabled={busy || !status}
               onClick={() => {
                 setQuestion(ex);
-                ask(ex, suggestions.length > 0 && followUp);
+                ask(ex, suggestions.length > 0);
               }}
             >
               {ex}
