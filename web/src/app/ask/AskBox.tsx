@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { MAX_HISTORY_TURNS, suggestFollowUps } from "@/lib/ask-followups";
+
 type Trace = { name: string; input: unknown; output: unknown };
 type Answer = { answer: string; trace: Trace[]; stopReason: string; model: string; data: string };
 
@@ -30,11 +32,17 @@ export default function AskBox() {
   return <LiveAskBox />;
 }
 
+// 화면에 남겨 두는 질문 수. 서버에는 이 중 최근 MAX_HISTORY_TURNS 개만 보내요.
+const KEEP_TURNS = 6;
+
+type Turn = { question: string; result: Answer };
+
 function LiveAskBox() {
   const [status, setStatus] = useState<{ enabled: boolean; reason?: string } | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Answer | null>(null);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [followUp, setFollowUp] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -44,19 +52,37 @@ function LiveAskBox() {
       .catch(() => setStatus({ enabled: false, reason: "질문 창 상태를 확인하지 못했어요." }));
   }, []);
 
-  async function ask(q: string) {
+  const continuing = followUp && turns.length > 0;
+  const last = turns.at(-1);
+  // 추천 질문은 "방금 폴더들"처럼 앞 답을 가리키니, 이어서 묻기를 끄면 예시 질문으로 돌아가요.
+  const suggestions = last && followUp
+    ? suggestFollowUps(
+        last.result.trace.map((t) => t.name),
+        turns.map((t) => t.question),
+      )
+    : [];
+
+  async function ask(q: string, keep: boolean) {
     setBusy(true);
     setError(null);
-    setResult(null);
+    const previous = keep ? turns : [];
+    const history = previous.slice(-MAX_HISTORY_TURNS).map((t) => ({
+      question: t.question,
+      answer: t.result.answer,
+      calls: t.result.trace.map(({ name, input }) => ({ name, input })),
+    }));
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify(history.length ? { question: q, history } : { question: q }),
       });
       const json = await res.json();
       if (!res.ok) setError(json.error ?? `오류 ${res.status}`);
-      else setResult(json);
+      else {
+        setTurns([...previous, { question: q, result: json }].slice(-KEEP_TURNS));
+        setQuestion("");
+      }
     } catch {
       setError("서버에 연결하지 못했어요.");
     } finally {
@@ -75,42 +101,29 @@ function LiveAskBox() {
 
   return (
     <>
-      <section className="card">
-        <form
-          className="ask-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (question.trim()) ask(question.trim());
-          }}
-        >
-          <input
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            maxLength={300}
-            placeholder="통계에 대해 물어보세요"
-            aria-label="질문"
-            disabled={busy || !status}
-          />
-          <button type="submit" disabled={busy || !status || !question.trim()}>
-            {busy ? "생각 중…" : "묻기"}
-          </button>
-        </form>
-        <div className="ask-examples">
-          {EXAMPLES.map((ex) => (
-            <button
-              key={ex}
-              type="button"
-              disabled={busy || !status}
-              onClick={() => {
-                setQuestion(ex);
-                ask(ex);
-              }}
-            >
-              {ex}
-            </button>
-          ))}
-        </div>
-      </section>
+      {turns.map((t, i) => (
+        <section key={i} className="card ask-turn">
+          <p className="ask-question">
+            <span className="ask-who">질문</span>
+            {t.question}
+          </p>
+          <p className="ask-answer">{t.result.answer}</p>
+          <details className="ask-trace">
+            <summary>
+              에이전트가 부른 도구 {t.result.trace.length}번 · {t.result.model} ·{" "}
+              {t.result.data === "local" ? "내 통계" : "가짜 데이터"}
+            </summary>
+            {t.result.trace.map((step, j) => (
+              <div key={j} className="ask-step">
+                <code>
+                  {step.name}({JSON.stringify(step.input)})
+                </code>
+                <pre>{JSON.stringify(step.output, null, 2)}</pre>
+              </div>
+            ))}
+          </details>
+        </section>
+      ))}
 
       {error && (
         <section className="card">
@@ -118,26 +131,58 @@ function LiveAskBox() {
         </section>
       )}
 
-      {result && (
-        <section className="card">
-          <h2>답</h2>
-          <p className="ask-answer">{result.answer}</p>
-          <details className="ask-trace">
-            <summary>
-              에이전트가 부른 도구 {result.trace.length}번 · {result.model} ·{" "}
-              {result.data === "local" ? "내 통계" : "가짜 데이터"}
-            </summary>
-            {result.trace.map((t, i) => (
-              <div key={i} className="ask-step">
-                <code>
-                  {t.name}({JSON.stringify(t.input)})
-                </code>
-                <pre>{JSON.stringify(t.output, null, 2)}</pre>
-              </div>
-            ))}
-          </details>
-        </section>
-      )}
+      <section className="card">
+        {turns.length > 0 && (
+          <div className="ask-continue">
+            <label>
+              <input type="checkbox" checked={followUp} onChange={(e) => setFollowUp(e.target.checked)} disabled={busy} />
+              앞 답 이어서 묻기
+            </label>
+            <span className="ask-hint">
+              {continuing
+                ? `최근 질문 ${Math.min(turns.length, MAX_HISTORY_TURNS)}개와 그때 본 통계를 함께 보내요.`
+                : "새 질문으로 처음부터 물어요."}
+            </span>
+            <button type="button" className="ask-reset" disabled={busy} onClick={() => setTurns([])}>
+              대화 지우기
+            </button>
+          </div>
+        )}
+        <form
+          className="ask-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (question.trim()) ask(question.trim(), continuing);
+          }}
+        >
+          <input
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            maxLength={300}
+            placeholder={continuing ? "앞 답에 이어서 물어보세요" : "통계에 대해 물어보세요"}
+            aria-label="질문"
+            disabled={busy || !status}
+          />
+          <button type="submit" disabled={busy || !status || !question.trim()}>
+            {busy ? "생각 중…" : "묻기"}
+          </button>
+        </form>
+        <div className="ask-examples" aria-label={suggestions.length ? "이어서 물을 질문" : "예시 질문"}>
+          {(suggestions.length ? suggestions : EXAMPLES).map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              disabled={busy || !status}
+              onClick={() => {
+                setQuestion(ex);
+                ask(ex, suggestions.length > 0);
+              }}
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

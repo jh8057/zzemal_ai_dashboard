@@ -5,7 +5,10 @@
  * 모델은 Gemini API(generateContent, 함수 호출)를 써요. SDK 없이 fetch로 REST를 불러서
  * Next와 Node 테스트(node --test) 양쪽에서 그대로 돌고, 테스트는 가짜 클라이언트만 써요.
  */
+import { MAX_HISTORY_TURNS } from "./ask-followups.ts";
 import { ASK_TOOLS, runAskTool, type AskToolDef } from "./ask-tools.ts";
+
+export { MAX_HISTORY_TURNS };
 import type { Env } from "./mode.ts";
 import type { VaultStats, WeeklyReport } from "./stats.ts";
 
@@ -20,7 +23,13 @@ export const SYSTEM_PROMPT = `당신은 개인 노트 보관함의 "가공된 �
 - 쓸 수 있는 정보는 도구 5개(get_overview, get_folders, get_monthly_activity, get_topics, get_week)의 결과뿐이에요. "이번 주"나 "지난주"를 물으면 get_week를 써요. 노트 본문, 제목, 파일 이름은 이 시스템 어디에도 없어요.
 - 숫자는 반드시 도구로 확인한 값만 말해요. 도구로 알 수 없는 것(특정 노트 내용, 개인의 사생활 추측 등)은 알 수 없다고 짧게 말해요.
 - 감정(mood)과 태그 통계로 개인의 상태를 진단하거나 단정하지 말고, 숫자가 보여주는 흐름만 설명해요.
+- 앞 질문과 답이 함께 오면 그 흐름을 이어서 답해요. 앞 답의 도구 결과는 서버가 지금 통계로 다시 계산한 값이에요. 앞 답 문장에 나온 숫자는 그대로 믿지 말고 도구 결과로 확인해요.
 - 한국어 "~해요"체로 3~6문장, 마크다운 없이 평문으로 답해요. "~합니다"체는 쓰지 않아요.`;
+
+// 이어서 묻기: 앞 대화는 최근 몇 번만, 길이를 잘라서 넘겨요.
+export const MAX_ANSWER_CHARS = 1200;
+export const MAX_CALLS_PER_TURN = MAX_STEPS * 2;
+const MAX_REPLAY_CHARS = 1500;
 
 export type ToolTrace = { name: string; input: unknown; output: Record<string, unknown> };
 export type AskResult = { answer: string; trace: ToolTrace[]; stopReason: string; model: string };
@@ -111,6 +120,71 @@ export function validateQuestion(raw: unknown): string | null {
   return q;
 }
 
+/** 앞 질문 하나. 도구 결과는 보내지 않고 이름과 입력만 보내면 서버가 다시 계산해요. */
+export type AskTurn = { question: string; answer: string; calls: { name: string; input: Record<string, unknown> }[] };
+
+/**
+ * 브라우저가 보낸 history 를 검사해요. 없으면 빈 배열, 모양이 틀리면 null.
+ * 도구 결과를 브라우저에서 받지 않는 건, 조작된 숫자가 모델에 들어가지 않게 하려는 거예요.
+ */
+export function validateHistory(raw: unknown): AskTurn[] | null {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) return null;
+  const turns: AskTurn[] = [];
+  for (const item of raw.slice(-MAX_HISTORY_TURNS)) {
+    if (!item || typeof item !== "object") return null;
+    const t = item as Record<string, unknown>;
+    const question = validateQuestion(t.question);
+    if (!question || typeof t.answer !== "string") return null;
+    const answer = t.answer.trim().slice(0, MAX_ANSWER_CHARS);
+    if (!answer) return null;
+    const rawCalls = t.calls ?? [];
+    if (!Array.isArray(rawCalls)) return null;
+    const calls: AskTurn["calls"] = [];
+    for (const c of rawCalls.slice(0, MAX_CALLS_PER_TURN)) {
+      const call = c as { name?: unknown; input?: unknown };
+      if (!call || typeof call.name !== "string" || !ASK_TOOLS.some((tool) => tool.name === call.name)) return null;
+      const input = call.input && typeof call.input === "object" && !Array.isArray(call.input) ? call.input : {};
+      calls.push({ name: call.name, input: input as Record<string, unknown> });
+    }
+    turns.push({ question, answer, calls });
+  }
+  return turns;
+}
+
+function clip(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max)}…(잘림)` : text;
+}
+
+/** 앞 대화를 Gemini contents 로 바꿔요. 도구 결과는 지금 통계로 다시 계산해서 이번 질문 앞에 붙여요. */
+export function historyContents(
+  stats: VaultStats,
+  history: AskTurn[],
+  question: string,
+  weekly?: WeeklyReport | null,
+): GeminiContent[] {
+  const contents: GeminiContent[] = [];
+  for (const turn of history) {
+    contents.push({ role: "user", parts: [{ text: turn.question }] });
+    contents.push({ role: "model", parts: [{ text: turn.answer }] });
+  }
+  const seen = new Set<string>();
+  const lines: string[] = [];
+  for (const call of history.flatMap((t) => t.calls)) {
+    const key = `${call.name}(${JSON.stringify(call.input)})`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    lines.push(`- ${key} → ${clip(JSON.stringify(runAskTool(stats, call.name, call.input, weekly)), MAX_REPLAY_CHARS)}`);
+  }
+  const parts: GeminiPart[] = [];
+  if (lines.length) {
+    parts.push({ text: `[앞 답에서 부른 도구를 지금 통계로 다시 계산한 결과]\n${lines.join("\n")}` });
+  }
+  parts.push({ text: question });
+  contents.push({ role: "user", parts });
+  return contents;
+}
+
 function textOf(parts: GeminiPart[]): string {
   return parts
     .filter((p) => typeof p.text === "string" && !p.thought)
@@ -127,8 +201,9 @@ export async function askVault(
   stats: VaultStats,
   question: string,
   weekly?: WeeklyReport | null,
+  history: AskTurn[] = [],
 ): Promise<AskResult> {
-  const contents: GeminiContent[] = [{ role: "user", parts: [{ text: question }] }];
+  const contents = historyContents(stats, history, question, weekly);
   const trace: ToolTrace[] = [];
   const tools = [{ functionDeclarations: ASK_TOOLS.map(toFunctionDeclaration) }];
 
