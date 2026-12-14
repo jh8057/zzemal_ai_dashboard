@@ -1,4 +1,4 @@
-import { askVault, createGeminiClient, GeminiError, validateQuestion } from "@/lib/ask-agent";
+import { askVault, createGeminiClient, GeminiError, validateHistory, validateQuestion } from "@/lib/ask-agent";
 import { askGate, createRateLimiter, isAllowedHost } from "@/lib/ask-guard";
 import { loadStats, loadWeekly } from "@/lib/stats";
 
@@ -29,6 +29,8 @@ export async function POST(request: Request) {
   }
   const question = validateQuestion((body as { question?: unknown })?.question);
   if (!question) return Response.json({ error: "질문은 1~300자로 보내 주세요." }, { status: 400 });
+  const history = validateHistory((body as { history?: unknown })?.history);
+  if (!history) return Response.json({ error: "앞 대화(history) 형식이 올바르지 않아요." }, { status: 400 });
 
   if (!allow(clientKey(request))) {
     return Response.json({ error: "잠시 뒤에 다시 물어봐 주세요 (요청 횟수 제한)." }, { status: 429 });
@@ -36,7 +38,7 @@ export async function POST(request: Request) {
 
   const { stats, mode } = loadStats();
   try {
-    const result = await askVault(createGeminiClient(), stats, question, loadWeekly()?.report ?? null);
+    const result = await askVault(createGeminiClient(), stats, question, loadWeekly()?.report ?? null, history);
     return Response.json({ ...result, data: mode.kind === "local" ? "local" : "sample" });
   } catch (error) {
     if (!(error instanceof GeminiError)) throw error;
