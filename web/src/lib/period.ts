@@ -149,7 +149,7 @@ export function summarizeWeekdays(rows: MonthWeekday[], r: Range | null, moods: 
 export type MonthTags = { month: string; counts: Record<string, number> };
 export type TopicLine = { tag: string; total: number; counts: number[] };
 export type TopicSummary = {
-  /** 기간 안 달들(노트가 없는 달도 0으로) */
+  /** 기간 안의 모든 달(통계에 없는 달도 0으로 채워요) */
   months: string[];
   /** 기간 안에서 많이 나온 태그, 2번 미만은 빼요 */
   topics: TopicLine[];
@@ -160,13 +160,33 @@ export type TopicSummary = {
 };
 
 export const TOPIC_LIMIT = 5;
+
+/** from~to(YYYY-MM, 포함) 사이의 모든 달. */
+export function monthSpan(from: string, to: string): string[] {
+  const out: string[] = [];
+  let [y, m] = from.split("-").map(Number);
+  const [ty, tm] = to.split("-").map(Number);
+  while (y < ty || (y === ty && m <= tm)) {
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return out;
+}
 export const TOPIC_MIN = 2;
 
 export function summarizeTopics(rows: MonthTags[], months: string[], r: Range | null, limit = TOPIC_LIMIT): TopicSummary {
-  const inside = inRange(
+  // 노트가 없는 달도 0으로 채워야 앞뒤 절반 비교가 달력 기준으로 맞아요.
+  const present = inRange(
     months.map((month) => ({ month })),
     r,
-  ).map((m) => m.month);
+  )
+    .map((m) => m.month)
+    .sort();
+  const inside = present.length ? monthSpan(present[0], present[present.length - 1]) : [];
   const byMonth = new Map(inRange(rows, r).map((row) => [row.month, row.counts]));
   const totals = new Map<string, number>();
   for (const counts of byMonth.values()) {
