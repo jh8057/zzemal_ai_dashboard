@@ -104,6 +104,7 @@ export default function Home() {
         moodByMonth={moodRows}
         byWeek={stats.byWeek ?? []}
         weekdayByMonth={stats.weekdayByMonth ?? []}
+        tagsByMonth={stats.tagsByMonth ?? []}
         moods={moods}
         tagsCard={
             <section className="card" id="topics">
@@ -126,7 +127,7 @@ export default function Home() {
                   <span className="num">{t.count}</span>
                 </Link>
               ))}
-              <p className="note">태그는 기간과 상관없이 전체 기준이에요. 비공개 노트의 태그와 두 번 미만 나온 태그는 빼요.</p>
+              <p className="note">이 순위는 기간과 상관없이 전체 기준이에요. 기간별 변화는 아래 주제 흐름에서 봐요.</p>
             </section>
         }
       />

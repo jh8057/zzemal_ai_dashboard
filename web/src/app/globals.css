@@ -1411,6 +1411,55 @@ a.month {
   font-weight: 500;
 }
 
+.tf-grid {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.tf-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 32px;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.tf-label {
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-bottom: 2px;
+}
+
+.tf-plot {
+  margin-top: 0;
+}
+
+.tf-zero {
+  width: 70%;
+  max-width: 28px;
+  height: 2px;
+  background: var(--line);
+}
+
+.tf-row .num {
+  text-align: right;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-axis-row .wt-axis {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .tf-row {
+    grid-template-columns: 72px minmax(0, 1fr) 24px;
+    gap: var(--space-2);
+  }
+}
+
 /* ---- 첫 화면(서비스 소개) ---- */
 a.site-name {
   color: var(--ink);

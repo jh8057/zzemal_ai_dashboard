@@ -35,6 +35,8 @@ export type VaultStats = {
   // 비공개가 아닌 노트의 태그만, 2번 이상 나온 것만 (agent/scan.py build_tag_map)
   tags?: { tag: string; count: number }[];
   tagLinks?: { a: string; b: string; count: number }[];
+  // 위 tags에 든 태그만 달별로 센 수 (agent/scan.py build_tag_map)
+  tagsByMonth?: { month: string; counts: Record<string, number> }[];
 };
 
 export type DataMode =

@@ -144,3 +144,68 @@ export function summarizeWeekdays(rows: MonthWeekday[], r: Range | null, moods: 
     });
   return { notes, moods: moodSums, busiest, moodPeaks };
 }
+
+// ---- 주제 흐름: 태그별 월간 추이 ----
+export type MonthTags = { month: string; counts: Record<string, number> };
+export type TopicLine = { tag: string; total: number; counts: number[] };
+export type TopicSummary = {
+  /** 기간 안의 모든 달(통계에 없는 달도 0으로 채워요) */
+  months: string[];
+  /** 기간 안에서 많이 나온 태그, 2번 미만은 빼요 */
+  topics: TopicLine[];
+  /** 기간 앞쪽 절반보다 뒤쪽 절반에 더 많이 나온 태그 중 가장 많이 는 것 */
+  rising: { tag: string; early: number; late: number } | null;
+  /** 모든 칸에서 가장 큰 값. 작은 차트들이 같은 높이 기준을 쓰게 해요 */
+  max: number;
+};
+
+export const TOPIC_LIMIT = 5;
+
+/** from~to(YYYY-MM, 포함) 사이의 모든 달. */
+export function monthSpan(from: string, to: string): string[] {
+  const out: string[] = [];
+  let [y, m] = from.split("-").map(Number);
+  const [ty, tm] = to.split("-").map(Number);
+  while (y < ty || (y === ty && m <= tm)) {
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return out;
+}
+export const TOPIC_MIN = 2;
+
+export function summarizeTopics(rows: MonthTags[], months: string[], r: Range | null, limit = TOPIC_LIMIT): TopicSummary {
+  // 노트가 없는 달도 0으로 채워야 앞뒤 절반 비교가 달력 기준으로 맞아요.
+  const present = inRange(
+    months.map((month) => ({ month })),
+    r,
+  )
+    .map((m) => m.month)
+    .sort();
+  const inside = present.length ? monthSpan(present[0], present[present.length - 1]) : [];
+  const byMonth = new Map(inRange(rows, r).map((row) => [row.month, row.counts]));
+  const totals = new Map<string, number>();
+  for (const counts of byMonth.values()) {
+    for (const [tag, n] of Object.entries(counts)) totals.set(tag, (totals.get(tag) ?? 0) + n);
+  }
+  const topics = [...totals]
+    .filter(([, n]) => n >= TOPIC_MIN)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([tag, total]) => ({ tag, total, counts: inside.map((m) => byMonth.get(m)?.[tag] ?? 0) }));
+
+  let rising: TopicSummary["rising"] = null;
+  if (inside.length >= 2) {
+    const half = Math.floor(inside.length / 2);
+    for (const t of topics) {
+      const early = t.counts.slice(0, half).reduce((s, n) => s + n, 0);
+      const late = t.counts.slice(inside.length - half).reduce((s, n) => s + n, 0);
+      if (late > early && (!rising || late - early > rising.late - rising.early)) rising = { tag: t.tag, early, late };
+    }
+  }
+  return { months: inside, topics, rising, max: Math.max(1, ...topics.flatMap((t) => t.counts)) };
+}

@@ -239,3 +239,23 @@ def test_eval_summary_has_no_note_paths(vault):
     assert ".md" not in str(summary)
     assert sum(c["total"] for c in summary["byCase"]) == summary["total"]
     assert sum(c["leaks"] for c in summary["byCase"]) == summary["leaks"] == 0
+
+
+def test_tags_by_month_counts_only_shared_tags():
+    from vault_agent.rules import Decision
+    from vault_agent.scan import NoteRecord, build_tag_map
+
+    pub = Decision(Level.PUBLIC)
+    priv = Decision(Level.PRIVATE)
+    recs = [
+        NoteRecord("a.md", pub, "2026-01", True, tags=("dev", "book")),
+        NoteRecord("b.md", pub, "2026-02", True, tags=("dev",)),
+        NoteRecord("c.md", pub, "2026-02", True, tags=("book", "once")),
+        NoteRecord("d.md", priv, "2026-02", True, tags=("dev", "secret")),
+        NoteRecord("e.md", pub, None, True, tags=("dev",)),
+    ]
+    out = build_tag_map(recs)
+    assert out["tagsByMonth"] == [
+        {"month": "2026-01", "counts": {"book": 1, "dev": 1}},
+        {"month": "2026-02", "counts": {"book": 1, "dev": 1}},
+    ]
