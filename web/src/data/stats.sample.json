@@ -645,6 +645,68 @@
       "count": 4
     }
   ],
+  "tagsByMonth": [
+    {
+      "month": "2026-08",
+      "counts": {
+        "dev": 6,
+        "ai-agent": 6,
+        "agent": 2,
+        "eval": 3,
+        "langgraph": 0,
+        "rag": 3,
+        "nextjs": 1,
+        "web": 1,
+        "tool-use": 2,
+        "book": 0
+      }
+    },
+    {
+      "month": "2026-09",
+      "counts": {
+        "dev": 6,
+        "ai-agent": 6,
+        "agent": 5,
+        "eval": 0,
+        "langgraph": 4,
+        "rag": 0,
+        "nextjs": 1,
+        "web": 1,
+        "tool-use": 1,
+        "book": 0
+      }
+    },
+    {
+      "month": "2026-10",
+      "counts": {
+        "dev": 3,
+        "ai-agent": 3,
+        "agent": 1,
+        "eval": 2,
+        "langgraph": 1,
+        "rag": 2,
+        "nextjs": 0,
+        "web": 0,
+        "tool-use": 0,
+        "book": 0
+      }
+    },
+    {
+      "month": "2026-11",
+      "counts": {
+        "dev": 3,
+        "ai-agent": 3,
+        "agent": 1,
+        "eval": 1,
+        "langgraph": 1,
+        "rag": 1,
+        "nextjs": 1,
+        "web": 1,
+        "tool-use": 0,
+        "book": 0
+      }
+    }
+  ],
   "tagLinks": [
     {
       "a": "ai-agent",

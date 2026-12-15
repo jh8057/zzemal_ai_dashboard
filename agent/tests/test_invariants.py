@@ -128,4 +128,7 @@ def test_stats_never_contain_names_bodies_or_rare_values(tmp_path):
     shown = {t["tag"] for t in stats["tags"]} | {x for link in stats["tagLinks"] for x in (link["a"], link["b"])}
     assert not shown & RULES.private_tags
     assert all(t["count"] >= 2 for t in stats["tags"])
+    # 달별 태그 수도 위에서 고른 태그만, 합이 전체 수를 넘지 않게
+    by_month_tags = {t for row in stats["tagsByMonth"] for t in row["counts"]}
+    assert by_month_tags <= {t["tag"] for t in stats["tags"]}
     assert stats["moods"] == []  # 감정은 모두 한 번씩만 나와서 전부 빠져요

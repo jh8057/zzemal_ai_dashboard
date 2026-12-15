@@ -13,8 +13,10 @@ import {
   lastMonths,
   normalizeRange,
   summarizePeriod,
+  summarizeTopics,
   summarizeWeekdays,
   type MonthCount,
+  type MonthTags,
   type MonthMoods,
   type MonthWeekday,
   type Range,
@@ -22,6 +24,7 @@ import {
   weeksInRange,
 } from "@/lib/period";
 import { notesHref } from "@/lib/notes";
+import TopicFlow from "./TopicFlow";
 import WeekTrends from "./WeekTrends";
 import WeekdayCard from "./WeekdayCard";
 
@@ -33,8 +36,10 @@ type Props = {
   weekdayByMonth?: MonthWeekday[];
   /** 범례 순서와 색이 기간에 따라 바뀌지 않게, 전체 기간 기준 감정 목록을 받아요. */
   moods: string[];
-  /** 태그는 월별 집계가 없어서 전체 기간 카드 그대로 받아요. */
+  /** 태그 순위 카드는 전체 기간 기준 그대로 받아요. */
   tagsCard: ReactNode;
+  /** 달별 태그 수. 없으면(예전 통계) 주제 흐름 카드를 숨겨요. */
+  tagsByMonth?: MonthTags[];
 };
 
 const PRESETS = [
@@ -46,7 +51,7 @@ const PRESETS = [
 const sameRange = (a: Range | null, b: Range | null) => a?.from === b?.from && a?.to === b?.to;
 const moodColor = (i: number) => `var(--mood-${i + 1})`;
 
-export default function PeriodCards({ byMonth, moodByMonth, byWeek, weekdayByMonth = [], moods, tagsCard }: Props) {
+export default function PeriodCards({ byMonth, moodByMonth, byWeek, weekdayByMonth = [], moods, tagsCard, tagsByMonth = [] }: Props) {
   const allMonths = byMonth.map((m) => m.month).sort();
   const all = fullRange(allMonths);
   const [range, setRange] = useState<Range | null>(all);
@@ -143,6 +148,8 @@ export default function PeriodCards({ byMonth, moodByMonth, byWeek, weekdayByMon
           <MoodFlow rows={moodRows} moods={moods} />
         </section>
       )}
+
+      {tagsByMonth.length > 0 && <TopicFlow summary={summarizeTopics(tagsByMonth, allMonths, r)} />}
 
       <WeekTrends weeks={weeksInRange(byWeek, r)} moods={moods} />
 

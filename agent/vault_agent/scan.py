@@ -185,12 +185,9 @@ def build_week_flow(records: list[NoteRecord], moods: list[str]) -> list[dict[st
 
 
 def build_tag_map(records: list[NoteRecord], private_tags: set[str] = frozenset()) -> dict[str, list]:
-    """비공개가 아닌 노트의 태그 빈도와 함께 나온 태그 쌍. 비공개 태그와 드문 태그는 빼요."""
-    usable = [
-        [t for t in r.tags if t not in private_tags]
-        for r in records
-        if r.decision.level is not Level.PRIVATE
-    ]
+    """비공개가 아닌 노트의 태그 빈도, 함께 나온 태그 쌍, 달별 태그 수. 비공개 태그와 드문 태그는 빼요."""
+    public = [r for r in records if r.decision.level is not Level.PRIVATE]
+    usable = [[t for t in r.tags if t not in private_tags] for r in public]
     counts = Counter(t for tags in usable for t in tags)
     top = [t for t, n in counts.most_common() if n >= TAG_MIN_COUNT][:TAG_TOP]
     keep = set(top)
@@ -200,8 +197,17 @@ def build_tag_map(records: list[NoteRecord], private_tags: set[str] = frozenset(
         for i, a in enumerate(kept):
             for b in kept[i + 1 :]:
                 pairs[(a, b)] += 1
+    # 주제 흐름: 위에서 고른 태그만 달별로 세요. 날짜는 달 단위까지만 나가요.
+    per_month: dict[str, Counter] = defaultdict(Counter)
+    for r, tags in zip(public, usable):
+        if r.month:
+            for t in set(tags) & keep:
+                per_month[r.month][t] += 1
     return {
         "tags": [{"tag": t, "count": counts[t]} for t in top],
+        "tagsByMonth": [
+            {"month": m, "counts": {t: per_month[m][t] for t in top}} for m in sorted(per_month)
+        ],
         "tagLinks": [
             {"a": a, "b": b, "count": n} for (a, b), n in pairs.most_common() if n >= TAG_MIN_COUNT
         ],
