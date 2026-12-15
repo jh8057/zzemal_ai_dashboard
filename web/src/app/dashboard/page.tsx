@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import NextActions from "../NextActions";
 import PeriodCards from "../PeriodCards";
 import SiteNav from "../SiteNav";
 import { buildActions } from "@/lib/actions";
+import { isLocalMode } from "@/lib/mode";
 import { notesHref } from "@/lib/notes";
 import { evalSummary, groupCases } from "@/lib/evaluation";
 import { LEVEL_LABEL, loadMonthly, loadNudge, loadStats, loadWeekly, type Level } from "@/lib/stats";
@@ -17,12 +20,43 @@ const LEVEL_HINT: Record<Level, string> = {
   public: "개인정보를 가린 뒤 공개할 수 있어요",
 };
 const MOOD_SLOTS = 5;
+const STATS_CMD =
+  "python3 -m vault_agent.cli stats ~/path/to/vault --rules rules.local.toml --out ../private/stats.local.json";
 
-export default function Home() {
+export default function Page() {
+  // 데모(샘플)는 빌드 때 다 그려 두고, 로컬 모드만 요청 때 그리면서 잠깐 로딩 자리를 보여줘요.
+  if (!isLocalMode()) return <Home />;
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <Home />
+    </Suspense>
+  );
+}
+
+/** 로컬 모드에서 통계 파일을 읽는 동안 잠깐 보이는 자리. 데모에서는 쓰지 않아요. */
+function DashboardLoading() {
+  return (
+    <main>
+      <SiteNav current="/dashboard" />
+      <section className="card" aria-busy="true">
+        <p className="loading-text" role="status">
+          통계를 불러오는 중이에요…
+        </p>
+        <div className="skeleton-line" />
+        <div className="skeleton-line short" />
+      </section>
+    </main>
+  );
+}
+
+async function Home() {
   const { stats, mode } = loadStats();
+  // 로컬 모드는 지금 시각으로 오래됨을 판단해서, 미리 그리지 않고 요청 때 그려요.
+  if (mode.kind === "local") await connection();
   const weekly = loadWeekly();
   const monthly = loadMonthly();
   const nudge = loadNudge();
+  const empty = stats.total === 0;
   const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
 
   const moods = (stats.moods ?? []).slice(0, MOOD_SLOTS);
@@ -53,40 +87,57 @@ export default function Home() {
         {mode.kind === "local-missing" && (
           <span className="badge warn">로컬 모드 · {mode.reason}, 가짜 데이터를 보여줘요</span>
         )}
-        <h1>
-          노트 {stats.total}개 중 <span className="hl">{stats.byLevel.public}개</span>만 공개 후보예요
-        </h1>
-        <p className="lead">
-          원문은 내 컴퓨터를 떠나지 않아요. 로컬 에이전트가 경로와 속성만 보고 세 단계로 나눈 뒤, 숫자만 이곳에
-          보내요. <Link href="/about">어떻게 지키나요?</Link>
-        </p>
+        {empty ? (
+          <>
+            <h1>아직 센 노트가 없어요</h1>
+            <p className="lead">
+              통계 파일은 읽었지만 노트가 0개예요. 보관함 경로가 맞는지, 규칙 파일이 노트를 모두 건너뛰지 않는지
+              확인한 뒤 통계를 다시 만들어 주세요. 노트가 생기면 아래 카드들이 채워져요.
+            </p>
+            <code className="action-cmd empty-cmd">{STATS_CMD}</code>
+          </>
+        ) : (
+          <>
+            <h1>
+              노트 {stats.total}개 중 <span className="hl">{stats.byLevel.public}개</span>만 공개 후보예요
+            </h1>
+            <p className="lead">
+              원문은 내 컴퓨터를 떠나지 않아요. 로컬 에이전트가 경로와 속성만 보고 세 단계로 나눈 뒤, 숫자만 이곳에
+              보내요. <Link href="/about">어떻게 지키나요?</Link>
+            </p>
+          </>
+        )}
 
-        <div className="level-bar" role="img" aria-label={LEVELS.map((l) => `${LEVEL_LABEL[l]} ${stats.byLevel[l]}개`).join(", ")}>
-          {LEVELS.map((lvl) =>
-            stats.byLevel[lvl] ? (
-              <div
-                key={lvl}
-                title={`${LEVEL_LABEL[lvl]} ${stats.byLevel[lvl]}개 (${pct(stats.byLevel[lvl])}%)`}
-                style={{ flexGrow: stats.byLevel[lvl], background: `var(--${lvl})` }}
-              />
-            ) : null,
-          )}
-        </div>
-        <div className="level-keys">
-          {LEVELS.map((lvl) => (
-            <Link key={lvl} className="level-key drill" href={notesHref({ level: lvl })}>
-              <span className="level-name">
-                <span className="dot" style={{ background: `var(--${lvl})` }} />
-                {LEVEL_LABEL[lvl]}
-              </span>
-              <span className="level-num">
-                {stats.byLevel[lvl]}
-                <small>개 · {pct(stats.byLevel[lvl])}%</small>
-              </span>
-              <span className="level-hint">{LEVEL_HINT[lvl]}</span>
-            </Link>
-          ))}
-        </div>
+        {!empty && (
+          <>
+          <div className="level-bar" role="img" aria-label={LEVELS.map((l) => `${LEVEL_LABEL[l]} ${stats.byLevel[l]}개`).join(", ")}>
+            {LEVELS.map((lvl) =>
+              stats.byLevel[lvl] ? (
+                <div
+                  key={lvl}
+                  title={`${LEVEL_LABEL[lvl]} ${stats.byLevel[lvl]}개 (${pct(stats.byLevel[lvl])}%)`}
+                  style={{ flexGrow: stats.byLevel[lvl], background: `var(--${lvl})` }}
+                />
+              ) : null,
+            )}
+          </div>
+          <div className="level-keys">
+            {LEVELS.map((lvl) => (
+              <Link key={lvl} className="level-key drill" href={notesHref({ level: lvl })}>
+                <span className="level-name">
+                  <span className="dot" style={{ background: `var(--${lvl})` }} />
+                  {LEVEL_LABEL[lvl]}
+                </span>
+                <span className="level-num">
+                  {stats.byLevel[lvl]}
+                  <small>개 · {pct(stats.byLevel[lvl])}%</small>
+                </span>
+                <span className="level-hint">{LEVEL_HINT[lvl]}</span>
+              </Link>
+            ))}
+          </div>
+          </>
+        )}
 
         <a href="#verify" className={`verify-strip ${evalOk ? "ok" : "bad"}`}>
           <span aria-hidden>{evalOk ? "✓" : "!"}</span>

@@ -27,6 +27,10 @@ export default function MonthBars({
     return best && best[1] > 0 ? best : null;
   };
 
+  if (months.length === 0) {
+    return <p className="empty-state">날짜(파일 이름이나 frontmatter의 date·created)가 있는 노트가 생기면 달별 막대가 나와요.</p>;
+  }
+
   return (
     <>
       <div className="months">
