@@ -41,6 +41,8 @@ function LiveAskBox() {
   const [status, setStatus] = useState<{ enabled: boolean; reason?: string } | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
+  // 답을 기다리는 동안 보여 줄 질문
+  const [pending, setPending] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [followUp, setFollowUp] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +66,7 @@ function LiveAskBox() {
 
   async function ask(q: string, keep: boolean) {
     setBusy(true);
+    setPending(q);
     setError(null);
     const previous = keep ? turns : [];
     const history = previous.slice(-MAX_HISTORY_TURNS).map((t) => ({
@@ -125,6 +128,20 @@ function LiveAskBox() {
         </section>
       ))}
 
+      {busy && (
+        <section className="card ask-turn" aria-busy="true">
+          <p className="ask-question">
+            <span className="ask-who">질문</span>
+            {pending}
+          </p>
+          <p className="loading-text" role="status">
+            도구로 통계를 확인하며 답을 만드는 중이에요. 보통 몇 초 걸려요.
+          </p>
+          <div className="skeleton-line" />
+          <div className="skeleton-line short" />
+        </section>
+      )}
+
       {error && (
         <section className="card">
           <p className="ask-error">{error}</p>
@@ -147,6 +164,11 @@ function LiveAskBox() {
               대화 지우기
             </button>
           </div>
+        )}
+        {!status && (
+          <p className="loading-text" role="status">
+            질문 창을 준비하는 중이에요…
+          </p>
         )}
         <form
           className="ask-form"
