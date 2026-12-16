@@ -17,9 +17,11 @@
   --accent: light-dark(#2563eb, #3b82f6);
   --on-accent: #ffffff;
 
-  /* 공개 단계. 어두운 쪽은 카드 바탕(#1c1917)과 3:1 이상, 세 색 밝기를 비슷하게 맞췄어요. */
-  --private: light-dark(#a8a29e, #6b6560);
-  --summary: light-dark(#f59e0b, #d97706);
+  /* 공개 단계. 밝은 쪽은 흰 카드, 어두운 쪽은 카드 바탕(#1c1917)과 3:1 이상이고 세 색 밝기를 비슷하게 맞췄어요. */
+  --private: light-dark(#8f8984, #6b6560);
+  --summary: #d97706;
+  /* 요약 단계를 글자로 쓸 때(작은 글자라 4.5:1 이상) */
+  --summary-ink: light-dark(#b45309, #d97706);
   --public: var(--accent);
 
   /* 강조하지 않은 막대. 어두운 바탕에서는 묻히지 않게 색을 더 섞어요. */
@@ -32,12 +34,12 @@
   --ok: light-dark(#0f8a4a, #3ccb7f);
   --bad: light-dark(#d92d20, #ff6b5e);
 
-  /* 기분 5색 */
+  /* 기분 5색. 두 모드 모두 바탕과 3:1 이상, 이웃한 색끼리 색각 이상에서도 구분돼요(dataviz 색 검사). */
   --mood-1: light-dark(#257de0, #338ced);
-  --mood-2: light-dark(#f47230, #e76624);
-  --mood-3: light-dark(#00b894, #00a888);
-  --mood-4: light-dark(#f2a600, #d28e05);
-  --mood-5: light-dark(#ee7fac, #e24d8b);
+  --mood-2: light-dark(#e05a1a, #e76624);
+  --mood-3: light-dark(#00896e, #00a888);
+  --mood-4: light-dark(#b97f00, #d28e05);
+  --mood-5: light-dark(#d6457f, #e24d8b);
 
   /* 글자 크기 */
   --text-xs: 12px;
@@ -133,7 +135,7 @@ h2 {
 
 .badge.warn {
   border-color: var(--summary);
-  color: var(--summary);
+  color: var(--summary-ink);
 }
 
 .card {
@@ -1200,7 +1202,7 @@ details.more[open] summary h2::before {
 }
 
 .note-flag {
-  color: var(--summary);
+  color: var(--summary-ink);
 }
 
 .more-button {
