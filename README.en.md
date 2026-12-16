@@ -4,7 +4,7 @@
 
 A local agent that sorts a personal Obsidian vault into **private / summary / public** without sending a single note anywhere, plus a dashboard and AI tools that only ever see the aggregated numbers.
 
-![A 30-second tour of the dashboard on fake data](docs/demo.gif)
+![A 40-second tour on fake data (landing → dashboard → note list → dark mode)](docs/demo.gif)
 
 ## The problem
 
