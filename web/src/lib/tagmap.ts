@@ -14,7 +14,7 @@ const R_MAX = 0.045;
 
 /** 0~1 좌표. x는 가로 비율, y는 세로 비율이에요. */
 export function layoutTagMap(tags: TagCount[], links: TagLink[], limit = MAP_LIMIT): TagMap {
-  const picked = tags.slice(0, limit);
+  const picked = pickTags(tags, links, limit);
   const names = new Set(picked.map((t) => t.tag));
   const edgesRaw = links.filter((l) => names.has(l.a) && names.has(l.b));
   const maxLink = Math.max(1, ...edgesRaw.map((l) => l.count));
@@ -39,6 +39,25 @@ export function layoutTagMap(tags: TagCount[], links: TagLink[], limit = MAP_LIM
     null,
   );
   return { nodes, edges, hub: hub && hub.degree > 0 ? hub : null, top: edgesRaw[0] ?? null };
+}
+
+/**
+ * 그릴 태그 고르기. 다른 태그와 함께 나온 태그를 먼저(많이 나온 순) 넣고, 자리가 남으면 나머지 많이 나온 태그로 채워요.
+ * 많이 나왔지만 혼자 쓰인 태그가 상위를 차지해 선이 하나도 없는 지도가 되는 걸 막아요. 그리는 순서는 노트 수 순이에요.
+ */
+export function pickTags(tags: TagCount[], links: TagLink[], limit = MAP_LIMIT): TagCount[] {
+  const known = new Set(tags.map((t) => t.tag));
+  const linked = new Set<string>();
+  for (const l of links) {
+    if (known.has(l.a) && known.has(l.b)) {
+      linked.add(l.a);
+      linked.add(l.b);
+    }
+  }
+  const first = tags.filter((t) => linked.has(t.tag)).slice(0, limit);
+  const rest = tags.filter((t) => !linked.has(t.tag)).slice(0, Math.max(0, limit - first.length));
+  const chosen = new Set([...first, ...rest].map((t) => t.tag));
+  return tags.filter((t) => chosen.has(t.tag));
 }
 
 /** 태그 하나와 함께 나온 태그들, 많이 나온 순 */

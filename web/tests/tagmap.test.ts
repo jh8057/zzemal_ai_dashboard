@@ -45,3 +45,14 @@ test("이웃은 많이 나온 순, 선이 없으면 중심 태그도 없어요",
   assert.equal(layoutTagMap(tags, []).hub, null);
   assert.deepEqual(layoutTagMap([], []).nodes, []);
 });
+
+test("혼자 쓰인 태그가 상위를 차지해도 이어진 태그를 먼저 골라 선을 그려요", () => {
+  const solo = Array.from({ length: 10 }, (_, i) => ({ tag: `solo${i}`, count: 50 - i }));
+  const all = [...solo, { tag: "x", count: 5 }, { tag: "y", count: 4 }];
+  const m = layoutTagMap(all, [{ a: "x", b: "y", count: 3 }]);
+  assert.equal(m.nodes.length, 10);
+  assert.deepEqual(m.edges.map((e) => `${e.a}-${e.b}`), ["x-y"]);
+  // 그리는 순서는 노트 수 순 그대로
+  assert.deepEqual(m.nodes.slice(-2).map((n) => n.tag), ["x", "y"]);
+  assert.ok(!m.nodes.some((n) => n.tag === "solo9"));
+});
