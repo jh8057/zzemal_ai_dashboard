@@ -2,7 +2,15 @@
 // 라이트·다크 모드에서 axe-core로 검사해요. 경고가 하나라도 있으면 종료 코드 1.
 // 실제 보관함 통계(로컬 모드)로는 돌리지 않아요. web/ 안에서 실행해요: node ../scripts/a11y/check.js
 const fs = require('fs');
-const { chromium } = require('playwright');
+// 스크립트 자리가 아니라 실행한 폴더(web/)의 node_modules에서 먼저 찾고, 없으면 전역 설치를 써요.
+const fromCwd = (name) => {
+  try {
+    return require(require.resolve(name, { paths: [process.cwd()] }));
+  } catch {
+    return require(name);
+  }
+};
+const { chromium } = fromCwd('playwright');
 
 const BASE = process.env.BASE_URL || 'http://localhost:3100';
 const PAGES = (process.env.PAGES || '/,/dashboard,/notes,/ask,/about').split(',');
