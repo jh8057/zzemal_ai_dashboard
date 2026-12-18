@@ -42,7 +42,7 @@ export default function WeekTrends({ weeks, moods }: { weeks: WeekRow[]; moods: 
   const tooltip = (chart: "count" | "mood", i: number, body: ReactNode) =>
     hoverAt?.chart === chart &&
     hoverAt.i === i && (
-      <div className="wt-tip" role="tooltip" data-edge={i < 2 ? "start" : i > weeks.length - 3 ? "end" : undefined}>
+      <div className="wt-tip" role="tooltip" aria-hidden data-edge={i < 2 ? "start" : i > weeks.length - 3 ? "end" : undefined}>
         <strong>{formatWeek(weeks[i].from)}</strong>
         {body}
       </div>
@@ -62,7 +62,7 @@ export default function WeekTrends({ weeks, moods }: { weeks: WeekRow[]; moods: 
       </p>
 
       <h3>기록한 노트 수</h3>
-      <div className="wt-plot" style={{ height: PLOT_H }} role="img" aria-label={`주별 노트 수, 평균 ${Math.round(avg * 10) / 10}개`}>
+      <div className="wt-plot" style={{ height: PLOT_H }} role="group" aria-label={`주별 노트 수, 평균 ${Math.round(avg * 10) / 10}개`}>
         <div className="wt-avg" style={{ bottom: `${(avg / max) * 100}%` }}>
           <span>평균 {Math.round(avg * 10) / 10}</span>
         </div>
@@ -71,15 +71,15 @@ export default function WeekTrends({ weeks, moods }: { weeks: WeekRow[]; moods: 
             key={w.week}
             href={notesHref({ month: w.from.slice(0, 7) })}
             className={`wt-col${hover === i ? " on" : ""}`}
-            aria-label={`${formatWeek(w.from)} 노트 ${w.count}개, ${w.days}일 기록`}
             {...hoverProps("count", i)}
           >
+            <span className="sr-only">{`${formatWeek(w.from)} 노트 ${w.count}개, ${w.days}일 기록`}</span>
             {(w === t.peak || i === weeks.length - 1) && w.count > 0 && (
-              <span className="wt-value" style={{ bottom: `${(w.count / max) * 100}%` }}>
+              <span className="wt-value" aria-hidden style={{ bottom: `${(w.count / max) * 100}%` }}>
                 {w.count}
               </span>
             )}
-            <span className={`wt-bar${w === t.peak ? " peak" : ""}`} style={{ height: `${(w.count / max) * 100}%` }} />
+            <span aria-hidden className={`wt-bar${w === t.peak ? " peak" : ""}`} style={{ height: `${(w.count / max) * 100}%` }} />
             {tooltip(
               "count",
               i,
@@ -107,7 +107,7 @@ export default function WeekTrends({ weeks, moods }: { weeks: WeekRow[]; moods: 
               </span>
             ))}
           </div>
-          <div className="wt-plot" style={{ height: PLOT_H }} role="img" aria-label="주별 기분 비율">
+          <div className="wt-plot" style={{ height: PLOT_H }} role="group" aria-label="주별 기분 비율">
             {weeks.map((w, i) => {
               const total = moods.reduce((s, m) => s + (w.moods[m] ?? 0), 0);
               return (
@@ -115,6 +115,7 @@ export default function WeekTrends({ weeks, moods }: { weeks: WeekRow[]; moods: 
                   key={w.week}
                   className={`wt-col${hover === i ? " on" : ""}`}
                   tabIndex={0}
+                  role="img"
                   aria-label={`${formatWeek(w.from)} 기분 ${total ? moods.map((m) => `${m} ${w.moods[m] ?? 0}`).join(", ") : "기록 없음"}`}
                   {...hoverProps("mood", i)}
                 >

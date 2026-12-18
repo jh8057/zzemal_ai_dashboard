@@ -45,7 +45,7 @@ export default function TopicFlow({ summary }: { summary: TopicSummary }) {
               <Link className="tf-label drill" href={notesHref({ tag: t.tag })}>
                 #{t.tag}
               </Link>
-              <div className="wt-plot tf-plot" style={{ height: ROW_H }} role="img" aria-label={`#${t.tag} 달별 ${t.counts.join(", ")}번`}>
+              <div className="wt-plot tf-plot" style={{ height: ROW_H }} role="group" aria-label={`#${t.tag} 달별 ${t.counts.join(", ")}번`}>
                 {months.map((m, i) => {
                   const n = t.counts[i];
                   const on = hover?.tag === t.tag && hover.i === i;
