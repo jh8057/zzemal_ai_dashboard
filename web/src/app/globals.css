@@ -1956,3 +1956,92 @@ a.site-name {
     animation: none;
   }
 }
+
+/* ---- 태그 관계 지도 ---- */
+.tm-plot {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.tm-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tm-lines line {
+  stroke: var(--line-strong);
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.tm-plot.has-active .tm-lines line {
+  opacity: 0.12;
+}
+
+.tm-plot.has-active .tm-lines line.on {
+  stroke: var(--accent);
+  opacity: 0.9;
+}
+
+.tm-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-full);
+  outline-offset: 4px;
+}
+
+.tm-dot {
+  display: block;
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--bar-muted);
+  border: 2px solid var(--card);
+}
+
+.tm-label {
+  position: absolute;
+  top: calc(100% + 2px);
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+}
+
+.tm-node.on .tm-dot,
+.tm-node:hover .tm-dot {
+  background: var(--accent);
+}
+
+.tm-node.near .tm-dot {
+  background: color-mix(in srgb, var(--accent) 75%, var(--card));
+}
+
+.tm-plot.has-active .tm-node:not(.on):not(.near) {
+  opacity: 0.4;
+}
+
+.tm-node.on .tm-label {
+  font-weight: 600;
+}
+
+.tm-info {
+  min-height: 3em;
+  font-size: var(--text-sm);
+  color: var(--quiet);
+}
+
+@media (max-width: 640px) {
+  .tm-plot {
+    aspect-ratio: 1 / 1;
+  }
+}

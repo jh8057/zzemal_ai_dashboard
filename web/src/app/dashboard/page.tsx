@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import NextActions from "../NextActions";
 import PeriodCards from "../PeriodCards";
+import TagMap from "../TagMap";
 import SiteNav from "../SiteNav";
 import { buildActions } from "@/lib/actions";
 import { isLocalMode } from "@/lib/mode";
@@ -63,7 +64,6 @@ async function Home() {
   const moodRows = stats.moodByMonth ?? [];
   const tags = stats.tags ?? [];
   const topTags = tags.slice(0, 6);
-  const links = (stats.tagLinks ?? []).slice(0, 8);
   const evalOk = evalSummary.leaks === 0 && evalSummary.piiMissed === 0;
   const actions = buildActions({
     mode: mode.kind,
@@ -183,6 +183,8 @@ async function Home() {
         }
       />
 
+      <TagMap tags={tags} links={stats.tagLinks ?? []} />
+
       <section className="card" id="verify">
         <h2>검증: 비공개가 새지 않는지</h2>
         <p className="takeaway">
@@ -243,23 +245,6 @@ async function Home() {
             <span className="num">{f.total}</span>
           </Link>
         ))}
-
-        {links.length > 0 && (
-          <>
-            <h3>자주 함께 나온 태그</h3>
-            {links.map((l) => (
-              <div className="row" key={`${l.a}-${l.b}`}>
-                <span>
-                  #{l.a} · #{l.b}
-                </span>
-                <div className="track">
-                  <div style={{ width: `${(l.count / links[0].count) * 100}%` }} />
-                </div>
-                <span className="num">{l.count}</span>
-              </div>
-            ))}
-          </>
-        )}
 
         <h3>분류 근거</h3>
         <Link className="row" href={notesHref({ review: "no-frontmatter" })}>
