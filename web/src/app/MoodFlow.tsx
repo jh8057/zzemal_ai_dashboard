@@ -27,14 +27,16 @@ export default function MoodFlow({ rows, moods }: { rows: MonthMoods[]; moods: s
             className={`row mood-row${hover === i ? " on" : ""}`}
             key={row.month}
             href={notesHref({ month: row.month })}
-            aria-label={`${formatMonth(row.month)} 기분 ${present.map((m) => `${m} ${row.counts[m]}`).join(", ") || "기록 없음"} · 눌러서 노트 보기`}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
           >
-            <span>{row.month}</span>
-            <div className="mood-track">
+            <span aria-hidden>{row.month}</span>
+            <span className="sr-only">
+              {`${formatMonth(row.month)} 기분 ${present.map((m) => `${m} ${row.counts[m]}`).join(", ") || "기록 없음"} · 눌러서 노트 보기`}
+            </span>
+            <div className="mood-track" aria-hidden>
               <div className="segments">
                 {moods.map((m, j) =>
                   row.counts[m] ? <div key={m} style={{ flexGrow: row.counts[m], background: moodColor(j) }} /> : null,
@@ -52,7 +54,9 @@ export default function MoodFlow({ rows, moods }: { rows: MonthMoods[]; moods: s
                 </div>
               )}
             </div>
-            <span className="num">{total}</span>
+            <span className="num" aria-hidden>
+              {total}
+            </span>
           </Link>
         );
       })}

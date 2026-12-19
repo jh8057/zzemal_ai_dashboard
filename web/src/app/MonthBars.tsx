@@ -41,19 +41,24 @@ export default function MonthBars({
               className={`month${hover === i ? " on" : ""}`}
               key={m.month}
               href={notesHref({ month: m.month })}
-              aria-label={`${formatMonth(m.month)} 노트 ${m.count}개${mood ? `, 가장 많은 기분 ${mood[0]}` : ""} · 눌러서 노트 보기`}
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
             >
-              <span className="month-num">{m.count}</span>
+              <span className="month-num" aria-hidden>
+                {m.count}
+              </span>
               <div className={`bar ${busiest === m.month ? "peak" : ""}`} style={{ height: `${(m.count / max) * 110}px` }} />
-              <span>{m.month.slice(2).replace("-", ".")}</span>
+              <span aria-hidden>{m.month.slice(2).replace("-", ".")}</span>
+              <span className="sr-only">
+                {`${formatMonth(m.month)} 노트 ${m.count}개${mood ? `, 가장 많은 기분 ${mood[0]}` : ""} · 눌러서 노트 보기`}
+              </span>
               {hover === i && (
                 <div
                   className="wt-tip month-tip"
                   role="tooltip"
+                  aria-hidden
                   data-edge={i === 0 ? "start" : i === months.length - 1 ? "end" : undefined}
                 >
                   <strong>{formatMonth(m.month)}</strong>
