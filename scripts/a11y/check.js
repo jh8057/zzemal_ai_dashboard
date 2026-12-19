@@ -21,15 +21,18 @@ const axeSource = fs.readFileSync(axePath, 'utf8');
 (async () => {
   const browser = await chromium.launch();
   let total = 0;
-  for (const scheme of ['light', 'dark']) {
-    const page = await browser.newPage({ colorScheme: scheme, viewport: { width: 1100, height: 900 } });
+  // 넓은 화면과 휴대폰 폭(375px), 라이트·다크를 모두 봐요.
+  for (const [scheme, width] of [['light', 1100], ['dark', 1100], ['light', 375], ['dark', 375]]) {
+    const page = await browser.newPage({ colorScheme: scheme, viewport: { width, height: 900 } });
     for (const path of PAGES) {
       const res = await page.goto(BASE + path);
       if (!res || res.status() !== 200) {
-        console.log(`${scheme} ${path}: 열리지 않아요 (${res ? res.status() : '응답 없음'})`);
+        console.log(`${scheme} ${width}px ${path}: 열리지 않아요 (${res ? res.status() : '응답 없음'})`);
         total++;
         continue;
       }
+      // 접힌 "표로 보기"도 펼쳐서 검사해요.
+      await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () =>
         (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => ({
@@ -41,10 +44,10 @@ const axeSource = fs.readFileSync(axePath, 'utf8');
         })),
       );
       for (const v of violations) {
-        console.log(`${scheme} ${path}: [${v.impact}] ${v.id} (${v.count}곳) ${v.help}`);
+        console.log(`${scheme} ${width}px ${path}: [${v.impact}] ${v.id} (${v.count}곳) ${v.help}`);
         for (const t of v.targets) console.log(`    ${t}`);
       }
-      if (violations.length === 0) console.log(`${scheme} ${path}: 통과`);
+      if (violations.length === 0) console.log(`${scheme} ${width}px ${path}: 통과`);
       total += violations.length;
     }
     await page.close();
