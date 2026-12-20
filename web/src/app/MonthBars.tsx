@@ -77,7 +77,7 @@ export default function MonthBars({
       </div>
       <details className="action-more">
         <summary>표로 보기</summary>
-        <div className="wt-table-wrap">
+        <div className="wt-table-wrap" tabIndex={0} role="region" aria-label="달별 노트 수 표">
           <table className="wt-table">
             <thead>
               <tr>

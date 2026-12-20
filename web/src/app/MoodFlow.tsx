@@ -62,7 +62,7 @@ export default function MoodFlow({ rows, moods }: { rows: MonthMoods[]; moods: s
       })}
       <details className="action-more">
         <summary>표로 보기</summary>
-        <div className="wt-table-wrap">
+        <div className="wt-table-wrap" tabIndex={0} role="region" aria-label="달별 기분 표">
           <table className="wt-table">
             <thead>
               <tr>
