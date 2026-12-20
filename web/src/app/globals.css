@@ -2124,3 +2124,10 @@ a.site-name {
     grid-template-columns: 96px 1fr 64px;
   }
 }
+
+/* 노트 목록의 관심 분야 */
+.note-meta a.note-area {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}

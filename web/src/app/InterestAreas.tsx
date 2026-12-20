@@ -144,7 +144,7 @@ export default function InterestAreas({ data }: { data: Interests }) {
       )}
 
       <p className="note">
-        비공개 노트와 비공개 태그는 세지 않아요. 한 노트가 두 분야에 걸리면 둘 다 세서, 비중을 더하면 100%가 넘을 수 있어요.
+        기간 필터와 상관없이 전체 기준이에요. 비공개 노트와 비공개 태그는 세지 않아요. 한 노트가 두 분야에 걸리면 둘 다 세서, 비중을 더하면 100%가 넘을 수 있어요.
         분야 묶음은 규칙 파일의 <code>[interests]</code>에서 바꿔요.
       </p>
 

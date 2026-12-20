@@ -127,6 +127,11 @@ export default function NoteList({ notes, sample }: { notes: NoteEntry[]; sample
                     {n.review && <span className="note-flag">{REVIEW_LABEL[n.review]}</span>}
                     {!n.hasFrontmatter && <span className="note-flag">frontmatter 없음</span>}
                     {n.mood && <Link href={notesHref({ ...filter, mood: n.mood })}>기분 {n.mood}</Link>}
+                    {(n.areas ?? []).map((a) => (
+                      <Link key={`area-${a}`} href={notesHref({ ...filter, area: a })} className="note-area">
+                        분야 {a}
+                      </Link>
+                    ))}
                     {n.tags.map((t) => (
                       <Link key={t} href={notesHref({ ...filter, tag: t })}>
                         #{t}
