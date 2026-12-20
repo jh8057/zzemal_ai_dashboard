@@ -1397,8 +1397,15 @@ a.month {
   align-items: center;
 }
 
+/* 좁은 화면에서 표가 넘치면 키보드(Tab 후 화살표)로도 가로 스크롤해요. */
 .wt-table-wrap {
   overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+
+.wt-table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .wt-table {

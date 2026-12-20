@@ -108,7 +108,7 @@ export default function WeekdayCard({ summary, moods }: { summary: WeekdaySummar
 
       <details className="action-more">
         <summary>표로 보기</summary>
-        <div className="wt-table-wrap">
+        <div className="wt-table-wrap" tabIndex={0} role="region" aria-label="요일 패턴 표">
           <table className="wt-table">
             <thead>
               <tr>

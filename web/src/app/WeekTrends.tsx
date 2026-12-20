@@ -164,7 +164,7 @@ export default function WeekTrends({ weeks, moods }: { weeks: WeekRow[]; moods: 
 
       <details className="action-more">
         <summary>표로 보기</summary>
-        <div className="wt-table-wrap">
+        <div className="wt-table-wrap" tabIndex={0} role="region" aria-label="주별 추세 표">
           <table className="wt-table">
             <thead>
               <tr>
