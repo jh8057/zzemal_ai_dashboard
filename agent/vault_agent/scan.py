@@ -71,7 +71,8 @@ def build_interests(
                 per_month[r.month][area] += 1
             for t in usable & interests.get(area, set()):
                 tag_counts[area][t] += 1
-    order = [a for a in [*interests, OTHER_AREA] if counts[a] >= TAG_MIN_COUNT]
+    # 규칙에 "기타" 분야가 있으면 규칙 밖 노트와 한 칸으로 합쳐요(이름이 두 번 나오지 않게).
+    order = [a for a in dict.fromkeys([*interests, OTHER_AREA]) if counts[a] >= TAG_MIN_COUNT]
     # 많이 나온 순, 기타는 맨 끝
     order.sort(key=lambda a: (a == OTHER_AREA, -counts[a]))
     return {
