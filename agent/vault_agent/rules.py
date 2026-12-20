@@ -37,6 +37,8 @@ class Rules:
     # 집계에서 아예 빼는 경로. 숨김 폴더(.으로 시작)는 기본으로 빠져요.
     exclude_hidden: bool = True
     exclude_prefixes: list[str] = field(default_factory=list)
+    # 관심 분야: 분야 이름 → 그 분야로 묶을 태그들. 적은 순서대로 보여줘요.
+    interests: dict[str, set[str]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, path: Path) -> "Rules":
@@ -54,6 +56,11 @@ class Rules:
             private_tags={t.lower() for t in raw.get("private_tags", [])},
             exclude_hidden=bool(raw.get("exclude_hidden", True)),
             exclude_prefixes=[_nfc(p) for p in raw.get("exclude", [])],
+            interests={
+                _nfc(str(area)).strip(): {_nfc(str(t)).lower() for t in tags}
+                for area, tags in raw.get("interests", {}).items()
+                if str(area).strip()
+            },
         )
 
     def is_excluded(self, rel_path: str) -> bool:

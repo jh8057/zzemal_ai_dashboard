@@ -803,5 +803,103 @@
       "b": "web",
       "count": 3
     }
-  ]
+  ],
+  "interests": {
+    "tagged": 37,
+    "areas": [
+      {
+        "area": "AI 에이전트",
+        "count": 22,
+        "tags": [
+          {
+            "tag": "ai-agent",
+            "count": 18
+          },
+          {
+            "tag": "agent",
+            "count": 12
+          },
+          {
+            "tag": "eval",
+            "count": 8
+          },
+          {
+            "tag": "langgraph",
+            "count": 7
+          },
+          {
+            "tag": "rag",
+            "count": 7
+          }
+        ]
+      },
+      {
+        "area": "웹 개발",
+        "count": 4,
+        "tags": [
+          {
+            "tag": "web",
+            "count": 4
+          },
+          {
+            "tag": "nextjs",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "area": "독서",
+        "count": 4,
+        "tags": [
+          {
+            "tag": "book",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "area": "기타",
+        "count": 10,
+        "tags": []
+      }
+    ],
+    "byMonth": [
+      {
+        "month": "2026-08",
+        "counts": {
+          "AI 에이전트": 6,
+          "웹 개발": 1,
+          "독서": 0,
+          "기타": 0
+        }
+      },
+      {
+        "month": "2026-09",
+        "counts": {
+          "AI 에이전트": 6,
+          "웹 개발": 1,
+          "독서": 0,
+          "기타": 0
+        }
+      },
+      {
+        "month": "2026-10",
+        "counts": {
+          "AI 에이전트": 3,
+          "웹 개발": 0,
+          "독서": 0,
+          "기타": 0
+        }
+      },
+      {
+        "month": "2026-11",
+        "counts": {
+          "AI 에이전트": 3,
+          "웹 개발": 1,
+          "독서": 0,
+          "기타": 0
+        }
+      }
+    ]
+  }
 }

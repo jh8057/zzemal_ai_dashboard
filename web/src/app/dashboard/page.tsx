@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import NextActions from "../NextActions";
 import PeriodCards from "../PeriodCards";
+import InterestAreas from "../InterestAreas";
 import TagMap from "../TagMap";
 import SiteNav from "../SiteNav";
 import { buildActions } from "@/lib/actions";
@@ -182,6 +183,8 @@ async function Home() {
             </section>
         }
       />
+
+      {stats.interests && <InterestAreas data={stats.interests} />}
 
       <TagMap tags={tags} links={stats.tagLinks ?? []} />
 

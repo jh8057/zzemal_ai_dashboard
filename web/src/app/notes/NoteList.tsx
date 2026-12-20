@@ -35,6 +35,8 @@ function chipLabel(key: FilterKey, f: NoteFilter): string {
     }
     case "tag":
       return `#${f.tag}`;
+    case "area":
+      return `분야 ${f.area}`;
     case "mood":
       return `기분 ${f.mood}`;
     case "folder":
@@ -140,6 +142,9 @@ export default function NoteList({ notes, sample }: { notes: NoteEntry[]; sample
           <button type="button" className="more-button" onClick={() => setLimit(limit + PAGE)}>
             {Math.min(PAGE, shown.length - limit)}개 더 보기 ({shown.length - limit}개 남음)
           </button>
+        )}
+        {filter.area && (
+          <p className="note">관심 분야는 비공개가 아닌 노트만 묶어요. 그래서 이 조건에는 비공개 노트가 나오지 않아요.</p>
         )}
         {filter.tag && (
           <p className="note">대시보드의 태그 숫자는 비공개 노트를 빼고 세요. 이 목록은 비공개 노트까지 모두 보여 줘요.</p>
