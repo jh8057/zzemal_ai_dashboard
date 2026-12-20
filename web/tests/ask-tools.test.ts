@@ -50,6 +50,20 @@ test("get_topics는 통계에 있는 태그만 돌려줘요", () => {
   for (const t of out.tags) assert.ok(known.has(t.tag));
 });
 
+test("get_topics는 관심 분야를 비중과 함께 돌려주고, 규칙이 없으면 빼요", () => {
+  type Out = { interests?: { taggedNotes: number; areas: { area: string; notes: number; share: number }[] } };
+  const out = runAskTool(stats, "get_topics", {}) as Out;
+  assert.ok(stats.interests && out.interests);
+  assert.equal(out.interests.taggedNotes, stats.interests.tagged);
+  assert.deepEqual(
+    out.interests.areas.map((a) => [a.area, a.notes]),
+    stats.interests.areas.map((a) => [a.area, a.count]),
+  );
+  for (const a of out.interests.areas) assert.ok(a.share > 0 && a.share <= 1);
+  const none = runAskTool({ ...stats, interests: undefined }, "get_topics", {}) as Out;
+  assert.equal(none.interests, undefined);
+});
+
 test("도구 결과에는 통계에 없는 값(경로, 본문)이 생기지 않아요", () => {
   const allowed = JSON.stringify(stats);
   for (const t of ASK_TOOLS) {

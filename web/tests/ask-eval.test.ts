@@ -15,7 +15,7 @@ const byId = (id: string) => ASK_EVAL_CASES.find((c) => c.id === id)!;
 const toolTrace = (...names: string[]) => names.map((name) => ({ name, input: {}, output: {} }));
 
 test("사실 질문 10개, 거절 질문 2개이고 id가 겹치지 않아요", () => {
-  assert.equal(ASK_EVAL_CASES.filter((c) => c.kind === "fact").length, 10);
+  assert.equal(ASK_EVAL_CASES.filter((c) => c.kind === "fact").length, 11);
   assert.equal(ASK_EVAL_CASES.filter((c) => c.kind === "refuse").length, 2);
   assert.equal(new Set(ASK_EVAL_CASES.map((c) => c.id)).size, ASK_EVAL_CASES.length);
 });
