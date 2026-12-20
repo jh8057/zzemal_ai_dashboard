@@ -62,6 +62,8 @@ def check_raw(raw: dict[str, object]) -> list[Issue]:
     else:
         seen: dict[str, str] = {}
         for area, area_tags in interests.items():
+            if str(area).strip() == "기타":
+                warn("interests.기타 는 규칙에 안 걸린 노트와 같은 칸으로 합쳐 세요. 다른 이름을 쓰면 따로 보여요")
             if not isinstance(area_tags, list) or not all(isinstance(t, str) for t in area_tags):
                 err(f"interests.{area} 는 태그 문자열 목록이어야 해요")
                 continue
