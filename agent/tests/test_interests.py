@@ -73,3 +73,17 @@ def test_check_rules_interests():
     assert "두 분야" in text
     assert "문자열 목록" in text
     assert check_raw({"private_tags": ["p"], "interests": []})[0].severity == "error"
+
+
+def test_configured_other_area_is_not_duplicated(tmp_path):
+    rules = Rules.load(Path(__file__).resolve().parent.parent / "rules.example.toml")
+    rules.interests = {"독서": {"book"}, OTHER_AREA: {"misc"}}
+    for i in range(2):
+        _note(tmp_path, f"06-Book-Reviews/b{i}.md", "type: Like\ntags: [book]")
+        _note(tmp_path, f"02-Notes/개발/m{i}.md", "type: Dev\ntags: [misc]")
+        _note(tmp_path, f"02-Notes/개발/u{i}.md", "type: Dev\ntags: [unmatched]")
+    block = build_stats(scan(tmp_path, rules), "sample", rules.private_tags, rules.interests)["interests"]
+    names = [a["area"] for a in block["areas"]]
+    assert names == ["독서", OTHER_AREA]
+    assert block["areas"][1]["count"] == 4
+    assert any("기타" in i.message for i in check_raw({"private_tags": ["p"], "interests": {"기타": ["x"]}}))

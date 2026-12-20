@@ -23,7 +23,8 @@ export default function InterestAreas({ data }: { data: Interests }) {
   if (s.areas.length === 0) return null;
 
   const top = s.areas.find((a) => a.area !== OTHER_AREA) ?? s.areas[0];
-  const max = s.areas[0].count;
+  // 기타는 늘 맨 끝이라 첫 줄이 가장 크다고 볼 수 없어요.
+  const max = Math.max(1, ...s.areas.map((a) => a.count));
   const colorOf = (area: string) => {
     const i = s.series.indexOf(area);
     return i < 0 ? "var(--line-strong)" : areaColor(i, area, s.restLabel);
