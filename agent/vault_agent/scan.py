@@ -31,6 +31,67 @@ class NoteRecord:
 # 태그 지도에 올리는 조건: 비공개가 아닌 노트의 태그만, 최소 이만큼 나온 태그만 (드문 태그는 사람을 특정할 수 있어요)
 TAG_MIN_COUNT = 2
 TAG_TOP = 20
+# 관심 분야 규칙의 어느 태그에도 안 걸린(태그는 있는) 노트
+OTHER_AREA = "기타"
+AREA_TAGS_SHOWN = 5
+
+
+def note_areas(rec: "NoteRecord", interests: dict[str, set[str]], private_tags: set[str] = frozenset()) -> list[str]:
+    """노트가 속한 관심 분야. 비공개 노트와 태그 없는 노트는 빈 목록, 규칙에 안 걸리면 '기타'예요."""
+    if not interests or rec.decision.level is Level.PRIVATE:
+        return []
+    usable = {t for t in rec.tags if t not in private_tags}
+    if not usable:
+        return []
+    return [area for area, tags in interests.items() if tags & usable] or [OTHER_AREA]
+
+
+def build_interests(
+    records: list["NoteRecord"], interests: dict[str, set[str]], private_tags: set[str] = frozenset()
+) -> dict[str, object]:
+    """관심 분야별 노트 수와 달별 흐름. 규칙(interests)이 없으면 아무것도 내보내지 않아요.
+
+    한 노트가 여러 분야에 걸리면 각 분야에 하나씩 세요. 노트 수가 적은 분야와 드문 태그는 빼요.
+    """
+    if not interests:
+        return {}
+    counts: Counter = Counter()
+    per_month: dict[str, Counter] = defaultdict(Counter)
+    tag_counts: dict[str, Counter] = defaultdict(Counter)
+    tagged = 0
+    for r in records:
+        areas = note_areas(r, interests, private_tags)
+        if not areas:
+            continue
+        tagged += 1
+        usable = {t for t in r.tags if t not in private_tags}
+        for area in areas:
+            counts[area] += 1
+            if r.month:
+                per_month[r.month][area] += 1
+            for t in usable & interests.get(area, set()):
+                tag_counts[area][t] += 1
+    order = [a for a in [*interests, OTHER_AREA] if counts[a] >= TAG_MIN_COUNT]
+    # 많이 나온 순, 기타는 맨 끝
+    order.sort(key=lambda a: (a == OTHER_AREA, -counts[a]))
+    return {
+        "interests": {
+            "tagged": tagged,
+            "areas": [
+                {
+                    "area": a,
+                    "count": counts[a],
+                    "tags": [
+                        {"tag": t, "count": n}
+                        for t, n in tag_counts[a].most_common(AREA_TAGS_SHOWN)
+                        if n >= TAG_MIN_COUNT
+                    ],
+                }
+                for a in order
+            ],
+            "byMonth": [{"month": m, "counts": {a: per_month[m][a] for a in order}} for m in sorted(per_month)],
+        }
+    }
 
 
 def note_tags(fm: dict[str, object]) -> tuple[str, ...]:
@@ -214,7 +275,12 @@ def build_tag_map(records: list[NoteRecord], private_tags: set[str] = frozenset(
     }
 
 
-def build_stats(records: list[NoteRecord], source: str, private_tags: set[str] = frozenset()) -> dict[str, object]:
+def build_stats(
+    records: list[NoteRecord],
+    source: str,
+    private_tags: set[str] = frozenset(),
+    interests: dict[str, set[str]] | None = None,
+) -> dict[str, object]:
     """웹으로 나가는 유일한 데이터예요. 경로는 최상위 폴더 이름까지만 담아요."""
     by_level = Counter(r.decision.level.label for r in records)
     folders: dict[str, Counter] = defaultdict(Counter)
@@ -240,6 +306,7 @@ def build_stats(records: list[NoteRecord], source: str, private_tags: set[str] =
         "byWeek": build_week_flow(records, flow["moods"]),
         "weekdayByMonth": build_weekday_flow(records, flow["moods"]),
         **build_tag_map(records, private_tags),
+        **build_interests(records, interests or {}, private_tags),
     }
 
 
@@ -257,7 +324,11 @@ def build_review_list(records: list[NoteRecord]) -> list[dict[str, object]]:
     ]
 
 
-def build_note_index(records: list[NoteRecord]) -> list[dict[str, object]]:
+def build_note_index(
+    records: list[NoteRecord],
+    interests: dict[str, set[str]] | None = None,
+    private_tags: set[str] = frozenset(),
+) -> list[dict[str, object]]:
     """대시보드에서 숫자를 눌렀을 때 보여 줄 노트 목록이에요.
 
     경로가 들어 있으니 실제 보관함 결과는 private/ 에만 저장하고 웹으로 배포하지 않아요.
@@ -275,6 +346,7 @@ def build_note_index(records: list[NoteRecord]) -> list[dict[str, object]]:
                 "month": r.month,
                 "mood": r.mood,
                 "tags": list(r.tags),
+                "areas": note_areas(r, interests or {}, private_tags),
                 "review": review,
                 "hasFrontmatter": r.has_frontmatter,
             }

@@ -7,6 +7,7 @@
     "month": "2026-11",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -21,6 +22,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -35,6 +37,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -49,6 +52,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -65,6 +69,9 @@
       "dev",
       "langgraph"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -79,6 +86,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -95,6 +103,9 @@
       "eval",
       "rag"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -109,6 +120,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -123,6 +135,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -137,6 +150,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -151,6 +165,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -167,6 +182,10 @@
       "nextjs",
       "web"
     ],
+    "areas": [
+      "AI 에이전트",
+      "웹 개발"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -181,6 +200,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -195,6 +215,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -209,6 +230,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -220,6 +242,7 @@
     "month": "2026-11",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -234,6 +257,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -248,6 +272,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -264,6 +289,9 @@
       "eval",
       "rag"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -278,6 +306,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -292,6 +321,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -306,6 +336,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -320,6 +351,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -334,6 +366,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -348,6 +381,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -364,6 +398,9 @@
       "dev",
       "langgraph"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -375,6 +412,7 @@
     "month": "2026-10",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -389,6 +427,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -405,6 +444,9 @@
       "eval",
       "rag"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -419,6 +461,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -433,6 +476,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -447,6 +491,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -461,6 +506,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -475,6 +521,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -489,6 +536,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -500,6 +548,7 @@
     "month": "2026-10",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -514,6 +563,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -525,6 +575,7 @@
     "month": "2026-10",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -539,6 +590,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -553,6 +605,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -567,6 +620,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -583,6 +637,9 @@
       "dev",
       "langgraph"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -594,6 +651,7 @@
     "month": "2026-09",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -608,6 +666,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -622,6 +681,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -637,6 +697,9 @@
       "ai-agent",
       "dev",
       "langgraph"
+    ],
+    "areas": [
+      "AI 에이전트"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -654,6 +717,10 @@
       "nextjs",
       "web"
     ],
+    "areas": [
+      "AI 에이전트",
+      "웹 개발"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -668,6 +735,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -682,6 +750,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -696,6 +765,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -710,6 +780,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -724,6 +795,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -735,6 +807,7 @@
     "month": "2026-09",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -751,6 +824,9 @@
       "dev",
       "tool-use"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -765,6 +841,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -779,6 +856,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -793,6 +871,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -804,6 +883,7 @@
     "month": "2026-09",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -815,6 +895,7 @@
     "month": "2026-09",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -829,6 +910,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -840,6 +922,7 @@
     "month": "2026-09",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -854,6 +937,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -868,6 +952,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -882,6 +967,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -898,6 +984,9 @@
       "dev",
       "langgraph"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -912,6 +1001,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -928,6 +1018,9 @@
       "dev",
       "langgraph"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -942,6 +1035,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -956,6 +1050,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -970,6 +1065,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -984,6 +1080,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -995,6 +1092,7 @@
     "month": "2026-08",
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1009,6 +1107,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1025,6 +1124,9 @@
       "eval",
       "rag"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1039,6 +1141,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1053,6 +1156,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1067,6 +1171,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1081,6 +1186,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1095,6 +1201,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1111,6 +1218,9 @@
       "eval",
       "rag"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1125,6 +1235,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1139,6 +1250,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1154,6 +1266,9 @@
       "ai-agent",
       "dev",
       "tool-use"
+    ],
+    "areas": [
+      "AI 에이전트"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1171,6 +1286,10 @@
       "nextjs",
       "web"
     ],
+    "areas": [
+      "AI 에이전트",
+      "웹 개발"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1185,6 +1304,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1201,6 +1321,9 @@
       "eval",
       "rag"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1215,6 +1338,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1229,6 +1353,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1245,6 +1370,9 @@
       "dev",
       "tool-use"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1259,6 +1387,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1273,6 +1402,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1287,6 +1417,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1301,6 +1432,7 @@
       "가족",
       "일기"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1312,6 +1444,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "needs_review",
     "hasFrontmatter": false
   },
@@ -1323,6 +1456,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "needs_review",
     "hasFrontmatter": false
   },
@@ -1337,6 +1471,7 @@
       "book",
       "private"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1349,6 +1484,9 @@
     "mood": null,
     "tags": [
       "book"
+    ],
+    "areas": [
+      "독서"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1363,6 +1501,9 @@
     "tags": [
       "book"
     ],
+    "areas": [
+      "독서"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1375,6 +1516,9 @@
     "mood": null,
     "tags": [
       "book"
+    ],
+    "areas": [
+      "독서"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1389,6 +1533,9 @@
     "tags": [
       "book"
     ],
+    "areas": [
+      "독서"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1400,6 +1547,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1411,6 +1559,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1422,6 +1571,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1433,6 +1583,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1444,6 +1595,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1455,6 +1607,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1466,6 +1619,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1477,6 +1631,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": "conflict",
     "hasFrontmatter": true
   },
@@ -1491,6 +1646,7 @@
       "dev",
       "private"
     ],
+    "areas": [],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1505,6 +1661,9 @@
       "agent",
       "dev",
       "eval"
+    ],
+    "areas": [
+      "AI 에이전트"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1521,6 +1680,9 @@
       "dev",
       "tool-use"
     ],
+    "areas": [
+      "AI 에이전트"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1533,6 +1695,9 @@
     "mood": null,
     "tags": [
       "dev"
+    ],
+    "areas": [
+      "기타"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1547,6 +1712,9 @@
     "tags": [
       "dev"
     ],
+    "areas": [
+      "기타"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1559,6 +1727,9 @@
     "mood": null,
     "tags": [
       "dev"
+    ],
+    "areas": [
+      "기타"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1573,6 +1744,9 @@
     "tags": [
       "dev"
     ],
+    "areas": [
+      "기타"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1585,6 +1759,9 @@
     "mood": null,
     "tags": [
       "dev"
+    ],
+    "areas": [
+      "기타"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1599,6 +1776,9 @@
     "tags": [
       "dev"
     ],
+    "areas": [
+      "기타"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1611,6 +1791,9 @@
     "mood": null,
     "tags": [
       "dev"
+    ],
+    "areas": [
+      "기타"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1625,6 +1808,9 @@
     "tags": [
       "dev"
     ],
+    "areas": [
+      "기타"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1637,6 +1823,9 @@
     "mood": null,
     "tags": [
       "dev"
+    ],
+    "areas": [
+      "기타"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1651,6 +1840,9 @@
     "tags": [
       "dev"
     ],
+    "areas": [
+      "기타"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1662,6 +1854,7 @@
     "month": null,
     "mood": null,
     "tags": [],
+    "areas": [],
     "review": null,
     "hasFrontmatter": false
   },
@@ -1676,6 +1869,9 @@
       "dev",
       "eval",
       "rag"
+    ],
+    "areas": [
+      "AI 에이전트"
     ],
     "review": null,
     "hasFrontmatter": true
@@ -1692,6 +1888,9 @@
       "nextjs",
       "web"
     ],
+    "areas": [
+      "웹 개발"
+    ],
     "review": null,
     "hasFrontmatter": true
   },
@@ -1706,6 +1905,9 @@
       "agent",
       "dev",
       "langgraph"
+    ],
+    "areas": [
+      "AI 에이전트"
     ],
     "review": null,
     "hasFrontmatter": true

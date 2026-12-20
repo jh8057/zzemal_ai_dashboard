@@ -14,7 +14,7 @@ from pathlib import Path
 from .levels import Level
 from .rules import Rules
 
-TOP_KEYS = {"default_level", "exclude_hidden", "exclude", "private_tags", "frontmatter_type", "folder"}
+TOP_KEYS = {"default_level", "exclude_hidden", "exclude", "private_tags", "frontmatter_type", "folder", "interests"}
 FOLDER_KEYS = {"prefix", "level", "ignore_type"}
 LEVEL_NAMES = {lvl.label for lvl in Level}
 
@@ -54,6 +54,26 @@ def check_raw(raw: dict[str, object]) -> list[Issue]:
         for name, value in ftype.items():
             if not _level_ok(value):
                 err(f"frontmatter_type.{name} = '{value}'는 private/summary/public 중 하나여야 해요")
+
+    interests = raw.get("interests", {})
+    private_set = {str(t).lower() for t in tags} if isinstance(tags, list) else set()
+    if not isinstance(interests, dict):
+        err("interests 는 [interests] 표여야 해요 (분야 이름 = [태그, ...])")
+    else:
+        seen: dict[str, str] = {}
+        for area, area_tags in interests.items():
+            if not isinstance(area_tags, list) or not all(isinstance(t, str) for t in area_tags):
+                err(f"interests.{area} 는 태그 문자열 목록이어야 해요")
+                continue
+            if not area_tags:
+                warn(f"interests.{area} 에 태그가 없어서 이 분야는 늘 0이에요")
+            for t in area_tags:
+                low = t.lower()
+                if low in private_set:
+                    warn(f"interests.{area}: '{t}'는 비공개 태그라 세지 않아요")
+                if low in seen and seen[low] != area:
+                    warn(f"interests: '{t}'가 '{seen[low]}'와 '{area}'에 함께 있어서 두 분야에 모두 세요")
+                seen.setdefault(low, area)
 
     excludes = [e for e in raw.get("exclude", []) if isinstance(e, str)]
     prefixes: list[str] = []

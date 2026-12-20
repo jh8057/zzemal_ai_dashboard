@@ -44,6 +44,11 @@
   --mood-3: light-dark(#00896e, #00a888);
   --mood-4: light-dark(#b97f00, #d28e05);
   --mood-5: light-dark(#d6457f, #e24d8b);
+  /* 관심 분야 4색. 기분과 같은 검증된 범주 순서를 쓰고, 넘치는 분야와 기타는 --line-strong 회색이에요. */
+  --area-1: var(--mood-1);
+  --area-2: var(--mood-2);
+  --area-3: var(--mood-3);
+  --area-4: var(--mood-4);
 
   /* 글자 크기 */
   --text-xs: 12px;
@@ -2047,5 +2052,68 @@ a.site-name {
 @media (max-width: 640px) {
   .tm-plot {
     aspect-ratio: 1 / 1;
+  }
+}
+
+/* 관심 분야 */
+.ia-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ia-row {
+  grid-template-columns: 140px 1fr 72px;
+  padding: var(--space-1) 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.ia-row:hover .ia-name {
+  text-decoration: underline;
+}
+
+.ia-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ia-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: 600;
+}
+
+.ia-row .track > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.ia-row .num small {
+  font-size: var(--text-xs);
+}
+
+.ia-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 0 calc(8px + 6px + var(--space-2));
+  font-size: var(--text-xs);
+}
+
+.ia-tags a {
+  color: var(--quiet);
+}
+
+.ia-tags a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .ia-row {
+    grid-template-columns: 96px 1fr 64px;
   }
 }

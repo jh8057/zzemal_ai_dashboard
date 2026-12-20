@@ -7,6 +7,7 @@ import nudgeSample from "@/data/nudge.sample.json";
 import monthlySample from "@/data/monthly.sample.json";
 import weeklySample from "@/data/weekly.sample.json";
 
+import type { Interests } from "./interests";
 import { isLocalMode } from "./mode";
 import type { NoteEntry } from "./notes";
 
@@ -37,6 +38,8 @@ export type VaultStats = {
   tagLinks?: { a: string; b: string; count: number }[];
   // 위 tags에 든 태그만 달별로 센 수 (agent/scan.py build_tag_map)
   tagsByMonth?: { month: string; counts: Record<string, number> }[];
+  /** 관심 분야. 규칙에 [interests] 가 없으면 빠져요. */
+  interests?: Interests;
 };
 
 export type DataMode =

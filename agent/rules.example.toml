@@ -12,6 +12,14 @@ exclude = ["Templates/"]
 # 이 태그가 있으면 무조건 비공개예요.
 private_tags = ["private", "비공개"]
 
+# 관심 분야: 태그를 큰 분야로 묶어 대시보드 '관심 분야' 카드에 보여줘요.
+# 한 노트가 여러 분야에 걸릴 수 있고, 어느 분야에도 안 걸린 태그 있는 노트는 '기타'로 세요.
+# 비공개 노트와 비공개 태그는 세지 않아요. 이 표를 지우면 카드도 사라져요.
+[interests]
+"AI 에이전트" = ["ai-agent", "agent", "langgraph", "rag", "eval", "tool-use"]
+"웹 개발" = ["nextjs", "web"]
+"독서" = ["book"]
+
 # 이 frontmatter type 값은 폴더와 상관없이 해당 단계 이하로만 내보내요.
 [frontmatter_type]
 Personal = "private"

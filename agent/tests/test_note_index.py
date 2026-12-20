@@ -31,7 +31,7 @@ def test_note_index_has_no_body(tmp_path):
     assert "비밀" not in str(entry)
     assert entry["day"] == "2026-11-02"
     assert entry["mood"] == "좋음"
-    assert set(entry) == {"path", "folder", "level", "day", "month", "mood", "tags", "review", "hasFrontmatter"}
+    assert set(entry) == {"path", "folder", "level", "day", "month", "mood", "tags", "areas", "review", "hasFrontmatter"}
 
 
 def test_note_index_newest_first(tmp_path):

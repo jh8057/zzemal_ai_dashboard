@@ -13,6 +13,8 @@ export type NoteEntry = {
   month: string | null;
   mood: string | null;
   tags: string[];
+  /** 관심 분야(규칙 interests). 비공개 노트는 늘 빈 목록이에요. 예전 목록에는 없을 수 있어요. */
+  areas?: string[];
   review: "needs_review" | "conflict" | null;
   hasFrontmatter: boolean;
 };
@@ -26,10 +28,11 @@ export type NoteFilter = {
   month?: string;
   mood?: string;
   tag?: string;
+  area?: string;
   review?: ReviewFilter;
 };
 
-export const FILTER_KEYS = ["level", "folder", "month", "mood", "tag", "review"] as const;
+export const FILTER_KEYS = ["level", "folder", "month", "mood", "tag", "area", "review"] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
 const LEVELS: Level[] = ["private", "summary", "public"];
@@ -52,7 +55,7 @@ export function parseFilter(params: Params): NoteFilter {
   if (review && (REVIEWS as string[]).includes(review)) f.review = review as ReviewFilter;
   const month = params.get("month");
   if (month && /^\d{4}-\d{2}$/.test(month)) f.month = month;
-  for (const key of ["folder", "mood", "tag"] as const) {
+  for (const key of ["folder", "mood", "tag", "area"] as const) {
     const v = params.get(key)?.trim();
     if (v) f[key] = v;
   }
@@ -65,6 +68,7 @@ export function matches(n: NoteEntry, f: NoteFilter): boolean {
   if (f.month && n.month !== f.month) return false;
   if (f.mood && n.mood !== f.mood) return false;
   if (f.tag && !n.tags.includes(f.tag)) return false;
+  if (f.area && !(n.areas ?? []).includes(f.area)) return false;
   if (f.review === "no-frontmatter" && n.hasFrontmatter) return false;
   if ((f.review === "needs_review" || f.review === "conflict") && n.review !== f.review) return false;
   return true;
