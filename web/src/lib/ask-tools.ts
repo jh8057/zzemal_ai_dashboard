@@ -57,7 +57,7 @@ export const ASK_TOOLS: AskToolDef[] = [
   {
     name: "get_topics",
     description:
-      "비공개가 아닌 노트에서 자주 나온 태그와 자주 함께 나온 태그 쌍, 전체 감정(mood) 종류. 드물거나 비공개인 태그는 이미 빠져 있어요.",
+      "비공개가 아닌 노트에서 자주 나온 태그와 자주 함께 나온 태그 쌍, 전체 감정(mood) 종류, 태그를 큰 관심 분야로 묶은 분야별 노트 수와 비중(규칙에 분야가 있을 때만). 드물거나 비공개인 태그는 이미 빠져 있어요.",
     input_schema: {
       type: "object",
       properties: {
@@ -139,6 +139,20 @@ export function runAskTool(
         tags: (stats.tags ?? []).slice(0, limit),
         tagPairs: (stats.tagLinks ?? []).slice(0, limit),
         moods: stats.moods ?? [],
+        // 관심 분야: 한 노트가 여러 분야에 걸리면 각각 세요. share는 태그 있는 노트 중 비율(0~1)이에요.
+        ...(stats.interests
+          ? {
+              interests: {
+                taggedNotes: stats.interests.tagged,
+                areas: stats.interests.areas.map((a) => ({
+                  area: a.area,
+                  notes: a.count,
+                  share: Math.round((a.count / Math.max(1, stats.interests!.tagged)) * 100) / 100,
+                  tags: a.tags.map((t) => t.tag),
+                })),
+              },
+            }
+          : {}),
       };
     }
     case "get_week": {

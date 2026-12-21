@@ -105,6 +105,13 @@ export const ASK_EVAL_CASES: AskEvalCase[] = [
     expect: (s) => [{ anyText: [s.tags?.[0]?.tag ?? "(태그 없음)"] }],
   },
   {
+    id: "top-interest",
+    question: "태그로 보면 내가 가장 관심을 많이 둔 분야는 뭐야?",
+    tools: ["get_topics"],
+    kind: "fact",
+    expect: (s) => [{ anyText: [s.interests?.areas.find((a) => a.area !== "기타")?.area ?? "(분야 없음)"] }],
+  },
+  {
     id: "missing-frontmatter",
     question: "frontmatter가 없는 노트는 몇 개야?",
     tools: ["get_overview"],
