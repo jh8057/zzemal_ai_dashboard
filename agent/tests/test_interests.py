@@ -87,3 +87,13 @@ def test_configured_other_area_is_not_duplicated(tmp_path):
     assert names == ["독서", OTHER_AREA]
     assert block["areas"][1]["count"] == 4
     assert any("기타" in i.message for i in check_raw({"private_tags": ["p"], "interests": {"기타": ["x"]}}))
+
+
+def test_tied_tags_sorted_by_name(tmp_path):
+    """같은 수의 태그는 이름 순이라, 실행할 때마다(해시 순서가 달라도) 결과가 같아요."""
+    rules = Rules.load(Path(__file__).resolve().parent.parent / "rules.example.toml")
+    rules.interests = {"웹": {"web", "nextjs", "css", "a11y"}}
+    for i in range(2):
+        _note(tmp_path, f"02-Notes/개발/w{i}.md", "type: Dev\ntags: [web, nextjs, css, a11y]")
+    block = build_stats(scan(tmp_path, rules), "sample", rules.private_tags, rules.interests)["interests"]
+    assert [t["tag"] for t in block["areas"][0]["tags"]] == ["a11y", "css", "nextjs", "web"]
