@@ -24,8 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("vault", type=Path)
     s.add_argument("--rules", type=Path, default=DEFAULT_RULES)
     s.add_argument("--out", type=Path, required=True)
-    s.add_argument("--review-out", type=Path, help="확인 필요 목록 (로컬 전용, 커밋 금지)")
-    s.add_argument("--notes-out", type=Path, help="대시보드 노트 목록용 경로·단계·날짜 (로컬 전용, 커밋 금지)")
+    s.add_argument("--review-out", type=Path, help="확인 필요 목록 (*.local.json 만, 경로가 들어 있어 커밋 금지)")
+    s.add_argument("--notes-out", type=Path, help="노트 목록용 경로·단계·날짜 (*.local.json 만, 가짜 보관함일 때만 *.sample.json)")
     s.add_argument("--source", default="local")
     s.add_argument(
         "--llm",
@@ -254,6 +254,13 @@ def main(argv: list[str] | None = None) -> int:
 
     rules = Rules.load(a.rules)
     if a.cmd == "stats":
+        # 확인 목록과 노트 목록에는 노트 경로가 들어 있어요. 커밋되지 않는 *.local.json 으로만 쓰고,
+        # 가짜 보관함일 때만 샘플(*.sample.json)을 허용해요.
+        fake = (a.vault / "manifest.json").exists()
+        for path in (a.review_out, a.notes_out):
+            if path and not (path.name.endswith(".local.json") or (fake and path.name.endswith(".sample.json"))):
+                print(f"노트 경로가 들어 있어서 *.local.json 으로만 저장해요: {path.name}", file=sys.stderr)
+                return 2
         classifier = None
         if a.llm:
             from .llm import OllamaClassifier
@@ -266,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(build_stats(records, a.source, rules.private_tags, rules.interests), ensure_ascii=False, indent=2), encoding="utf-8")
         if a.review_out:
+            a.review_out.parent.mkdir(parents=True, exist_ok=True)
             a.review_out.write_text(json.dumps(build_review_list(records), ensure_ascii=False, indent=2), encoding="utf-8")
         if a.notes_out:
             a.notes_out.parent.mkdir(parents=True, exist_ok=True)
