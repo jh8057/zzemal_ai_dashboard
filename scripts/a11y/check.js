@@ -13,7 +13,13 @@ const fromCwd = (name) => {
 const { chromium } = fromCwd('playwright');
 
 const BASE = process.env.BASE_URL || 'http://localhost:3100';
-const PAGES = (process.env.PAGES || '/,/dashboard,/notes,/ask,/about').split(',');
+// 노트 목록은 거른 화면(분야·태그·분류)도 봐요. 없는 주소는 404 화면이 제대로 뜨는지도 봐요.
+const PAGES = (
+  process.env.PAGES ||
+  '/,/dashboard,/notes,/notes?area=AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8,/notes?tag=rag,/notes?level=private,/ask,/about,/no-such-page'
+).split(',');
+// 일부러 없는 주소: 200이 아니라 404여야 맞아요.
+const expectedStatus = (path) => (path.startsWith('/no-such-') ? 404 : 200);
 // axe-core 는 eslint-config-next 를 통해 web/node_modules 에 들어 있어요.
 const axePath = require.resolve('axe-core/axe.min.js', { paths: [process.cwd()] });
 const axeSource = fs.readFileSync(axePath, 'utf8');
@@ -26,7 +32,7 @@ const axeSource = fs.readFileSync(axePath, 'utf8');
     const page = await browser.newPage({ colorScheme: scheme, viewport: { width, height: 900 } });
     for (const path of PAGES) {
       const res = await page.goto(BASE + path);
-      if (!res || res.status() !== 200) {
+      if (!res || res.status() !== expectedStatus(path)) {
         console.log(`${scheme} ${width}px ${path}: 열리지 않아요 (${res ? res.status() : '응답 없음'})`);
         total++;
         continue;
