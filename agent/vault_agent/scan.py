@@ -84,7 +84,8 @@ def build_interests(
                     "count": counts[a],
                     "tags": [
                         {"tag": t, "count": n}
-                        for t, n in tag_counts[a].most_common(AREA_TAGS_SHOWN)
+                        # 같은 수면 이름 순: 집합 순서(실행마다 달라요)에 기대지 않아요.
+                        for t, n in sorted(tag_counts[a].items(), key=lambda kv: (-kv[1], kv[0]))[:AREA_TAGS_SHOWN]
                         if n >= TAG_MIN_COUNT
                     ],
                 }
