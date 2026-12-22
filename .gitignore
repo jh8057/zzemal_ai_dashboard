@@ -9,6 +9,10 @@ stats.local.json
 # Python
 __pycache__/
 .pytest_cache/
+# 테스트 커버리지 산출물(실행한 컴퓨터의 경로가 들어가요)
+.coverage
+.coverage.*
+htmlcov/
 .venv/
 
 # Node / Next.js
