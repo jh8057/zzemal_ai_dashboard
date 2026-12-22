@@ -76,7 +76,7 @@ const DATA = [
 const FEATURES = [
   { href: "/dashboard", title: "대시보드", body: "공개 단계, 기록 습관, 기분 흐름, 주제, 이번 주 회고를 한 화면에." },
   { href: "/notes", title: "노트 목록", body: "숫자를 누르면 그 조건의 노트로. 로컬에서만 실제 경로가 보여요." },
-  { href: "/ask", title: "질문 창", body: "\"이번 주 어땠어?\"처럼 물으면 통계 도구로만 답해요. 내 컴퓨터에서만 열려요." },
+  { href: "/ask", title: "질문 창", body: "에이전트가 도구를 고르고 답하는 과정을 단계별로 봐요. 직접 묻기는 내 컴퓨터에서만 열려요." },
   { href: "/about", title: "작동 방식", body: "무엇을 지키고, 어떻게 매번 확인하는지." },
 ];
 
@@ -108,6 +108,9 @@ export default function Landing() {
           </Link>
           <Link className="button" href="/about">
             어떻게 지키나요?
+          </Link>
+          <Link className="button" href="/ask">
+            {local ? "질문하기" : "에이전트가 답하는 과정 보기"}
           </Link>
         </div>
 

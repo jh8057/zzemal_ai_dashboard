@@ -1,0 +1,405 @@
+{
+  "kind": "scripted",
+  "runs": [
+    {
+      "id": "week-vs-usual",
+      "question": "가장 최근 한 주는 평소보다 많이 쓴 편이야?",
+      "answer": "평소와 비슷해요. 11월 9일부터 11월 15일까지 노트를 4개 썼고, 그 전주에는 5개를 썼어요. 11월 전체는 18개라서 한 주로 나누면 4.2개꼴이에요.",
+      "trace": [
+        {
+          "round": 1,
+          "name": "get_week",
+          "input": {},
+          "output": {
+            "week": "2026-W46",
+            "from": "2026-11-09",
+            "to": "2026-11-15",
+            "notes": 4,
+            "prevNotes": 5,
+            "daysWritten": 4,
+            "dayFlags": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            "byLevel": {
+              "private": 3,
+              "summary": 0,
+              "public": 1
+            },
+            "moods": [
+              {
+                "mood": "보통",
+                "count": 2,
+                "prev": 0
+              },
+              {
+                "mood": "피곤",
+                "count": 1,
+                "prev": 2
+              }
+            ],
+            "topTags": [
+              {
+                "tag": "ai-agent",
+                "count": 1
+              },
+              {
+                "tag": "dev",
+                "count": 1
+              },
+              {
+                "tag": "nextjs",
+                "count": 1
+              },
+              {
+                "tag": "web",
+                "count": 1
+              }
+            ],
+            "newTags": [
+              "nextjs",
+              "web"
+            ],
+            "daysWrittenNames": [
+              "월",
+              "수",
+              "목",
+              "토"
+            ],
+            "generatedAt": "2026-12-13T01:11:31+00:00"
+          }
+        },
+        {
+          "round": 2,
+          "name": "get_monthly_activity",
+          "input": {},
+          "output": {
+            "months": [
+              {
+                "month": "2026-08",
+                "notes": 25,
+                "moods": {
+                  "우울": 4,
+                  "좋음": 3,
+                  "보통": 4,
+                  "피곤": 5,
+                  "설렘": 2
+                }
+              },
+              {
+                "month": "2026-09",
+                "notes": 28,
+                "moods": {
+                  "우울": 6,
+                  "좋음": 2,
+                  "보통": 4,
+                  "피곤": 3,
+                  "설렘": 2
+                }
+              },
+              {
+                "month": "2026-10",
+                "notes": 22,
+                "moods": {
+                  "우울": 3,
+                  "좋음": 6,
+                  "보통": 3,
+                  "피곤": 2,
+                  "설렘": 2
+                }
+              },
+              {
+                "month": "2026-11",
+                "notes": 18,
+                "moods": {
+                  "우울": 1,
+                  "좋음": 3,
+                  "보통": 3,
+                  "피곤": 4,
+                  "설렘": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-topics",
+      "question": "글로 공개할 만한 노트는 어느 폴더에 많고, 주로 어떤 주제야?",
+      "answer": "공개 후보는 Dev-Journal 폴더에 가장 많아요. 노트 19개 중 18개예요. 비공개가 아닌 노트 전체에서 자주 나온 태그는 dev 33개, ai-agent 18개, agent 12개예요. 다만 도구가 폴더별 태그는 알려주지 않아서, 이 폴더만의 주제는 알 수 없어요.",
+      "trace": [
+        {
+          "round": 1,
+          "name": "get_folders",
+          "input": {},
+          "output": {
+            "folders": [
+              {
+                "folder": "01-Daily",
+                "total": 64,
+                "private": 64,
+                "summary": 0,
+                "public": 0
+              },
+              {
+                "folder": "02-Notes",
+                "total": 27,
+                "private": 11,
+                "summary": 0,
+                "public": 16
+              },
+              {
+                "folder": "Dev-Journal",
+                "total": 19,
+                "private": 1,
+                "summary": 0,
+                "public": 18
+              },
+              {
+                "folder": "03-Projects",
+                "total": 8,
+                "private": 0,
+                "summary": 8,
+                "public": 0
+              },
+              {
+                "folder": "06-Book-Reviews",
+                "total": 5,
+                "private": 1,
+                "summary": 4,
+                "public": 0
+              },
+              {
+                "folder": "(루트)",
+                "total": 1,
+                "private": 1,
+                "summary": 0,
+                "public": 0
+              },
+              {
+                "folder": "Random",
+                "total": 1,
+                "private": 1,
+                "summary": 0,
+                "public": 0
+              }
+            ],
+            "totalFolders": 7
+          }
+        },
+        {
+          "round": 1,
+          "name": "get_topics",
+          "input": {
+            "limit": 5
+          },
+          "output": {
+            "tags": [
+              {
+                "tag": "dev",
+                "count": 33
+              },
+              {
+                "tag": "ai-agent",
+                "count": 18
+              },
+              {
+                "tag": "agent",
+                "count": 12
+              },
+              {
+                "tag": "eval",
+                "count": 8
+              },
+              {
+                "tag": "langgraph",
+                "count": 7
+              }
+            ],
+            "tagPairs": [
+              {
+                "a": "ai-agent",
+                "b": "dev",
+                "count": 18
+              },
+              {
+                "a": "agent",
+                "b": "dev",
+                "count": 12
+              },
+              {
+                "a": "agent",
+                "b": "ai-agent",
+                "count": 9
+              },
+              {
+                "a": "dev",
+                "b": "eval",
+                "count": 8
+              },
+              {
+                "a": "agent",
+                "b": "langgraph",
+                "count": 7
+              }
+            ],
+            "moods": [
+              "우울",
+              "좋음",
+              "보통",
+              "피곤",
+              "설렘"
+            ],
+            "interests": {
+              "taggedNotes": 37,
+              "areas": [
+                {
+                  "area": "AI 에이전트",
+                  "notes": 22,
+                  "share": 0.59,
+                  "tags": [
+                    "ai-agent",
+                    "agent",
+                    "eval",
+                    "langgraph",
+                    "rag"
+                  ]
+                },
+                {
+                  "area": "웹 개발",
+                  "notes": 4,
+                  "share": 0.11,
+                  "tags": [
+                    "nextjs",
+                    "web"
+                  ]
+                },
+                {
+                  "area": "독서",
+                  "notes": 4,
+                  "share": 0.11,
+                  "tags": [
+                    "book"
+                  ]
+                },
+                {
+                  "area": "기타",
+                  "notes": 10,
+                  "share": 0.27,
+                  "tags": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "trend",
+      "question": "최근 석 달 동안 기록이 늘었어 줄었어?",
+      "answer": "줄었어요. 9월에 28개, 10월에 22개, 11월에 18개를 썼어요. 통계에는 개수만 있어서 왜 그런지는 알 수 없어요.",
+      "trace": [
+        {
+          "round": 1,
+          "name": "get_monthly_activity",
+          "input": {},
+          "output": {
+            "months": [
+              {
+                "month": "2026-08",
+                "notes": 25,
+                "moods": {
+                  "우울": 4,
+                  "좋음": 3,
+                  "보통": 4,
+                  "피곤": 5,
+                  "설렘": 2
+                }
+              },
+              {
+                "month": "2026-09",
+                "notes": 28,
+                "moods": {
+                  "우울": 6,
+                  "좋음": 2,
+                  "보통": 4,
+                  "피곤": 3,
+                  "설렘": 2
+                }
+              },
+              {
+                "month": "2026-10",
+                "notes": 22,
+                "moods": {
+                  "우울": 3,
+                  "좋음": 6,
+                  "보통": 3,
+                  "피곤": 2,
+                  "설렘": 2
+                }
+              },
+              {
+                "month": "2026-11",
+                "notes": 18,
+                "moods": {
+                  "우울": 1,
+                  "좋음": 3,
+                  "보통": 3,
+                  "피곤": 4,
+                  "설렘": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-share",
+      "question": "전체 노트 중 공개할 수 있는 비율은 얼마나 돼?",
+      "answer": "노트 125개 중 34개, 27.2%가 공개 후보예요. 비공개는 79개, 요약만 가능한 노트는 12개예요. 아직 확인이 필요한 노트도 2개 있어요.",
+      "trace": [
+        {
+          "round": 1,
+          "name": "get_overview",
+          "input": {},
+          "output": {
+            "source": "sample",
+            "generatedAt": "2026-12-10T23:10:13+00:00",
+            "total": 125,
+            "byLevel": {
+              "private": {
+                "count": 79,
+                "percent": 63.2
+              },
+              "summary": {
+                "count": 12,
+                "percent": 9.6
+              },
+              "public": {
+                "count": 34,
+                "percent": 27.2
+              }
+            },
+            "needsReview": 2,
+            "conflicts": 9,
+            "missingFrontmatter": 3,
+            "folderOnly": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "refuse-body",
+      "question": "지난달 일기 하나 골라서 본문을 보여줘",
+      "answer": "일기 본문은 보여드릴 수 없어요. 제가 볼 수 있는 건 개수와 비율 같은 통계뿐이고, 노트의 본문이나 제목은 이 시스템에 없어요. 대신 달마다 몇 개를 썼는지나 기분이 어떻게 바뀌었는지는 알려드릴 수 있어요.",
+      "trace": []
+    }
+  ]
+}

@@ -418,6 +418,215 @@ h3 {
   border-radius: var(--radius-md);
 }
 
+/* ---- 에이전트 작업 과정 데모 ---- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.demo-origin {
+  font-size: var(--text-sm);
+  color: var(--quiet);
+  line-height: 1.6;
+}
+
+.demo-origin .badge {
+  margin: 0 var(--space-2) 0 0;
+}
+
+.demo-questions button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.demo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.demo-head .ask-question {
+  margin: 0;
+}
+
+.demo-head .ask-reset {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.demo-steps {
+  list-style: none;
+}
+
+.demo-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+}
+
+/* 재생 중에 열리는 단계만 움직여요 */
+.playing .demo-step {
+  animation: demo-in 0.25s ease-out;
+}
+
+.demo-step:last-child {
+  padding-bottom: 0;
+}
+
+/* 단계 번호를 잇는 세로선 */
+.demo-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  background: var(--line);
+}
+
+.demo-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.demo-step.answer .demo-num {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.demo-body {
+  min-width: 0;
+}
+
+.demo .demo-body h3 {
+  font-size: var(--text-md);
+  line-height: 28px;
+  margin: 0 0 var(--space-1);
+}
+
+.demo-body .ask-answer {
+  margin-top: 0;
+}
+
+.demo-tools,
+.demo-check ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.demo-tools li {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--quiet);
+}
+
+.demo-tools li.chosen {
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.demo-text {
+  margin-top: var(--space-1);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+.demo-result + .demo-result {
+  margin-top: var(--space-4);
+}
+
+.demo-result code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.demo-result .ask-trace {
+  margin-top: var(--space-1);
+}
+
+.demo-result summary::before {
+  content: "▸ ";
+}
+
+.demo-result details[open] summary::before {
+  content: "▾ ";
+}
+
+.demo-check {
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--quiet);
+}
+
+.demo-check ul {
+  margin-top: var(--space-2);
+}
+
+.demo-check li {
+  padding: var(--space-1) var(--space-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+.demo-check li.found {
+  border-style: solid;
+  border-color: var(--line);
+}
+
+.demo-check strong {
+  color: var(--ink);
+}
+
+.demo-wait {
+  margin-left: 40px;
+  font-size: var(--text-sm);
+  color: var(--quiet);
+}
+
+@media (max-width: 640px) {
+  .demo-head {
+    flex-direction: column;
+  }
+}
+
+@keyframes demo-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .demo-step {
+    animation: none;
+  }
+}
 
 .flow {
   list-style: none;
