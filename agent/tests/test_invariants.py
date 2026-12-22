@@ -132,3 +132,23 @@ def test_stats_never_contain_names_bodies_or_rare_values(tmp_path):
     by_month_tags = {t for row in stats["tagsByMonth"] for t in row["counts"]}
     assert by_month_tags <= {t["tag"] for t in stats["tags"]}
     assert stats["moods"] == []  # 감정은 모두 한 번씩만 나와서 전부 빠져요
+
+
+def test_stats_have_no_day_level_dates(tmp_path):
+    """통계에는 하루 단위 날짜가 없어요. 'YYYY-MM-DD'는 주별 흐름의 주 시작일(월요일)뿐이에요.
+
+    '작동 방식' 화면의 "통계의 날짜는 월별·주별 합계와 달마다 요일별 합계까지만"을 지켜요.
+    """
+    import re
+    from datetime import date
+
+    from vault_agent.fake_vault import generate
+
+    generate(tmp_path)
+    stats = build_stats(scan(tmp_path, RULES), "sample", RULES.private_tags, RULES.interests)
+    stats.pop("generatedAt", None)
+    week_starts = {w["from"] for w in stats["byWeek"]}
+    assert week_starts, "가짜 보관함에는 주별 흐름이 있어야 해요"
+    assert all(date.fromisoformat(d).weekday() == 0 for d in week_starts)
+    days = set(re.findall(r"\d{4}-\d{2}-\d{2}", json.dumps(stats, ensure_ascii=False)))
+    assert days == week_starts
