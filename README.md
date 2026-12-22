@@ -138,7 +138,7 @@ npm run ask:eval -- --local --out ../private/ask-eval.local.json   # 실제 통�
 
 질문 창의 도구 5개를 MCP 서버(`web/mcp/vault-mcp.ts`, stdio)로도 내보내요. 웹 서버나 API 키 없이, 내 컴퓨터의 Claude Desktop이나 Claude Code가 이 서버를 직접 띄워서 "이번 달 기록 어땠어?", "이번 주 어땠어?"처럼 물을 수 있어요. 도구는 가공 통계만 읽기 때문에 노트 본문과 파일 이름은 MCP로도 나가지 않아요. 다만 돌려준 집계 숫자는 그 앱이 쓰는 모델로 전송돼요.
 
-Node 22.18 이상이 필요해요(`.ts`를 바로 실행해요). 먼저 `cd web && npm install`.
+Node 26(LTS)을 써요. 저장소의 `.nvmrc`와 CI가 같은 버전이에요(`.ts`를 바로 실행하려면 최소 22.18). 먼저 `cd web && npm install`.
 
 ```bash
 cd web
