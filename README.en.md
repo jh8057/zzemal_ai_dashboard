@@ -51,7 +51,7 @@ The prompt-injection evaluation found two real holes before they reached my vaul
 
 ## Try it (fake data, about 5 minutes)
 
-Requirements: Python 3.11+, Node 22.18+.
+Requirements: Python 3.11+, Node 26 LTS (see `.nvmrc`; 22.18+ is the minimum for running `.ts` directly).
 
 ```bash
 git clone https://github.com/jh8057/zzemal_ai_dashboard && cd zzemal_ai_dashboard
