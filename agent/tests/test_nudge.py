@@ -101,10 +101,14 @@ def test_macmini_templates_have_no_real_paths_and_parse():
     assert data["EnvironmentVariables"]["VAULT"] == "/v"
     assert data["StandardOutPath"].startswith("/r/private/")
     # 스크립트는 결과를 private/ 에만 써요
-    assert set(re.findall(r"--(?:out|review-out) (\S+)", script)) <= {
+    outs = set(re.findall(r"--(?:out|review-out|notes-out) (\S+)", script))
+    assert outs <= {
         "../private/stats.local.json",
         "../private/review.local.json",
+        "../private/notes.local.json",
         "../private/weekly.local.json",
         "../private/monthly.local.json",
         "../private/nudge.local.json",
     }
+    # 매일 실행이 노트 목록(/notes)도 새로 만들어요
+    assert "../private/notes.local.json" in outs
