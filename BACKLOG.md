@@ -27,6 +27,7 @@
 - [ ] 실제 보관함 첫 통계와 `npm run dev:local`로 화면 확인
 - [ ] Ollama 설치 후 `stats --llm`으로 확인 필요 노트 줄이기
 - [ ] `vault-agent attack --llm <모델>`로 실제 Ollama 모델이 몇 개를 요약 단계로 올리는지 재기
+- [ ] 공개 데모를 실제 Gemini 실행 기록으로 바꾸기: `cd web && npm run demo:record` → 출력된 답 확인 → `ask-runs.sample.json` 커밋 (가짜 데이터만 써요)
 - [ ] 질문 창 평가 세트 실제 점수: `npm run ask:eval` (샘플), 필요하면 `--local`
 - [ ] `vault-agent init`으로 초안을 만들어 지금 `rules.local.toml`과 비교 (결과는 화면에만)
 - [ ] 주간 회고: `weekly --out ../private/weekly.local.json` 후 `npm run dev:local`에서 이번 주 카드 확인

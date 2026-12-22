@@ -31,7 +31,8 @@ export const MAX_ANSWER_CHARS = 1200;
 export const MAX_CALLS_PER_TURN = MAX_STEPS * 2;
 const MAX_REPLAY_CHARS = 1500;
 
-export type ToolTrace = { name: string; input: unknown; output: Record<string, unknown> };
+/** round: 모델에게 몇 번째로 물었을 때 부른 도구인지(1부터). 같은 round 는 한 번에 함께 부른 거예요. */
+export type ToolTrace = { round: number; name: string; input: unknown; output: Record<string, unknown> };
 export type AskResult = { answer: string; trace: ToolTrace[]; stopReason: string; model: string };
 
 /** Gemini 요청·응답 중 여기서 쓰는 부분만. */
@@ -234,7 +235,7 @@ export async function askVault(
     for (const call of calls) {
       const input = call.args ?? {};
       const output = runAskTool(stats, call.name, input, weekly);
-      trace.push({ name: call.name, input, output });
+      trace.push({ round: step + 1, name: call.name, input, output });
       results.push({
         functionResponse: {
           ...(call.id ? { id: call.id } : {}),

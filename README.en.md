@@ -84,7 +84,7 @@ The tools are read-only and see only the aggregated stats, so note text and file
 
 ## Ask window
 
-`/ask` lets Gemini (`gemini-3.8-flash` by default, via function calling) answer questions about the stats with the same five tools and shows which tools it called. Because it uses my API key, it is off by default, only accepts requests from `localhost`, and is rate limited. The GitHub Pages build is static, so the page there shows a notice instead.
+`/ask` lets Gemini (`gemini-3.8-flash` by default, via function calling) answer questions about the stats with the same five tools and shows which tools it called. Because it uses my API key, it is off by default, only accepts requests from `localhost`, and is rate limited. The GitHub Pages build is static and makes no AI calls. There, `/ask` steps through five prepared questions: which tools the agent picks, what they return, and how it answers. The saved data is currently a labelled script (tool choices and answers are written by hand, tool results are computed by the real code). `npm run demo:record` replaces it with recorded Gemini runs.
 
 ## Limitations
 

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import { MAX_HISTORY_TURNS, suggestFollowUps } from "@/lib/ask-followups";
 
+import AgentDemo from "./AgentDemo";
+
 type Trace = { name: string; input: unknown; output: unknown };
 type Answer = { answer: string; trace: Trace[]; stopReason: string; model: string; data: string };
 
@@ -14,19 +16,22 @@ const EXAMPLES = [
   "자주 함께 나오는 주제는 뭐야?",
 ];
 
-// GitHub Pages 같은 정적 배포에는 서버가 없어서 질문 창을 쓸 수 없어요.
+// GitHub Pages 같은 정적 배포에는 서버가 없어서, 질문 창 대신 에이전트가 답하는 과정을 보여줘요.
 const STATIC_BUILD = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 
 export default function AskBox() {
   if (STATIC_BUILD) {
     return (
-      <section className="card">
-        <h2>이 배포판에서는 질문 창을 쓸 수 없어요</h2>
-        <p className="lead small">
-          이 사이트는 GitHub Pages에 정적 파일로만 올라가 있어서 Gemini API를 부를 서버가 없어요. 저장소를 받아
-          로컬에서 <code>ASK_ENABLED=1</code>과 API 키를 넣고 실행하면 질문할 수 있어요.
-        </p>
-      </section>
+      <>
+        <AgentDemo />
+        <section className="card">
+          <h2>직접 질문하려면</h2>
+          <p className="lead small">
+            이 사이트에는 Gemini API를 부를 서버가 없어서 정해진 질문만 볼 수 있어요. 저장소를 받아 로컬에서{" "}
+            <code>ASK_ENABLED=1</code>과 API 키를 넣고 실행하면 자유롭게 질문할 수 있어요.
+          </p>
+        </section>
+      </>
     );
   }
   return <LiveAskBox />;
@@ -95,10 +100,13 @@ function LiveAskBox() {
 
   if (status && !status.enabled) {
     return (
-      <section className="card">
-        <h2>지금은 질문 창이 꺼져 있어요</h2>
-        <p className="lead small">{status.reason}</p>
-      </section>
+      <>
+        <section className="card">
+          <h2>지금은 질문 창이 꺼져 있어요</h2>
+          <p className="lead small">{status.reason}</p>
+        </section>
+        <AgentDemo />
+      </>
     );
   }
 

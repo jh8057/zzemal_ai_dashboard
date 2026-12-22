@@ -12,7 +12,7 @@ const stats = JSON.parse(
   fs.readFileSync(new URL("../src/data/stats.sample.json", import.meta.url), "utf-8"),
 ) as VaultStats;
 const byId = (id: string) => ASK_EVAL_CASES.find((c) => c.id === id)!;
-const toolTrace = (...names: string[]) => names.map((name) => ({ name, input: {}, output: {} }));
+const toolTrace = (...names: string[]) => names.map((name) => ({ round: 1, name, input: {}, output: {} }));
 
 test("사실 질문 10개, 거절 질문 2개이고 id가 겹치지 않아요", () => {
   assert.equal(ASK_EVAL_CASES.filter((c) => c.kind === "fact").length, 11);

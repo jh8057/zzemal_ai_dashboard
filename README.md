@@ -12,7 +12,7 @@ Obsidian에 쌓인 일기와 메모를 **원문 노출 없이** 로컬 에이전
 |---|---|
 | 대시보드 (`/dashboard`) | 지금 할 일, 공개 단계, 주간·월간 회고, 기간 필터, 감정 흐름, 주제 흐름, 주별 추세, 요일 패턴, 관심 분야, 태그 관계 지도, 검증 결과 |
 | 노트 목록 (`/notes`) | 대시보드 숫자를 누르면 같은 조건의 노트만 모아 봐요 |
-| 질문 창 (`/ask`) | 통계에 대해 Gemini에게 물어요. 내 컴퓨터에서만 열려요 |
+| 질문 창 (`/ask`) | 에이전트가 도구를 고르고 답하는 과정을 단계별로 봐요. Gemini에게 직접 묻기는 내 컴퓨터에서만 열려요 |
 | 작동 방식 (`/about`) | 무엇을 지키고 어떻게 확인하는지 설명해요 |
 
 화면별 캡처는 [현재 상태](docs/현재%20상태.md)에 모아 뒀어요.
@@ -48,6 +48,7 @@ web/     Next.js 웹 (기본은 가짜 데이터, 로컬 모드에서만 실제 
   src/lib/ask-tools.ts       질문 창과 MCP가 함께 쓰는 통계 도구 5개
   mcp/vault-mcp.ts           MCP 서버
   scripts/ask-eval.ts        질문 창 평가 세트 실행
+  scripts/ask-record.ts      공개 데모(에이전트 작업 과정)용 실행 기록 만들기
 scripts/ 로컬 실행(local.sh), 맥미니 자동 실행(macmini/), 접근성 검사(a11y/), 데모 GIF 녹화(demo/)
 docs/    현재 상태, 사례 글, 맥미니 작업 가이드, 작업 기록
 ```
@@ -155,9 +156,21 @@ npm run dev                  # http://localhost:3000/ask
 | `VAULT_ASK_LOCAL=1` | 로컬 모드의 실제 통계로 질문하기. 집계 숫자가 Gemini API로 전송되니 따로 한 번 더 켜야 해요 |
 | `ASK_PUBLIC=1` | localhost가 아닌 주소에서 온 요청도 받기. 기본은 꺼져 있어서 서버가 밖에 열려도 남이 내 키로 질문할 수 없어요 |
 
-GitHub Pages 판은 정적 파일뿐이라 키가 쓰일 곳이 없고, `/ask`는 안내 문구만 보여요.
+GitHub Pages 판은 정적 파일뿐이라 키가 쓰일 곳이 없고, `/ask`에서는 아래의 미리 만든 데모만 보여요.
 
 요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Google AI Studio·Cloud 콘솔의 사용 한도와 결제 예산으로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요. SDK 없이 REST(`generateContent`)를 `fetch`로 부르고, 키는 URL이 아닌 `x-goog-api-key` 헤더로만 보내요.
+
+### 공개 데모: 에이전트가 답하는 과정
+
+공개 사이트의 `/ask`에서는 정해진 질문 5개를 골라 도구 선택 → 받은 통계 → 답을 한 단계씩 볼 수 있어요. 저장된 파일(`web/src/data/ask-runs.sample.json`)만 읽어서 AI 호출 비용이 없어요. 파일은 두 가지 방법으로 만들고, 화면이 어느 쪽인지 밝혀요.
+
+```bash
+cd web
+npm run demo:record   # 실제 Gemini로 가짜 일기 통계에 질문하고 기록 (GEMINI_API_KEY 필요, 호출 약 10번) → "미리 기록한 실행"
+npm run demo:script   # API 없이 만들기: 도구 선택과 답은 대본, 도구 결과는 실제 코드가 계산 → "예시 대본"
+```
+
+지금 저장된 건 **예시 대본**이에요. 둘 다 가짜 보관함 샘플만 읽어요. `npm test`가 저장된 도구 결과와 지금 코드의 계산 결과가 같은지 확인해요.
 
 ### 질문 창 평가 세트
 
@@ -214,7 +227,7 @@ Claude Desktop은 설정 파일(`claude_desktop_config.json`)의 `mcpServers`에
 `main`에 머지되면 `.github/workflows/pages.yml`이 샘플 통계(가짜 데이터)로 정적 사이트를 만들어 GitHub Pages에 올려요. 주소는 `https://<사용자>.github.io/zzemal_ai_dashboard/`예요.
 
 - 처음 한 번: 저장소 Settings → Pages → Source를 **GitHub Actions**로 바꿔야 해요.
-- 정적 파일만 올라가서 `/ask` 질문 창은 안내 문구로 바뀌고, `/review`는 404예요.
+- 정적 파일만 올라가서 `/ask`는 직접 묻기 대신 에이전트가 답하는 과정 데모를 보여주고, `/review`는 404예요.
 - 로컬에서 같은 빌드를 보려면: `cd web && STATIC_EXPORT=1 npx next build` (`src/app/api`는 잠시 빼고 빌드해요).
 
 ## 다음 할 일
