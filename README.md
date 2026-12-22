@@ -1,10 +1,23 @@
 # 개인 데이터 에이전트 대시보드
 
-[English](README.en.md) · [사례 글](docs/case-study.md)
+[English](README.en.md) · [데모(가짜 데이터)](https://jh8057.github.io/zzemal_ai_dashboard/) · [현재 상태와 화면](docs/현재%20상태.md) · [사례 글](docs/case-study.md)
 
 Obsidian에 쌓인 일기와 메모를 **원문 노출 없이** 로컬 에이전트가 분류하고, 가공한 통계만 웹 대시보드로 보여주는 프로젝트예요.
 
 ![가짜 데이터로 본 대시보드 40초 둘러보기 (소개 → 대시보드 → 노트 목록 → 다크 모드)](docs/demo.gif)
+
+## 무엇을 할 수 있나
+
+| 화면 | 내용 |
+|---|---|
+| 대시보드 (`/dashboard`) | 지금 할 일, 공개 단계, 주간·월간 회고, 기간 필터, 감정 흐름, 주제 흐름, 주별 추세, 요일 패턴, 관심 분야, 태그 관계 지도, 검증 결과 |
+| 노트 목록 (`/notes`) | 대시보드 숫자를 누르면 같은 조건의 노트만 모아 봐요 |
+| 질문 창 (`/ask`) | 통계에 대해 Gemini에게 물어요. 내 컴퓨터에서만 열려요 |
+| 작동 방식 (`/about`) | 무엇을 지키고 어떻게 확인하는지 설명해요 |
+
+화면별 캡처는 [현재 상태](docs/현재%20상태.md)에 모아 뒀어요.
+
+![대시보드의 회고, 기간 필터, 언제 썼나, 감정 흐름](docs/screenshots/dashboard-habits.png)
 
 ## 원칙
 
@@ -20,10 +33,23 @@ agent/   로컬 에이전트 (Python, 표준 라이브러리만)
   vault_agent/rules.py       폴더 규칙 + frontmatter + 비공개 태그로 3단계 분류
   vault_agent/frontmatter.py 본문 전에 멈추는 frontmatter 읽기
   vault_agent/scan.py        통계 JSON 만들기 (최상위 폴더 이름까지만 담음)
+  vault_agent/llm.py         규칙에 안 걸린 노트만 로컬 Ollama로 분류 (선택, 요약만까지)
+  vault_agent/init.py        폴더 이름만 보고 규칙 초안 만들기
+  vault_agent/check.py       규칙 파일 검사
+  vault_agent/gaps.py        frontmatter 빈칸 찾기
+  vault_agent/weekly.py      주간·월간 회고
+  vault_agent/nudge.py       기록 알림
   vault_agent/redact.py      개인정보 가리기 (정규식 + 이름 사전)
   vault_agent/fake_vault.py  정답이 붙은 가짜 보관함 생성기 (함정 케이스 포함)
   vault_agent/evaluate.py    유출 건수, 정확도, 가리기 누락 평가
-web/     Next.js 대시보드 (지금은 가짜 데이터 통계를 보여줌)
+  vault_agent/attack.py      프롬프트 주입 평가
+web/     Next.js 웹 (기본은 가짜 데이터, 로컬 모드에서만 실제 통계)
+  src/app/                   화면: 소개, 대시보드, 노트 목록, 작동 방식, 질문 창
+  src/lib/ask-tools.ts       질문 창과 MCP가 함께 쓰는 통계 도구 5개
+  mcp/vault-mcp.ts           MCP 서버
+  scripts/ask-eval.ts        질문 창 평가 세트 실행
+scripts/ 로컬 실행(local.sh), 맥미니 자동 실행(macmini/), 접근성 검사(a11y/), 데모 GIF 녹화(demo/)
+docs/    현재 상태, 사례 글, 맥미니 작업 가이드, 작업 기록
 ```
 
 ## 평가
@@ -38,7 +64,7 @@ python3 -m vault_agent.cli eval /tmp/fake-vault --out ../web/src/data/eval.sampl
 python3 -m pytest -q
 ```
 
-PR과 `main` push마다 GitHub Actions(`.github/workflows/ci.yml`)가 pytest, 유출 평가, 샘플 통계 일치 확인, 웹 빌드·타입 검사·린트를 돌려요. leaks가 0이 아니면 실패해요.
+PR과 `main` push마다 GitHub Actions(`.github/workflows/ci.yml`)가 pytest, 규칙 파일 검사, 유출 평가, 프롬프트 주입 평가, 샘플 통계 일치 확인, 웹 테스트·빌드·타입 검사·린트를 돌려요. leaks가 0이 아니면 실패해요.
 
 현재 결과 (가짜 보관함 125개, 대시보드 "검증" 카드에도 표시): 정확도 1.0, leaks 0, 공개 노트에 남은 개인정보 패턴 0.
 
@@ -63,6 +89,17 @@ python3 -m vault_agent.cli attack --llm <모델 이름>   # 맥미니에서 실�
 현재 결과: 규칙 유출 0, 모델이 공개로 올린 노트 0, 확인 필요에서 빠진 노트 0. 최악의 모델은 규칙에 안 걸린 비공개 노트 11개 중 8개를 요약 단계로 올려요. 원문이 나가는 단계는 아니지만, 실제 모델이 몇 개를 올리는지는 맥미니에서 `--llm`으로 재요. CI는 이 평가가 실패하면 멈춰요.
 
 ## 실행
+
+실제 보관함으로 볼 때는 한 번에 실행하는 명령이 가장 편해요. 저장소 루트의 `.env.example`을 `.env.local`로 복사해 보관함 경로를 적고, 규칙 파일(`agent/rules.local.toml`)을 만든 뒤 실행해요.
+
+```bash
+cd web && npm install
+npm run local        # 통계·회고·알림을 새로 만들고 로컬 모드로 대시보드 실행
+npm run local:data   # 결과 파일만 새로 만들기
+npm run local:web    # 있는 결과로 대시보드만 실행
+```
+
+가짜 데이터로 보거나 단계별로 실행하려면 아래 명령을 써요.
 
 ```bash
 # 가짜 데이터로 대시보드 통계 만들기
@@ -167,6 +204,10 @@ Claude Desktop은 설정 파일(`claude_desktop_config.json`)의 `mcpServers`에
 ```
 
 `VAULT_LOCAL`을 빼면 샘플 통계로만 답해요. 테스트(`npm test`의 `tests/mcp-server.test.ts`)는 서버를 실제로 띄워 샘플로만 주고받아요.
+
+## 접근성 검사
+
+주요 화면을 라이트·다크, 넓은 화면·휴대폰 폭에서 axe-core로 검사해요. CI에는 없으니 화면을 바꾼 뒤 직접 돌려요. 방법은 [scripts/a11y/README.md](scripts/a11y/README.md)에 있어요.
 
 ## 배포 (GitHub Pages)
 
