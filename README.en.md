@@ -1,6 +1,6 @@
 # Private Notes Dashboard
 
-[한국어](README.md) · [Live demo (fake data)](https://jh8057.github.io/zzemal_ai_dashboard/) · [Case study (Korean)](docs/case-study.md)
+[한국어](README.md) · [Live demo (fake data)](https://jh8057.github.io/zzemal_ai_dashboard/) · [Screens and current status (Korean)](docs/현재%20상태.md) · [Case study (Korean)](docs/case-study.md)
 
 A local agent that sorts a personal Obsidian vault into **private / summary / public** without sending a single note anywhere, plus a dashboard and AI tools that only ever see the aggregated numbers.
 
@@ -21,11 +21,11 @@ Obsidian vault (never committed, never uploaded)
 Local agent (Python, standard library only)
    ├─ rules: folder prefixes, frontmatter `type`, private tags → private / summary / public
    ├─ optional local model (Ollama on localhost) for notes no rule covers, capped at "summary"
-   └─ writes aggregated stats only (counts per level, per top-level folder, per month, frequent tags, mood counts)
+   └─ writes aggregated stats only (counts per level, per top-level folder, per month/week/weekday, frequent tags, interest areas, mood counts)
    ▼
 stats JSON ──► Next.js dashboard  (GitHub Pages shows the fake-data build)
           ──► Ask window          (Gemini answers using 5 read-only stats tools, localhost only)
-          ──► MCP server          (same 4 tools for Claude Desktop / Claude Code)
+          ──► MCP server          (same 5 tools for Claude Desktop / Claude Code)
 ```
 
 Rules the code enforces:
@@ -68,7 +68,7 @@ python3 -m vault_agent.cli stats /tmp/fake-vault --out /tmp/stats.json --source 
 cd ../web && npm install && npm run dev                # http://localhost:3000 (intro), /dashboard
 ```
 
-The dashboard leads with one sentence (how many notes are public candidates), then when and what you wrote, mood over time, and the verification numbers. Details are folded under "자세히 보기" (show more). The UI is in Korean.
+The dashboard leads with one sentence (how many notes are public candidates), then when and what you wrote, mood over time, topic trends, interest areas, a tag map, and the verification numbers. Clicking a number opens the matching note list. Details are folded under "자세히 보기" (show more). The UI is in Korean.
 
 ## Use it from Claude Desktop or Claude Code (MCP)
 
@@ -101,6 +101,11 @@ agent/                    Local agent (Python 3.11+, standard library only)
   vault_agent/frontmatter.py Frontmatter reader that stops at the closing ---
   vault_agent/scan.py       Aggregated stats (top-level folder names only)
   vault_agent/llm.py        Optional local Ollama refinement, capped at summary
+  vault_agent/init.py       Draft rules from folder names (never suggests public)
+  vault_agent/check.py      Rules lint
+  vault_agent/gaps.py       Missing or mistyped frontmatter
+  vault_agent/weekly.py     Weekly and monthly reviews
+  vault_agent/nudge.py      Writing-gap reminder
   vault_agent/redact.py     PII redaction (regex + name list)
   vault_agent/fake_vault.py Labeled fake vault with trap cases
   vault_agent/evaluate.py   Leak / accuracy / redaction evaluation
@@ -108,6 +113,8 @@ agent/                    Local agent (Python 3.11+, standard library only)
 web/                      Next.js 16 dashboard, ask window, MCP server
   src/lib/ask-tools.ts      The five read-only stats tools
   mcp/vault-mcp.ts          MCP server entry (stdio)
+scripts/                  Local runner, Mac mini daily job, accessibility check, demo recording
+docs/                     Status with screenshots, case study, Mac mini guide, work log (Korean)
 .github/workflows/        CI (tests, leak + attack evaluation, build) and Pages deploy
 ```
 
