@@ -173,8 +173,9 @@ def _weeks_all(weeks: list[dict]) -> str:
     cols, names, seen = [], [], ""
     for w in weeks:
         d = date.fromisoformat(w["from"])
+        tip = f"{d.month}월 {d.day}일부터 한 주: 노트 {w['count']}개, {w['days']}일 기록"
         cols.append(
-            f'<div class="col" tabindex="0" {_tip(f"{d.month}월 {d.day}일부터 한 주: 노트 {w['count']}개, {w['days']}일 기록")}>'
+            f'<div class="col" tabindex="0" {_tip(tip)}>'
             f'<div class="bar" style="height:{w["count"] / top * 100:.1f}%"></div></div>'
         )
         label = f"{d.month}월"
@@ -354,8 +355,9 @@ def render_html(r: dict) -> str:
     if topics:
         top = topics[0]["count"]
         out.append(_card("많이 나온 태그", "".join(
-            f'<div class="row" tabindex="0" {_tip(f"{t['tag']} 노트 {t['count']}개")}><span>{escape(_name(t["tag"]))}</span>'
-            f'<div class="tr"><i style="width:{_size(t["count"], top)}"></i></div><b>{t["count"]}</b></div>' for t in topics[:12]), "비공개가 아닌 노트 전체 기준이에요."))
+            f'<div class="row" tabindex="0" {_tip(f"{tag} 노트 {n}개")}><span>{escape(_name(tag))}</span>'
+            f'<div class="tr"><i style="width:{_size(n, top)}"></i></div><b>{n}</b></div>'
+            for tag, n in ((t["tag"], t["count"]) for t in topics[:12])), "비공개가 아닌 노트 전체 기준이에요."))
         tag_map = _tag_map(topics, s["tagLinks"])
         if tag_map:
             out.append(_card("함께 나온 태그", tag_map, "선이 굵을수록 같은 노트에 자주 함께 나왔어요."))
