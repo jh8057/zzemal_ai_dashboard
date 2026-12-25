@@ -11,6 +11,7 @@
     "local": "bash ../scripts/local.sh all",
     "local:data": "bash ../scripts/local.sh data",
     "local:web": "bash ../scripts/local.sh web",
+    "local:report": "bash ../scripts/local.sh report",
     "test": "node --test tests/*.test.ts",
     "mcp": "node mcp/vault-mcp.ts",
     "mcp:local": "VAULT_LOCAL=1 node mcp/vault-mcp.ts",
