@@ -74,34 +74,77 @@ export function geminiApiKey(env: Env = process.env): string | undefined {
   return env.GEMINI_API_KEY?.trim() || undefined;
 }
 
+export type RetryOptions = {
+  /** 요청 한 번을 기다리는 시간. 넘으면 끊어요. */
+  timeoutMs?: number;
+  /** 처음 요청이 실패한 뒤 다시 해 보는 횟수. */
+  retries?: number;
+  /** 첫 재시도 전 대기 시간. 다음부터 두 배씩 늘어요. */
+  backoffMs?: number;
+  onRetry?: (error: GeminiError, attempt: number) => void;
+};
+
+// 질문 창에서 기다릴 만한 시간. 명령줄 스크립트는 SCRIPT_RETRY 로 더 오래 버텨요.
+const DEFAULT_RETRY = { timeoutMs: 30_000, retries: 1, backoffMs: 1_000 };
+export const SCRIPT_RETRY: RetryOptions = {
+  timeoutMs: 60_000,
+  retries: 4,
+  backoffMs: 2_000,
+  onRetry: (error, attempt) => console.error(`  다시 시도 ${attempt}: ${error.message}`),
+};
+
+/** 잠깐 뒤 풀릴 수 있는 오류만 다시 해요. 0은 연결 실패와 시간 초과, 429(한도)는 바로 알려요. */
+const RETRYABLE = new Set([0, 500, 502, 503, 504]);
+
 /** 실제 Gemini REST 클라이언트. 키는 URL이 아니라 헤더(x-goog-api-key)로만 보내요. */
-export function createGeminiClient(env: Env = process.env, fetchImpl: typeof fetch = fetch): GeminiClient {
+export function createGeminiClient(
+  env: Env = process.env,
+  fetchImpl: typeof fetch = fetch,
+  options: RetryOptions = {},
+): GeminiClient {
   const key = geminiApiKey(env);
   if (!key) throw new GeminiError(401, "GEMINI_API_KEY 가 없어요.");
   const model = env.GEMINI_MODEL?.trim() || DEFAULT_ASK_MODEL;
+  const { timeoutMs, retries, backoffMs } = { ...DEFAULT_RETRY, ...options };
+
+  async function send(body: GeminiRequest): Promise<GeminiResponse> {
+    try {
+      const res = await fetchImpl(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key! },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (res.ok) return (await res.json()) as GeminiResponse;
+      let detail = "";
+      try {
+        detail = ((await res.json()) as { error?: { message?: string } }).error?.message ?? "";
+      } catch {
+        // 본문이 JSON이 아니면 상태 코드만 알려요.
+      }
+      throw new GeminiError(res.status, detail || `HTTP ${res.status}`);
+    } catch (error) {
+      if (error instanceof GeminiError) throw error;
+      const timedOut = (error as Error)?.name === "TimeoutError";
+      throw new GeminiError(
+        0,
+        timedOut ? `Gemini API가 ${timeoutMs / 1000}초 안에 답하지 않았어요.` : "Gemini API에 연결하지 못했어요.",
+      );
+    }
+  }
+
   return {
     model,
     async generate(body) {
-      let res: Response;
-      try {
-        res = await fetchImpl(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify(body),
-        });
-      } catch {
-        throw new GeminiError(0, "Gemini API에 연결하지 못했어요.");
-      }
-      if (!res.ok) {
-        let detail = "";
+      for (let attempt = 1; ; attempt++) {
         try {
-          detail = ((await res.json()) as { error?: { message?: string } }).error?.message ?? "";
-        } catch {
-          // 본문이 JSON이 아니면 상태 코드만 알려요.
+          return await send(body);
+        } catch (error) {
+          if (!(error instanceof GeminiError) || !RETRYABLE.has(error.status) || attempt > retries) throw error;
+          options.onRetry?.(error, attempt);
+          await new Promise((resolve) => setTimeout(resolve, backoffMs * 2 ** (attempt - 1)));
         }
-        throw new GeminiError(res.status, detail || `HTTP ${res.status}`);
       }
-      return (await res.json()) as GeminiResponse;
     },
   };
 }

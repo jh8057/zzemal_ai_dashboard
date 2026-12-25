@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { askVault, createGeminiClient } from "../src/lib/ask-agent.ts";
+import { askVault, createGeminiClient, SCRIPT_RETRY } from "../src/lib/ask-agent.ts";
 import { ASK_EVAL_CASES, gradeCase, questionOf, summarizeGrades, type CaseGrade } from "../src/lib/ask-eval.ts";
 import type { VaultStats } from "../src/lib/stats.ts";
 
@@ -23,7 +23,7 @@ const statsFile = local
   ? path.join(process.env.VAULT_PRIVATE_DIR ?? path.join(here, "..", "..", "private"), "stats.local.json")
   : path.join(here, "..", "src", "data", "stats.sample.json");
 const stats = JSON.parse(fs.readFileSync(statsFile, "utf-8")) as VaultStats;
-const client = createGeminiClient(process.env);
+const client = createGeminiClient(process.env, fetch, SCRIPT_RETRY);
 
 const grades: CaseGrade[] = [];
 for (const c of ASK_EVAL_CASES) {

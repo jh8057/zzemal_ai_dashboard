@@ -57,7 +57,13 @@ export async function POST(request: Request) {
         { status: 502 },
       );
     }
+    if (error.status === 0 || error.status === 503) {
+      return Response.json(
+        { error: "Gemini가 지금 붐비거나 연결이 안 돼요. 잠시 뒤 다시 시도해 주세요." },
+        { status: 503 },
+      );
+    }
     // 오류 본문에는 키가 들어가지 않지만, 화면에는 상태 코드만 보여줘요.
-    return Response.json({ error: `Gemini API 오류 (${error.status || "연결"})` }, { status: 502 });
+    return Response.json({ error: `Gemini API 오류 (${error.status})` }, { status: 502 });
   }
 }

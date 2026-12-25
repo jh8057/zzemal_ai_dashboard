@@ -121,6 +121,7 @@ test("로컬 모드에서 알림 파일이 없으면 만드는 명령을 알려�
 });
 
 test("샘플 알림 파일은 통계 생성일 기준이라 데모에서도 맞게 보여요", () => {
-  const n = nudgeNow(nudgeSample, new Date(stats.generatedAt));
+  // 날짜만 써요. 시각까지 쓰면 한국 시간에서는 다음 날로 넘어가 하루가 더 세어져요.
+  const n = nudgeNow(nudgeSample, new Date(`${stats.generatedAt.slice(0, 10)}T12:00:00`));
   assert.equal(n.gap, nudgeSample.gapDays);
 });

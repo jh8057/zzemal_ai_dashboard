@@ -6,7 +6,7 @@
  */
 import fs from "node:fs";
 
-import { askVault, createGeminiClient } from "../src/lib/ask-agent.ts";
+import { askVault, createGeminiClient, SCRIPT_RETRY } from "../src/lib/ask-agent.ts";
 import { DEMO_CASES, scriptedClient, toDemoRun, type DemoRun, type DemoRuns } from "../src/lib/ask-demo.ts";
 import type { VaultStats, WeeklyReport } from "../src/lib/stats.ts";
 
@@ -19,7 +19,8 @@ const scripted = process.argv.includes("--scripted");
 const runs: DemoRun[] = [];
 let model = "";
 for (const c of DEMO_CASES) {
-  const client = scripted ? scriptedClient(c, stats, weekly) : createGeminiClient();
+  if (!scripted) console.log(`\n${c.id}: Gemini의 답을 기다리는 중이에요.`);
+  const client = scripted ? scriptedClient(c, stats, weekly) : createGeminiClient(process.env, fetch, SCRIPT_RETRY);
   const result = await askVault(client, stats, c.question, weekly);
   // 중간에 끊긴 답은 데모로 남기지 않아요. 파일은 모두 끝난 뒤에만 써요.
   if (result.stopReason !== "STOP") throw new Error(`${c.id}: 답이 끝나지 않았어요 (${result.stopReason})`);

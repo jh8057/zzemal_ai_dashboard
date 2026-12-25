@@ -158,7 +158,7 @@ npm run dev                  # http://localhost:3000/ask
 
 GitHub Pages 판은 정적 파일뿐이라 키가 쓰일 곳이 없고, `/ask`에서는 아래의 미리 만든 데모만 보여요.
 
-요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Google AI Studio·Cloud 콘솔의 사용 한도와 결제 예산으로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요. SDK 없이 REST(`generateContent`)를 `fetch`로 부르고, 키는 URL이 아닌 `x-goog-api-key` 헤더로만 보내요.
+요청은 클라이언트당 10분에 5번, 서버 인스턴스당 하루 200번으로 제한해요(메모리 카운터라 대략적이에요). 정확한 비용 상한은 Google AI Studio·Cloud 콘솔의 사용 한도와 결제 예산으로 걸어 주세요. 테스트(`cd web && npm test`)는 가짜 클라이언트로만 돌고 실제 API를 부르지 않아요. SDK 없이 REST(`generateContent`)를 `fetch`로 부르고, 키는 URL이 아닌 `x-goog-api-key` 헤더로만 보내요. Gemini가 붐비거나(503) 답이 없으면 제한 시간 뒤에 끊고 다시 시도해요. 질문 창은 30초씩 2번, 명령줄(`demo:record`, `ask:eval`)은 60초씩 5번까지예요. 한도 초과(429)와 키 오류는 바로 알려요.
 
 ### 공개 데모: 에이전트가 답하는 과정
 

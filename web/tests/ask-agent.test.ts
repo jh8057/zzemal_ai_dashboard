@@ -121,6 +121,58 @@ test("실제 클라이언트는 키를 URL이 아닌 헤더로 보내고, 오류
   assert.equal(seen[0].headers["x-goog-api-key"], "test-key");
 });
 
+const okReply = () =>
+  new Response(JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ text: "네" }] }, finishReason: "STOP" }] }));
+
+test("붐빔(503)과 연결 실패는 다시 시도하고, 횟수를 넘기면 오류를 알려요", async () => {
+  let n = 0;
+  const flaky = (async () => {
+    n++;
+    if (n === 1) return new Response("busy", { status: 503 });
+    if (n === 2) throw new TypeError("fetch failed");
+    return okReply();
+  }) as unknown as typeof fetch;
+  const retried: number[] = [];
+  const env = { GEMINI_API_KEY: "test-key" };
+  const client = createGeminiClient(env, flaky, { retries: 2, backoffMs: 1, onRetry: (e) => retried.push(e.status) });
+  assert.equal((await askVault(client, stats, "안녕")).answer, "네");
+  assert.deepEqual(retried, [503, 0]);
+
+  let calls = 0;
+  const busy = (async () => (calls++, new Response("busy", { status: 503 }))) as unknown as typeof fetch;
+  await assert.rejects(
+    askVault(createGeminiClient(env, busy, { retries: 2, backoffMs: 1 }), stats, "안녕"),
+    (e: unknown) => e instanceof GeminiError && e.status === 503,
+  );
+  assert.equal(calls, 3);
+});
+
+test("한도 초과(429)와 키 오류(401)는 다시 시도하지 않아요", async () => {
+  for (const status of [401, 429]) {
+    let calls = 0;
+    const fail = (async () => (calls++, new Response("{}", { status }))) as unknown as typeof fetch;
+    const client = createGeminiClient({ GEMINI_API_KEY: "test-key" }, fail, { retries: 3, backoffMs: 1 });
+    await assert.rejects(askVault(client, stats, "안녕"), (e: unknown) => e instanceof GeminiError && e.status === status);
+    assert.equal(calls, 1);
+  }
+});
+
+test("답이 오지 않으면 제한 시간 뒤에 끊어요", async () => {
+  const hang = ((_url: string, init: RequestInit) =>
+    new Promise((_resolve, reject) => {
+      const alive = setTimeout(() => reject(new Error("끊기지 않았어요")), 2_000);
+      init.signal!.addEventListener("abort", () => {
+        clearTimeout(alive);
+        reject(init.signal!.reason);
+      });
+    })) as unknown as typeof fetch;
+  const client = createGeminiClient({ GEMINI_API_KEY: "test-key" }, hang, { timeoutMs: 20, retries: 0 });
+  await assert.rejects(
+    askVault(client, stats, "안녕"),
+    (e: unknown) => e instanceof GeminiError && e.status === 0 && /초 안에/.test(e.message),
+  );
+});
+
 test("질문 길이와 형식을 검사해요", () => {
   assert.equal(validateQuestion("  안녕 "), "안녕");
   assert.equal(validateQuestion(""), null);
