@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     mn.add_argument("--folder", required=True, help="보관함 안의 보고서 폴더 (규칙의 exclude 에도 적어야 해요)")
     mn.add_argument("--month", help="YYYY-MM (기본: 지난달)")
     mn.add_argument("--today", help="기준 날짜 YYYY-MM-DD (기본: 오늘)")
+    mn.add_argument("--rewrite", action="store_true", help="확정된 보고서도 지금 기준으로 새로 써요 (적어 둔 답은 남아요)")
     mn.add_argument("--notify", action="store_true", help="새로 만들었거나 고쳤을 때만 macOS 알림을 띄워요")
 
     w = sub.add_parser("weekly", help="주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
@@ -185,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
             print("노트를 하나도 찾지 못해서 보고서를 만들지 않았어요. 보관함 경로와 접근 권한을 확인해 주세요.", file=sys.stderr)
             return 1
         try:
-            result = write_note(path, build_report(records, month, today, rules.private_tags))
+            result = write_note(path, build_report(records, month, today, rules.private_tags, rules.interests), a.rewrite)
         except ValueError as e:
             print(e, file=sys.stderr)
             return 2

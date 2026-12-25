@@ -1,10 +1,11 @@
-"""월보고: 지난달 기록을 1분 안에 읽을 노트 한 장으로 만들어 보관함에 넣어요.
+"""월보고: 대시보드의 수치를 그달 기준으로 모아 노트 한 장으로 만들고 보관함에 넣어요.
 
 - 본문은 읽지 않아요. scan()이 모은 날짜, 폴더, 기분(mood), 태그만 써요.
 - 이 명령만 보관함에 파일을 써요. 다른 노트는 건드리지 않고, 보고서 폴더는 규칙의 exclude 에 있어야 해요
   (보고서가 다음 통계에 노트로 세어지지 않게).
 - 폴더 이름과 실제 숫자가 들어 있으니 보관함 밖이나 저장소에 저장하지 않아요. frontmatter 에 export: false 를 넣어요.
-- 사용자가 적은 답은 지우지 않아요. 달이 끝나기 전에 만든 보고서만 표시(START~END) 안쪽을 새로 써요.
+- 사용자가 적은 답은 지우지 않아요. 새로 쓸 때도 표시(START~END) 안쪽만 바꿔요.
+  달이 끝나기 전에 만든 보고서는 다시 돌리면 새로 쓰고, 확정된 보고서는 rewrite 를 줄 때만 새로 써요.
 """
 
 from __future__ import annotations
@@ -12,19 +13,28 @@ from __future__ import annotations
 import os
 from collections import Counter
 from datetime import date, timedelta
+from itertools import combinations
 from pathlib import Path
 
 from .levels import Level
-from .scan import NoteRecord
+from .scan import NoteRecord, note_areas
 from .weekly import MONTH_LOOKBACK, _in, _longest_streak, _prev_month_start, month_bounds
 
 TOP = 3
+ROWS = 6  # 표에 보여 줄 줄 수
+TREND_MONTHS = 6
+BAR = 12  # 가장 긴 막대의 칸 수
+WEEKDAYS = "월화수목금토일"
 # 문서 종류나 영역을 나타내는 태그. 거의 모든 노트에 붙어 있어서 '주제'로 보여 주면 뻔한 말이 돼요.
 STRUCTURAL_TAGS = ("journal/", "system/", "area/")
 
 START_PARTIAL = "%% vault-agent:start 진행 중 %%"
 START_FINAL = "%% vault-agent:start 확정 %%"
 END = "%% vault-agent:end %%"
+
+
+LEVELS = (Level.PRIVATE, Level.SUMMARY, Level.PUBLIC)
+LEVEL_LABEL = ("비공개", "요약만", "공개 후보")
 
 
 def previous_month(today: date) -> date:
@@ -55,8 +65,30 @@ def _ranked(counts: Counter, n: int = TOP) -> list[tuple[str, int]]:
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
 
 
+def _weeks(records: list[NoteRecord], start: date, through: date) -> list[tuple[date, date, int]]:
+    """그달에 걸친 주(월요일 시작)별 노트 수. 다른 달에 속한 날은 빼요."""
+    out = []
+    d = start
+    while d <= through:
+        last = min(d + timedelta(days=6 - d.weekday()), through)
+        out.append((d, last, len(_in(records, d, last))))
+        d = last + timedelta(days=1)
+    return out
+
+
+def _pairs(records: list[NoteRecord], private_tags: set[str]) -> Counter:
+    pairs: Counter = Counter()
+    for r in records:
+        pairs.update(combinations(sorted(_topics([r], private_tags)), 2))
+    return Counter({p: n for p, n in pairs.items() if n >= 2})
+
+
 def build_report(
-    records: list[NoteRecord], month: date, today: date, private_tags: set[str] = frozenset()
+    records: list[NoteRecord],
+    month: date,
+    today: date,
+    private_tags: set[str] = frozenset(),
+    interests: dict[str, set[str]] | None = None,
 ) -> dict[str, object]:
     """달이 안 끝났으면 오늘까지만 세고, 지난달도 같은 날짜까지만 비교해요."""
     start, end = month_bounds(month)
@@ -76,6 +108,10 @@ def build_report(
     topics, prev_topics = _topics(now, private_tags), _topics(prev, private_tags)
     before_topics = _topics(before, private_tags)
     moods, prev_moods = Counter(r.mood for r in now if r.mood), Counter(r.mood for r in prev if r.mood)
+    places, prev_places = (Counter(_place(r.rel_path) for r in part) for part in (now, prev))
+    areas, prev_areas = (Counter(a for r in part for a in note_areas(r, interests or {}, private_tags)) for part in (now, prev))
+    weekdays, prev_weekdays = (Counter(date.fromisoformat(r.day).weekday() for r in part) for part in (now, prev))
+    trend = [_prev_month_start(start, n) for n in range(TREND_MONTHS - 1, 0, -1)]
     drops = Counter({t: n - topics[t] for t, n in prev_topics.items() if n - topics[t] >= 2})
     return {
         "month": start,
@@ -87,9 +123,16 @@ def build_report(
         "prevDays": len({r.day for r in prev}),
         "spanDays": through.day,
         "streak": _longest_streak(days),
-        "places": _ranked(Counter(_place(r.rel_path) for r in now)),
-        "moods": [(m, n, prev_moods[m]) for m, n in _ranked(moods)],
-        "topics": _ranked(topics),
+        "months": [(m, len(_in(records, *month_bounds(m)))) for m in trend] + [(start, len(now))],
+        "weeks": _weeks(now, start, through),
+        "weekdays": [(weekdays[i], prev_weekdays[i]) for i in range(7)],
+        "places": [(p, n, prev_places[p]) for p, n in _ranked(places, ROWS)],
+        "moods": [(m, n, prev_moods[m]) for m, n in _ranked(moods, ROWS)],
+        "topics": [(t, n, prev_topics[t]) for t, n in _ranked(topics, ROWS)],
+        "pairs": _ranked(_pairs([r for r in now if r.decision.level is not Level.PRIVATE], private_tags)),
+        "areas": [(a, n, prev_areas[a]) for a, n in _ranked(areas, ROWS)],
+        "levels": [sum(r.decision.level is lvl for r in now) for lvl in LEVELS],
+        "review": sum(r.decision.needs_review for r in now),
         "newTopics": [t for t, _ in _ranked(Counter({t: n for t, n in topics.items() if t not in before_topics}))],
         "fewerTopics": [(t, prev_topics[t], topics[t]) for t, _ in _ranked(drops)],
     }
@@ -108,43 +151,71 @@ def _diff(now: int, prev: int, unit: str, final: bool) -> str:
 
 
 def question(r: dict[str, object]) -> str:
-    """답을 한 줄 적을 질문 하나. 그달에 가장 눈에 띄는 변화에서 골라요."""
+    """답을 한 줄 적을 질문 하나. 가장 많이 쓴 곳에서 골라요."""
     if not r["notes"]:
         return "이번 달은 기록이 없었어요. 다음 달에 한 줄이라도 남기고 싶은 일이 있나요?"
-    if r["newTopics"]:
-        return f"새로 나온 주제 중 '{_name(r['newTopics'][0])}', 다음 달에도 이어 갈 건가요?"
-    if r["fewerTopics"]:
-        return f"'{_name(r['fewerTopics'][0][0])}' 기록이 줄었어요. 끝난 건가요, 잠깐 쉬는 건가요?"
-    if r["days"] < r["prevDays"]:
-        return "기록한 날이 줄었어요. 바빴나요, 아니면 적을 필요가 없었나요?"
-    return "이번 달에 가장 잘한 일 하나는 무엇인가요?"
+    place, n, _ = r["places"][0]
+    return f"'{_name(place)}'에 가장 많이 썼어요({n}개). 이번 달에 가장 큰 진전은 무엇이었나요?"
+
+
+def _bar(n: int, top: int) -> str:
+    return "█" * max(1, round(n / top * BAR)) if n else ""
+
+
+def _table(title: str, head: tuple[str, ...], rows: list[tuple]) -> list[str]:
+    """rows: (이름, 이번 수, 지난 수...). 마지막 칸에 이번 수만큼 막대를 그려요."""
+    top = max((row[1] for row in rows), default=0)
+    if not top:
+        return []
+    cells = [[str(row[0]).replace("|", "\\|"), *map(str, row[1:]), _bar(row[1], top)] for row in rows]
+    return [
+        "",
+        f"## {title}",
+        "",
+        "| " + " | ".join((*head, "")) + " |",
+        "| --- |" + " ---: |" * (len(head) - 1) + " --- |",
+        *("| " + " | ".join(c) + " |" for c in cells),
+    ]
 
 
 def render_block(r: dict[str, object]) -> str:
-    lines = [START_FINAL if r["final"] else START_PARTIAL]
-    if not r["final"]:
-        t = r["through"]
-        lines += [f"> {t.month}월 {t.day}일까지의 중간 결과예요. 달이 끝나면 새로 써요.", ""]
+    final, through = r["final"], r["through"]
+    now = f"{r['month'].month}월"
+    prev = f"{_prev_month_start(r['month']).month}월"
+    lines = [START_FINAL if final else START_PARTIAL]
+    if not final:
+        prev += " 이맘때"
+        lines += [f"> {through.month}월 {through.day}일까지의 중간 결과예요. 달이 끝난 뒤 다시 돌리면 새로 써요.", ""]
     lines += [
-        "## 기록",
-        f"- {r['spanDays']}일 중 {r['days']}일 기록했어요. {_diff(r['days'], r['prevDays'], '일', r['final'])}.",
-        f"- 노트는 {r['notes']}개예요. {_diff(r['notes'], r['prevNotes'], '개', r['final'])}.",
+        "## 한눈에 보기",
+        f"- {r['spanDays']}일 중 {r['days']}일 기록했어요. {_diff(r['days'], r['prevDays'], '일', final)}.",
+        f"- 노트는 {r['notes']}개예요. {_diff(r['notes'], r['prevNotes'], '개', final)}.",
     ]
     if r["streak"] > 1:
         lines.append(f"- 가장 길게는 {r['streak']}일 이어서 썼어요.")
-    if r["places"]:
-        lines.append("- 많이 쓴 곳: " + ", ".join(f"{p} {n}개" for p, n in r["places"]))
-    if r["moods"]:
-        lines += ["", "## 기분", "- " + ", ".join(f"{m} {n}번(지난달 {p}번)" for m, n, p in r["moods"])]
-    topics = []
-    if r["topics"]:
-        topics.append("- 많이 다룬 주제: " + ", ".join(f"{_name(t)} {n}개" for t, n in r["topics"]))
+    if r["notes"]:
+        levels = ", ".join(f"{label} {n}개({round(n / r['notes'] * 100)}%)" for label, n in zip(LEVEL_LABEL, r["levels"]))
+        lines.append(f"- 공개 단계: {levels}")
+        if r["review"]:
+            lines.append(f"- 분류를 확인해야 할 노트가 {r['review']}개 있어요.")
+    lines += _table("월별 흐름", ("달", "노트"), [(f"{m:%Y-%m}", n) for m, n in r["months"]])
+    lines += _table(
+        "주별 흐름", ("주", "노트"), [(f"{a.month}/{a.day}" + (f"~{b.month}/{b.day}" if b > a else ""), n) for a, b, n in r["weeks"]]
+    )
+    lines += _table("요일별", ("요일", now, prev), [(w, *n) for w, n in zip(WEEKDAYS, r["weekdays"])])
+    lines += _table("많이 쓴 곳", ("폴더", now, prev), r["places"])
+    lines += _table("기분", ("기분", now, prev), r["moods"])
+    lines += _table("관심 분야", ("분야", now, prev), r["areas"])
+    lines += _table("주제", ("태그", now, prev), [(_name(t), n, p) for t, n, p in r["topics"]])
+    notes = []
     if r["newTopics"]:
-        topics.append("- 새로 나온 주제: " + ", ".join(_name(t) for t in r["newTopics"]))
+        notes.append(f"- 최근 {MONTH_LOOKBACK}달에 없다가 나온 태그: " + ", ".join(_name(t) for t in r["newTopics"]))
     if r["fewerTopics"]:
-        topics.append("- 줄어든 주제: " + ", ".join(f"{_name(t)} {p}개 → {n}개" for t, p, n in r["fewerTopics"]))
-    if topics:
-        lines += ["", "## 주제", *topics]
+        notes.append("- 줄어든 태그: " + ", ".join(f"{_name(t)} {p}개 → {n}개" for t, p, n in r["fewerTopics"]))
+    if r["pairs"]:
+        notes.append("- 함께 나온 태그: " + ", ".join(f"{_name(a)} + {_name(b)} {n}개" for (a, b), n in r["pairs"]))
+    if notes:
+        lines += ["", *notes]
     lines += ["", "## 한 줄 질문", question(r), END]
     return "\n".join(lines)
 
@@ -157,15 +228,16 @@ def render_note(r: dict[str, object]) -> str:
     )
 
 
-def write_note(path: Path, r: dict[str, object]) -> str:
-    """결과: created / updated / kept. 확정된 보고서와 표시가 없는 파일은 그대로 둬요."""
+def write_note(path: Path, r: dict[str, object], rewrite: bool = False) -> str:
+    """결과: created / updated / kept. 표시가 없는 파일은 늘 그대로 두고, 확정된 보고서는 rewrite 때만 새로 써요."""
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("x", encoding="utf-8") as f:
             f.write(render_note(r))
         return "created"
     text = path.read_text(encoding="utf-8")
-    head, start, rest = text.partition(START_PARTIAL)
+    marker = START_FINAL if rewrite and START_FINAL in text else START_PARTIAL
+    head, start, rest = text.partition(marker)
     _, end, tail = rest.partition(END)
     if not start or not end:
         return "kept"

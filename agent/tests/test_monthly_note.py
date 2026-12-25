@@ -42,7 +42,7 @@ def test_topics_skip_private_and_structural_tags():
         *[rec(f"2026-11-0{i}", tags=["topic/web"]) for i in (1, 2, 3)],
     ]
     r = build_report(records, date(2026, 12, 1), date(2027, 1, 1), private_tags={"private-ish"})
-    assert r["topics"] == [("topic/ai", 1)] and r["newTopics"] == ["topic/ai"]
+    assert r["topics"] == [("topic/ai", 1, 0)] and r["newTopics"] == ["topic/ai"]
     assert r["fewerTopics"] == [("topic/web", 3, 0)]
     text = render_note(r)
     assert "비밀주제" not in text and "#ai" not in text and "export: false" in text
@@ -66,10 +66,40 @@ def test_partial_is_refreshed_final_and_answers_are_kept(tmp_path: Path):
     assert [p.name for p in path.parent.iterdir()] == [path.name]
 
 
+def test_rewrite_refreshes_final_report_but_keeps_answers(tmp_path: Path):
+    path = tmp_path / "2026-12 월간 보고.md"
+    dec, today = date(2026, 12, 1), date(2027, 1, 1)
+    write_note(path, build_report([rec("2026-12-03")], dec, today))
+    path.write_text(path.read_text(encoding="utf-8").replace("답: ", "답: 내 답"), encoding="utf-8")
+    more = build_report([rec("2026-12-03"), rec("2026-12-04")], dec, today)
+    assert write_note(path, more) == "kept"
+    assert write_note(path, more, rewrite=True) == "updated"
+    text = path.read_text(encoding="utf-8")
+    assert "31일 중 2일" in text and "답: 내 답" in text and text.count(START_FINAL) == 1
+
+
+def test_dashboard_numbers_add_up():
+    records = [
+        rec("2026-12-01", tags=["topic/ai", "topic/web"]),  # 화
+        rec("2026-12-07", tags=["topic/ai", "topic/web"]),  # 월
+        rec("2026-12-31", path="01-Daily", level=Level.PRIVATE, tags=["topic/ai", "topic/비밀"]),
+        rec("2026-11-30"),
+        rec("2027-01-01"),
+    ]
+    r = build_report(records, date(2026, 12, 1), date(2027, 1, 5), interests={"AI": {"topic/ai"}})
+    assert sum(n for *_, n in r["weeks"]) == sum(n for n, _ in r["weekdays"]) == sum(r["levels"]) == r["notes"] == 3
+    assert r["weeks"][0][:2] == (date(2026, 12, 1), date(2026, 12, 6))
+    assert r["weeks"][-1][:2] == (date(2026, 12, 28), date(2026, 12, 31))
+    assert r["months"][-2:] == [(date(2026, 11, 1), 1), (date(2026, 12, 1), 3)] and len(r["months"]) == 6
+    assert r["pairs"] == [(("topic/ai", "topic/web"), 2)]
+    assert r["areas"] == [("AI", 2, 0)]
+    assert "비밀" not in render_note(r)
+
+
 def test_file_without_markers_is_never_touched(tmp_path: Path):
     path = tmp_path / "2026-12 월간 보고.md"
     path.write_text("내가 직접 쓴 글", encoding="utf-8")
-    assert write_note(path, build_report([], date(2026, 12, 1), date(2027, 1, 1))) == "kept"
+    assert write_note(path, build_report([], date(2026, 12, 1), date(2027, 1, 1)), rewrite=True) == "kept"
     assert path.read_text(encoding="utf-8") == "내가 직접 쓴 글"
 
 
