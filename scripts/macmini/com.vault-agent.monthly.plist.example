@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  매일 09:00에 지난달 월보고가 있는지 보고, 없으면 한 번만 만드는 launchd 템플릿이에요.
+  매달 1일에만 돌리면 그날 맥이 꺼져 있을 때 한 달을 건너뛰어서, 매일 확인하고 이미 있으면 아무것도 안 해요.
+  보관함 경로는 저장소 루트의 .env.local 에서 읽어요. 등록·끄기 방법은 docs/맥미니 작업 가이드.md 4-4.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.vault-agent.monthly</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__REPO__/scripts/local.sh</string>
+    <string>report</string>
+    <string>--notify</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>9</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__REPO__/private/monthly-note.log</string>
+  <key>StandardErrorPath</key>
+  <string>__REPO__/private/monthly-note.log</string>
+</dict>
+</plist>

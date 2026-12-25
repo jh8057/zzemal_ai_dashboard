@@ -49,6 +49,14 @@ def main(argv: list[str] | None = None) -> int:
     mo.add_argument("--month", help="YYYY-MM (기본: 이번 달)")
     mo.add_argument("--out", type=Path, help="*.local.json (실제 보관함) 또는 가짜 보관함일 때만 *.sample.json")
 
+    mn = sub.add_parser("monthly-note", help="월보고 노트를 보관함에 만들기 (본문은 안 읽고, 적어 둔 답은 지우지 않아요)")
+    mn.add_argument("vault", type=Path)
+    mn.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    mn.add_argument("--folder", required=True, help="보관함 안의 보고서 폴더 (규칙의 exclude 에도 적어야 해요)")
+    mn.add_argument("--month", help="YYYY-MM (기본: 지난달)")
+    mn.add_argument("--today", help="기준 날짜 YYYY-MM-DD (기본: 오늘)")
+    mn.add_argument("--notify", action="store_true", help="새로 만들었거나 고쳤을 때만 macOS 알림을 띄워요")
+
     w = sub.add_parser("weekly", help="주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
     w.add_argument("vault", type=Path)
     w.add_argument("--rules", type=Path, default=DEFAULT_RULES)
@@ -144,6 +152,47 @@ def main(argv: list[str] | None = None) -> int:
             a.out.parent.mkdir(parents=True, exist_ok=True)
             a.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             print(f"저장했어요: {a.out}")
+        return 0
+
+    if a.cmd == "monthly-note":
+        import subprocess
+        from datetime import date
+
+        from .monthly_note import build_report, note_name, previous_month, write_note
+        from .nudge import osascript_args
+
+        try:
+            today = date.fromisoformat(a.today) if a.today else date.today()
+            month = date.fromisoformat(f"{a.month}-01") if a.month else previous_month(today)
+        except ValueError:
+            print("--month 는 YYYY-MM, --today 는 YYYY-MM-DD 형식이에요.", file=sys.stderr)
+            return 2
+        if not a.vault.is_dir():
+            print("보관함 폴더가 없어요. 경로를 확인해 주세요.", file=sys.stderr)
+            return 2
+        vault = a.vault.resolve()
+        folder = (vault / a.folder).resolve()
+        if vault not in folder.parents:
+            print("--folder 는 보관함 안의 폴더여야 해요.", file=sys.stderr)
+            return 2
+        rules = Rules.load(a.rules)
+        path = folder / note_name(month)
+        if not rules.is_excluded(path.relative_to(vault).as_posix()):
+            print(f'보고서가 통계에 세어지지 않게 규칙 파일의 exclude 에 "{a.folder.strip("/")}/" 를 넣어 주세요.', file=sys.stderr)
+            return 2
+        records = scan(vault, rules)
+        if not records:
+            print("노트를 하나도 찾지 못해서 보고서를 만들지 않았어요. 보관함 경로와 접근 권한을 확인해 주세요.", file=sys.stderr)
+            return 1
+        try:
+            result = write_note(path, build_report(records, month, today, rules.private_tags))
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 2
+        # 로그에 실제 숫자가 남지 않게 결과만 알려요.
+        print({"created": "월보고를 만들었어요", "updated": "월보고를 새로 썼어요", "kept": "이미 있어서 그대로 뒀어요"}[result] + f": {path.name}")
+        if a.notify and result != "kept" and sys.platform == "darwin":
+            subprocess.run(osascript_args("월보고", f"{month.month}월 보고가 준비됐어요. 1분만 읽고 한 줄 답해 보세요."), check=False)
         return 0
 
     if a.cmd == "weekly":
