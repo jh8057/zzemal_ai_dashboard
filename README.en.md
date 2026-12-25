@@ -2,7 +2,7 @@
 
 [한국어](README.md) · [Live demo (fake data)](https://jh8057.github.io/zzemal_ai_dashboard/) · [Screens and current status (Korean)](docs/현재%20상태.md) · [Case study (Korean)](docs/case-study.md)
 
-A local agent that sorts a personal Obsidian vault into **private / summary / public** without sending a single note anywhere, plus a dashboard and AI tools that only ever see the aggregated numbers.
+A local agent that sorts a personal Obsidian vault into **private / summary / public** without sending a single note anywhere, plus a dashboard and AI tools that only ever see the aggregated numbers. What I actually use day to day is a monthly HTML report the agent builds on my Mac; the public dashboard runs on fake data.
 
 ![A 40-second tour on fake data (landing → dashboard → note list → dark mode)](docs/demo.gif)
 
@@ -70,6 +70,12 @@ cd ../web && npm install && npm run dev                # http://localhost:3000 (
 
 The dashboard leads with one sentence (how many notes are public candidates), then when and what you wrote, mood over time, topic trends, interest areas, a tag map, and the verification numbers. Clicking a number opens the matching note list. Details are folded under "자세히 보기" (show more). The UI is in Korean.
 
+## Monthly report
+
+A dashboard only helps if you remember to open it, so the agent also builds a monthly report. On the 1st of each month (or at the next login) it writes one self-contained HTML page with the month's calendar, trends, folders, topics, and the state of the whole vault, then opens it in the browser. The page loads nothing from the network. It lists note paths, so it stays in a git-ignored folder on my machine.
+
+![Monthly report built from the fake vault](docs/screenshots/monthly-report.png)
+
 ## Use it from Claude Desktop or Claude Code (MCP)
 
 The five stats tools (`get_overview`, `get_folders`, `get_monthly_activity`, `get_topics`, and `get_week` for the weekly review) are also exposed as a stdio MCP server built on the official TypeScript SDK.
@@ -105,6 +111,7 @@ agent/                    Local agent (Python 3.11+, standard library only)
   vault_agent/check.py      Rules lint
   vault_agent/gaps.py       Missing or mistyped frontmatter
   vault_agent/weekly.py     Weekly and monthly reviews
+  vault_agent/monthly_html.py Monthly HTML report (monthly_note.py builds the numbers)
   vault_agent/nudge.py      Writing-gap reminder
   vault_agent/redact.py     PII redaction (regex + name list)
   vault_agent/fake_vault.py Labeled fake vault with trap cases
@@ -113,7 +120,7 @@ agent/                    Local agent (Python 3.11+, standard library only)
 web/                      Next.js 16 dashboard, ask window, MCP server
   src/lib/ask-tools.ts      The five read-only stats tools
   mcp/vault-mcp.ts          MCP server entry (stdio)
-scripts/                  Local runner, Mac mini daily job, accessibility check, demo recording
+scripts/                  Local runner, monthly report and daily jobs for macOS, accessibility check, demo recording
 docs/                     Status with screenshots, case study, Mac mini guide, work log (Korean)
 .github/workflows/        CI (tests, leak + attack evaluation, build) and Pages deploy
 ```
