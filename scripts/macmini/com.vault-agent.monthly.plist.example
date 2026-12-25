@@ -11,10 +11,10 @@
   <string>com.vault-agent.monthly</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/usr/bin/open</string>
-    <string>-g</string>
-    <string>__APP__</string>
+    <string>__APP__/Contents/MacOS/월보고</string>
   </array>
+  <key>AssociatedBundleIdentifiers</key>
+  <string>com.vault-agent.monthly.app</string>
   <key>RunAtLoad</key>
   <true/>
   <key>StartCalendarInterval</key>

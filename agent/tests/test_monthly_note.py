@@ -138,7 +138,7 @@ def test_launchd_template_runs_on_first_day_and_login():
     installer = (root / "install-monthly.sh").read_text(encoding="utf-8")
     assert "/Users/" not in text and "/Users/" not in installer
     data = plistlib.loads(text.replace("__APP__", "/a/월보고.app").encode())
-    assert data["ProgramArguments"] == ["/usr/bin/open", "-g", "/a/월보고.app"]
+    assert data["ProgramArguments"] == ["/a/월보고.app/Contents/MacOS/월보고"]
     assert data["StartCalendarInterval"] == {"Day": 1, "Hour": 9, "Minute": 0} and data["RunAtLoad"] is True
     assert "scripts/local.sh report --notify --open" in installer and "private/monthly-note.log" in installer
 
