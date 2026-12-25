@@ -10,6 +10,7 @@
 #   PYTHON  파이썬 3.11 이상 (기본: python3.12 → python3 순으로 찾아요)
 #   RULES   규칙 파일 (기본: agent/rules.local.toml)
 #   REPORT_FOLDER  보관함 안의 월보고 폴더 (기본: 01-Daily/월간 보고, 규칙의 exclude 에도 적어요)
+#   REPORT_GITHUB  1이면 월보고에 내 GitHub 저장소별 PR·커밋 수를 넣어요 (gh auth login 필요)
 #   VAULT_PRIVATE_DIR  결과 폴더 (기본: 저장소의 private/)
 # 실제 경로를 이 파일에 적어서 커밋하지 마세요.
 set -euo pipefail
@@ -77,6 +78,7 @@ make_data() {
 make_report() {
   prepare
   cd "$REPO/agent"
+  if [ "${REPORT_GITHUB:-}" = 1 ]; then set -- --github "$@"; fi
   "$PYTHON" -m vault_agent.cli monthly-note "$VAULT" --rules "$RULES" \
     --folder "${REPORT_FOLDER:-01-Daily/월간 보고}" "$@"
 }
