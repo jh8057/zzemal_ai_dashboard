@@ -38,6 +38,10 @@ repeat 6 times
 end repeat
 SCRIPT
 INFO="$APP/Contents/Info.plist"
+# 시스템 설정의 로그인 항목에는 실행 파일 이름이 보여요. 알아볼 수 있게 '월보고'로 바꿔요.
+mv "$APP/Contents/MacOS/applet" "$APP/Contents/MacOS/월보고"
+plutil -replace CFBundleExecutable -string "월보고" "$INFO"
+plutil -replace CFBundleName -string "월보고" "$INFO"
 plutil -replace CFBundleIdentifier -string "$LABEL.app" "$INFO"
 plutil -replace LSUIElement -bool true "$INFO"
 plutil -replace NSDesktopFolderUsageDescription -string "저장소에서 월보고를 만들어요." "$INFO"
