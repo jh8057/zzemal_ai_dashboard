@@ -3,6 +3,7 @@ vault/
 private/
 *.local.toml
 *.local.json
+*.local.html
 review*.json
 stats.local.json
 

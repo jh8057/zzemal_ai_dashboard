@@ -136,7 +136,7 @@ def test_launchd_template_runs_the_report_and_has_no_real_paths():
     text = (Path(__file__).resolve().parents[2] / "scripts/macmini/com.vault-agent.monthly.plist.example").read_text(encoding="utf-8")
     assert "/Users/" not in text
     data = plistlib.loads(text.replace("__REPO__", "/r").encode())
-    assert data["ProgramArguments"] == ["/bin/bash", "/r/scripts/local.sh", "report", "--notify"]
+    assert data["ProgramArguments"] == ["/bin/bash", "/r/scripts/local.sh", "report", "--notify", "--open"]
     assert data["StandardOutPath"].startswith("/r/private/")
 
 

@@ -17,7 +17,7 @@ from itertools import combinations
 from pathlib import Path
 
 from .levels import Level
-from .scan import NoteRecord, note_areas, top_folder
+from .scan import NoteRecord, build_note_index, build_stats, note_areas, top_folder
 from .weekly import MONTH_LOOKBACK, _in, _longest_streak, _prev_month_start, month_bounds
 
 TOP = 3
@@ -164,6 +164,10 @@ def build_report(
                 for f, _ in _ranked(Counter(top_folder(r.rel_path) for r in records), ROWS)
             ],
         },
+        # HTML에만 쓰는 것: 대시보드와 같은 전체 통계, 그달 노트 목록, 손볼 노트 목록(경로가 들어 있어요)
+        "stats": build_stats(records, "local", private_tags, interests),
+        "noteList": build_note_index(now, interests, private_tags),
+        "fixList": [n for n in build_note_index(records, interests, private_tags) if n["review"] == "needs_review" or not n["hasFrontmatter"]],
         "newTopics": [t for t, _ in _ranked(Counter({t: n for t, n in topics.items() if t not in before_topics}))],
         "fewerTopics": [(t, prev_topics[t], topics[t]) for t, _ in _ranked(drops)],
     }
@@ -239,6 +243,13 @@ def render_block(r: dict[str, object]) -> str:
             f"- 가장 길게는 {r['streak']}일 이어서 썼어요({prev} {r['prevStreak']}일).",
             f"- 기록한 날에는 하루 평균 {r['notes'] / r['days']:.1f}개를 썼어요.",
         ]
+    if "html" in r:
+        # 자세한 수치는 HTML에 있으니 노트에는 요약과 답할 칸만 남겨요.
+        if r.get("github"):
+            pr, commit = (sum(row[i] for row in r["github"]) for i in (1, 3))
+            lines.append(f"- GitHub에서 PR {pr}개를 merge했고, 커밋은 {commit}개예요.")
+        lines += ["", f"[그래프로 보기](<{r['html']}>)", "", "## 한 줄 질문", question(r), END]
+        return "\n".join(lines)
     if "github" in r:
         rows = r["github"]
         pr, prev_pr, commit, prev_commit = (sum(row[i] for row in rows) for i in range(1, 5))
