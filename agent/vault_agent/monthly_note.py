@@ -124,6 +124,7 @@ def build_report(
     weekdays, prev_weekdays = (Counter(date.fromisoformat(r.day).weekday() for r in part) for part in (now, prev))
     trend = [_prev_month_start(start, n) for n in range(TREND_MONTHS - 1, 0, -1)]
     months = [(m, _in(records, *month_bounds(m))) for m in trend] + [(start, now)]
+    per_day = Counter(r.day for r in now)
     kinds, prev_kinds = (_topics(part, private_tags, structural=True) for part in (now, prev))
     drops = Counter({t: n - topics[t] for t, n in prev_topics.items() if n - topics[t] >= 2})
     return {
@@ -141,6 +142,7 @@ def build_report(
         "months": [(m, len(part), len({r.day for r in part})) for m, part in months],
         "prevStreak": _longest_streak({r.day for r in prev}),
         "weeks": _weeks(now, start, through),
+        "daily": [(d, per_day[d.isoformat()]) for d in (start + timedelta(days=i) for i in range(end.day))],
         "weekdays": [(weekdays[i], prev_weekdays[i]) for i in range(7)],
         "places": [(p, n, prev_places[p]) for p, n in _ranked(places, ROWS)],
         "topics": [(t, n, prev_topics[t]) for t, n in _ranked(topics, ROWS)],
