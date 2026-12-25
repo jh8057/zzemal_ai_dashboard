@@ -130,14 +130,17 @@ def test_cli_writes_only_the_report_and_guards_folder(tmp_path: Path, capsys):
     assert "그대로" in capsys.readouterr().out
 
 
-def test_launchd_template_runs_the_report_and_has_no_real_paths():
+def test_launchd_template_runs_on_first_day_and_login():
     import plistlib
 
-    text = (Path(__file__).resolve().parents[2] / "scripts/macmini/com.vault-agent.monthly.plist.example").read_text(encoding="utf-8")
-    assert "/Users/" not in text
-    data = plistlib.loads(text.replace("__REPO__", "/r").encode())
-    assert data["ProgramArguments"] == ["/bin/bash", "/r/scripts/local.sh", "report", "--notify", "--open"]
-    assert data["StandardOutPath"].startswith("/r/private/")
+    root = Path(__file__).resolve().parents[2] / "scripts/macmini"
+    text = (root / "com.vault-agent.monthly.plist.example").read_text(encoding="utf-8")
+    installer = (root / "install-monthly.sh").read_text(encoding="utf-8")
+    assert "/Users/" not in text and "/Users/" not in installer
+    data = plistlib.loads(text.replace("__APP__", "/a/월보고.app").encode())
+    assert data["ProgramArguments"] == ["/usr/bin/open", "-g", "/a/월보고.app"]
+    assert data["StartCalendarInterval"] == {"Day": 1, "Hour": 9, "Minute": 0} and data["RunAtLoad"] is True
+    assert "scripts/local.sh report --notify --open" in installer and "private/monthly-note.log" in installer
 
 
 def test_cli_makes_no_empty_report_when_vault_is_unreadable(tmp_path: Path):

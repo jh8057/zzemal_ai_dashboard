@@ -209,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
                 page.write_text(render_html(report), encoding="utf-8")
             result = write_note(path, report, a.rewrite)
         except GitHubError as e:
-            # 빠진 채로 확정하지 않아요. 자동 실행이면 다음 날 다시 시도해요.
+            # 빠진 채로 확정하지 않아요. 자동 실행이면 30분 뒤 다시 시도해요.
             print(f"GitHub 활동을 가져오지 못해서 월보고를 쓰지 않았어요: {e}", file=sys.stderr)
             return 1
         except ValueError as e:

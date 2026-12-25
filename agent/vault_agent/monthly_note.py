@@ -303,7 +303,7 @@ def render_note(r: dict[str, object]) -> str:
 
 
 def needs_write(path: Path, rewrite: bool = False) -> bool:
-    """이미 확정된 보고서면 False. 매일 도는 자동 실행이 GitHub를 괜히 부르지 않게 해요."""
+    """이미 확정된 보고서면 False. 자동 실행이 GitHub를 괜히 부르지 않게 해요."""
     return rewrite or not path.exists() or START_PARTIAL in path.read_text(encoding="utf-8")
 
 
