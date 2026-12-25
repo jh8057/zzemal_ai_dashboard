@@ -80,7 +80,7 @@ make_report() {
   cd "$REPO/agent"
   if [ "${REPORT_GITHUB:-}" = 1 ]; then set -- --github "$@"; fi
   "$PYTHON" -m vault_agent.cli monthly-note "$VAULT" --rules "$RULES" \
-    --folder "${REPORT_FOLDER:-01-Daily/월간 보고}" "$@"
+    --folder "${REPORT_FOLDER:-01-Daily/월간 보고}" --html-dir "$PRIVATE/월간 보고" "$@"
 }
 
 run_web() {

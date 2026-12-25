@@ -57,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     mn.add_argument("--today", help="기준 날짜 YYYY-MM-DD (기본: 오늘)")
     mn.add_argument("--rewrite", action="store_true", help="확정된 보고서도 지금 기준으로 새로 써요 (적어 둔 답은 남아요)")
     mn.add_argument("--github", action="store_true", help="내 GitHub 저장소별 merge된 PR·커밋 수 넣기 (gh 로그인 필요, 보관함 내용은 보내지 않아요)")
+    mn.add_argument("--html-dir", type=Path, help="그래프로 보는 HTML을 넣을 폴더 (YYYY-MM.local.html, 커밋 제외). 주면 노트에는 요약과 링크만 남겨요")
+    mn.add_argument("--open", action="store_true", help="새로 만들었거나 고쳤을 때만 HTML을 브라우저로 열어요 (macOS)")
     mn.add_argument("--notify", action="store_true", help="새로 만들었거나 고쳤을 때만 macOS 알림을 띄워요")
 
     w = sub.add_parser("weekly", help="주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
@@ -191,6 +193,20 @@ def main(argv: list[str] | None = None) -> int:
             report = build_report(records, month, today, rules.private_tags, rules.interests)
             if a.github and needs_write(path, a.rewrite):
                 report["github"] = github_activity(report["span"], report["prevSpan"])
+            page = None
+            if a.html_dir and needs_write(path, a.rewrite):
+                import tempfile
+
+                from .monthly_html import render_html
+
+                page = a.html_dir.resolve() / f"{month:%Y-%m}.local.html"
+                report["html"] = page.as_uri()
+                with tempfile.TemporaryDirectory() as tmp:
+                    generate(Path(tmp))
+                    report["eval"] = summarize(evaluate(Path(tmp), Rules.load(DEFAULT_RULES)))
+                # HTML을 먼저 써요. 여기서 실패하면 노트도 확정되지 않아 다음에 다시 만들어요.
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_text(render_html(report), encoding="utf-8")
             result = write_note(path, report, a.rewrite)
         except GitHubError as e:
             # 빠진 채로 확정하지 않아요. 자동 실행이면 다음 날 다시 시도해요.
@@ -199,10 +215,14 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as e:
             print(e, file=sys.stderr)
             return 2
+        if page and result == "kept":
+            result = "updated"  # 노트는 같아도 HTML은 새로 썼어요
         # 로그에 실제 숫자가 남지 않게 결과만 알려요.
         print({"created": "월보고를 만들었어요", "updated": "월보고를 새로 썼어요", "kept": "이미 있어서 그대로 뒀어요"}[result] + f": {path.name}")
         if a.notify and result != "kept" and sys.platform == "darwin":
             subprocess.run(osascript_args("월보고", f"{month.month}월 보고가 준비됐어요. 1분만 읽고 한 줄 답해 보세요."), check=False)
+        if a.open and page and sys.platform == "darwin":
+            subprocess.run(["open", str(page)], check=False)
         return 0
 
     if a.cmd == "weekly":

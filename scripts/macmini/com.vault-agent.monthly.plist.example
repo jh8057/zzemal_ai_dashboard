@@ -15,6 +15,7 @@
     <string>__REPO__/scripts/local.sh</string>
     <string>report</string>
     <string>--notify</string>
+    <string>--open</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
