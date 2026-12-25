@@ -46,7 +46,8 @@ def test_topics_skip_private_and_structural_tags():
     assert r["fewerTopics"] == [("topic/web", 3, 0)]
     text = render_note(r)
     assert "비밀주제" not in text and "#ai" not in text and "export: false" in text
-    assert "## 기분" not in text  # 기분을 적지 않았으면 칸도 없어요
+    assert "기분을 적은 노트가 없어요" in text  # 빠진 이유를 알려줘요
+    assert [t for t, *_ in r["kinds"]] == ["area/life", "journal/dev"]
 
 
 def test_partial_is_refreshed_final_and_answers_are_kept(tmp_path: Path):
@@ -87,13 +88,20 @@ def test_dashboard_numbers_add_up():
         rec("2027-01-01"),
     ]
     r = build_report(records, date(2026, 12, 1), date(2027, 1, 5), interests={"AI": {"topic/ai"}})
-    assert sum(n for *_, n in r["weeks"]) == sum(n for n, _ in r["weekdays"]) == sum(r["levels"]) == r["notes"] == 3
+    assert sum(n for _, _, n, _ in r["weeks"]) == sum(n for n, _ in r["weekdays"]) == sum(r["levels"]) == r["notes"] == 3
     assert r["weeks"][0][:2] == (date(2026, 12, 1), date(2026, 12, 6))
     assert r["weeks"][-1][:2] == (date(2026, 12, 28), date(2026, 12, 31))
-    assert r["months"][-2:] == [(date(2026, 11, 1), 1), (date(2026, 12, 1), 3)] and len(r["months"]) == 6
+    assert r["months"][-2:] == [(date(2026, 11, 1), 1, 1), (date(2026, 12, 1), 3, 3)] and len(r["months"]) == 6
     assert r["pairs"] == [(("topic/ai", "topic/web"), 2)]
     assert r["areas"] == [("AI", 2, 0)]
+    assert dict(r["topicMonths"])["topic/ai"] == [0, 0, 0, 0, 0, 2]
+    assert r["vault"]["total"] == 5 and sum(map(sum, (f[1:] for f in r["vault"]["folders"]))) == 5
     assert "비밀" not in render_note(r)
+
+
+def test_moods_are_shown_when_written():
+    text = render_note(build_report([rec("2026-12-01", mood="좋음"), rec("2026-11-01", mood="피곤")], date(2026, 12, 1), date(2027, 1, 1)))
+    assert "| 좋음 | 1 | 0 |" in text and "기분을 적은 노트가 없어요" not in text
 
 
 def test_file_without_markers_is_never_touched(tmp_path: Path):

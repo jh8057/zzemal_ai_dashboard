@@ -17,15 +17,16 @@ from itertools import combinations
 from pathlib import Path
 
 from .levels import Level
-from .scan import NoteRecord, note_areas
+from .scan import NoteRecord, note_areas, top_folder
 from .weekly import MONTH_LOOKBACK, _in, _longest_streak, _prev_month_start, month_bounds
 
 TOP = 3
-ROWS = 6  # 표에 보여 줄 줄 수
+ROWS = 20  # 표 하나에 보여 줄 최대 줄 수 (통계의 태그 수와 같아요)
+PAIRS = 10
 TREND_MONTHS = 6
 BAR = 12  # 가장 긴 막대의 칸 수
 WEEKDAYS = "월화수목금토일"
-# 문서 종류나 영역을 나타내는 태그. 거의 모든 노트에 붙어 있어서 '주제'로 보여 주면 뻔한 말이 돼요.
+# 문서 종류나 영역을 나타내는 태그. 거의 모든 노트에 붙어 있어서 '주제'와 섞지 않고 따로 보여 줘요.
 STRUCTURAL_TAGS = ("journal/", "system/", "area/")
 
 START_PARTIAL = "%% vault-agent:start 진행 중 %%"
@@ -35,6 +36,16 @@ END = "%% vault-agent:end %%"
 
 LEVELS = (Level.PRIVATE, Level.SUMMARY, Level.PUBLIC)
 LEVEL_LABEL = ("비공개", "요약만", "공개 후보")
+BASIS = (
+    ("확인 필요", lambda r: r.decision.needs_review),
+    ("더 엄격하게 둔 노트", lambda r: r.decision.conflict),
+    ("폴더 규칙만으로 분류", lambda r: r.decision.basis == "folder"),
+    ("frontmatter 없음", lambda r: not r.has_frontmatter),
+)
+
+
+def _levels(records: list[NoteRecord]) -> list[int]:
+    return [sum(r.decision.level is lvl for r in records) for lvl in LEVELS]
 
 
 def previous_month(today: date) -> date:
@@ -45,14 +56,14 @@ def note_name(month: date) -> str:
     return f"{month:%Y-%m} 월간 보고.md"
 
 
-def _topics(records: list[NoteRecord], private_tags: set[str]) -> Counter:
+def _topics(records: list[NoteRecord], private_tags: set[str], structural: bool = False) -> Counter:
     """비공개 노트와 비공개 태그는 다른 통계와 똑같이 빼요."""
     return Counter(
         t
         for r in records
         if r.decision.level is not Level.PRIVATE
         for t in r.tags
-        if t not in private_tags and not t.startswith(STRUCTURAL_TAGS)
+        if t not in private_tags and t.startswith(STRUCTURAL_TAGS) is structural
     )
 
 
@@ -65,13 +76,14 @@ def _ranked(counts: Counter, n: int = TOP) -> list[tuple[str, int]]:
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
 
 
-def _weeks(records: list[NoteRecord], start: date, through: date) -> list[tuple[date, date, int]]:
-    """그달에 걸친 주(월요일 시작)별 노트 수. 다른 달에 속한 날은 빼요."""
+def _weeks(records: list[NoteRecord], start: date, through: date) -> list[tuple[date, date, int, int]]:
+    """그달에 걸친 주(월요일 시작)별 노트 수와 기록한 날. 다른 달에 속한 날은 빼요."""
     out = []
     d = start
     while d <= through:
         last = min(d + timedelta(days=6 - d.weekday()), through)
-        out.append((d, last, len(_in(records, d, last))))
+        week = _in(records, d, last)
+        out.append((d, last, len(week), len({r.day for r in week})))
         d = last + timedelta(days=1)
     return out
 
@@ -112,27 +124,46 @@ def build_report(
     areas, prev_areas = (Counter(a for r in part for a in note_areas(r, interests or {}, private_tags)) for part in (now, prev))
     weekdays, prev_weekdays = (Counter(date.fromisoformat(r.day).weekday() for r in part) for part in (now, prev))
     trend = [_prev_month_start(start, n) for n in range(TREND_MONTHS - 1, 0, -1)]
+    months = [(m, _in(records, *month_bounds(m))) for m in trend] + [(start, now)]
+    kinds, prev_kinds = (_topics(part, private_tags, structural=True) for part in (now, prev))
     drops = Counter({t: n - topics[t] for t, n in prev_topics.items() if n - topics[t] >= 2})
     return {
         "month": start,
         "through": through,
         "final": final,
+        "span": (start, through),
+        "prevSpan": (prev_start, prev_end),
         "notes": len(now),
         "prevNotes": len(prev),
         "days": len(days),
         "prevDays": len({r.day for r in prev}),
         "spanDays": through.day,
         "streak": _longest_streak(days),
-        "months": [(m, len(_in(records, *month_bounds(m)))) for m in trend] + [(start, len(now))],
+        "months": [(m, len(part), len({r.day for r in part})) for m, part in months],
+        "prevStreak": _longest_streak({r.day for r in prev}),
         "weeks": _weeks(now, start, through),
         "weekdays": [(weekdays[i], prev_weekdays[i]) for i in range(7)],
         "places": [(p, n, prev_places[p]) for p, n in _ranked(places, ROWS)],
         "moods": [(m, n, prev_moods[m]) for m, n in _ranked(moods, ROWS)],
         "topics": [(t, n, prev_topics[t]) for t, n in _ranked(topics, ROWS)],
-        "pairs": _ranked(_pairs([r for r in now if r.decision.level is not Level.PRIVATE], private_tags)),
+        "topicMonths": [(t, [_topics(part, private_tags)[t] for _, part in months]) for t, _ in _ranked(topics, ROWS)],
+        "kinds": [(t, n, prev_kinds[t]) for t, n in _ranked(kinds, ROWS)],
+        "pairs": _ranked(_pairs(now, private_tags), PAIRS),
         "areas": [(a, n, prev_areas[a]) for a, n in _ranked(areas, ROWS)],
-        "levels": [sum(r.decision.level is lvl for r in now) for lvl in LEVELS],
-        "review": sum(r.decision.needs_review for r in now),
+        "hasInterests": bool(interests),
+        "levels": _levels(now),
+        "prevLevels": _levels(prev),
+        "basis": [(label, sum(map(test, now)), sum(map(test, prev))) for label, test in BASIS],
+        # 아래는 그달이 아니라 보고서를 만든 날의 보관함 전체예요.
+        "today": today,
+        "vault": {
+            "total": len(records),
+            "levels": _levels(records),
+            "folders": [
+                (f, *_levels([r for r in records if top_folder(r.rel_path) == f]))
+                for f, _ in _ranked(Counter(top_folder(r.rel_path) for r in records), ROWS)
+            ],
+        },
         "newTopics": [t for t, _ in _ranked(Counter({t: n for t, n in topics.items() if t not in before_topics}))],
         "fewerTopics": [(t, prev_topics[t], topics[t]) for t, _ in _ranked(drops)],
     }
@@ -160,6 +191,18 @@ def question(r: dict[str, object]) -> str:
 
 def _bar(n: int, top: int) -> str:
     return "█" * max(1, round(n / top * BAR)) if n else ""
+
+
+def _grid(title: str, head: list[str], rows: list[tuple]) -> list[str]:
+    """막대 없이 숫자만 있는 표."""
+    return [
+        "",
+        f"## {title}",
+        "",
+        "| " + " | ".join(head) + " |",
+        "| --- |" + " ---: |" * (len(head) - 1),
+        *("| " + " | ".join([str(row[0]).replace("|", "\\|"), *map(str, row[1:])]) + " |" for row in rows),
+    ]
 
 
 def _table(title: str, head: tuple[str, ...], rows: list[tuple]) -> list[str]:
@@ -191,21 +234,33 @@ def render_block(r: dict[str, object]) -> str:
         f"- {r['spanDays']}일 중 {r['days']}일 기록했어요. {_diff(r['days'], r['prevDays'], '일', final)}.",
         f"- 노트는 {r['notes']}개예요. {_diff(r['notes'], r['prevNotes'], '개', final)}.",
     ]
-    if r["streak"] > 1:
-        lines.append(f"- 가장 길게는 {r['streak']}일 이어서 썼어요.")
-    if r["notes"]:
-        levels = ", ".join(f"{label} {n}개({round(n / r['notes'] * 100)}%)" for label, n in zip(LEVEL_LABEL, r["levels"]))
-        lines.append(f"- 공개 단계: {levels}")
-        if r["review"]:
-            lines.append(f"- 분류를 확인해야 할 노트가 {r['review']}개 있어요.")
-    lines += _table("월별 흐름", ("달", "노트"), [(f"{m:%Y-%m}", n) for m, n in r["months"]])
+    if r["days"]:
+        lines += [
+            f"- 가장 길게는 {r['streak']}일 이어서 썼어요({prev} {r['prevStreak']}일).",
+            f"- 기록한 날에는 하루 평균 {r['notes'] / r['days']:.1f}개를 썼어요.",
+        ]
+    if "github" in r:
+        rows = r["github"]
+        pr, prev_pr, commit, prev_commit = (sum(row[i] for row in rows) for i in range(1, 5))
+        lines += _grid(
+            "개발 (GitHub)",
+            ["저장소", f"PR {now}", f"PR {prev}", f"커밋 {now}", f"커밋 {prev}"],
+            [*rows, ("전체", pr, prev_pr, commit, prev_commit)],
+        )
+        lines += ["", "PR은 merge된 것만, 커밋은 기본 브랜치에 들어간 것(merge 커밋 포함)을 세요."]
+    lines += _table("월별 흐름", ("달", "노트", "기록한 날"), [(f"{m:%Y-%m}", n, d) for m, n, d in r["months"]])
     lines += _table(
-        "주별 흐름", ("주", "노트"), [(f"{a.month}/{a.day}" + (f"~{b.month}/{b.day}" if b > a else ""), n) for a, b, n in r["weeks"]]
+        "주별 흐름",
+        ("주", "노트", "기록한 날"),
+        [(f"{a.month}/{a.day}" + (f"~{b.month}/{b.day}" if b > a else ""), n, d) for a, b, n, d in r["weeks"]],
     )
     lines += _table("요일별", ("요일", now, prev), [(w, *n) for w, n in zip(WEEKDAYS, r["weekdays"])])
+    lines += _table("기분", ("기분", now, prev), r["moods"]) or [
+        "", "## 기분", "", "기분을 적은 노트가 없어요. 일기 속성에 `mood: 좋음`처럼 적으면 다음 보고서부터 나와요."
+    ]
     lines += _table("많이 쓴 곳", ("폴더", now, prev), r["places"])
-    lines += _table("기분", ("기분", now, prev), r["moods"])
-    lines += _table("관심 분야", ("분야", now, prev), r["areas"])
+    if r["hasInterests"]:
+        lines += _table("관심 분야", ("분야", now, prev), r["areas"])
     lines += _table("주제", ("태그", now, prev), [(_name(t), n, p) for t, n, p in r["topics"]])
     notes = []
     if r["newTopics"]:
@@ -216,6 +271,17 @@ def render_block(r: dict[str, object]) -> str:
         notes.append("- 함께 나온 태그: " + ", ".join(f"{_name(a)} + {_name(b)} {n}개" for (a, b), n in r["pairs"]))
     if notes:
         lines += ["", *notes]
+    if r["topicMonths"]:
+        lines += _grid("주제 흐름", ["태그", *(f"{m.month}월" for m, *_ in r["months"])], [(_name(t), *n) for t, n in r["topicMonths"]])
+    lines += _table("영역과 기록 종류", ("태그", now, prev), r["kinds"])
+    lines += _table("공개 단계", ("단계", now, prev), list(zip(LEVEL_LABEL, r["levels"], r["prevLevels"])))
+    lines += _table("분류 상태", ("상태", now, prev), r["basis"])
+    v = r["vault"]
+    lines += _grid(
+        f"보관함 전체 ({r['today'].month}월 {r['today'].day}일 기준)",
+        ["폴더", *LEVEL_LABEL, "합계"],
+        [*((f, *n, sum(n)) for f, *n in v["folders"]), ("전체", *v["levels"], v["total"])],
+    )
     lines += ["", "## 한 줄 질문", question(r), END]
     return "\n".join(lines)
 
@@ -226,6 +292,11 @@ def render_note(r: dict[str, object]) -> str:
         "---\ntype: Personal\nstatus: active\ntags:\n  - area/life\nexport: false\nsource: vault-agent\n---\n\n"
         f"# {m.year}년 {m.month}월 보고\n\n{render_block(r)}\n\n답: \n"
     )
+
+
+def needs_write(path: Path, rewrite: bool = False) -> bool:
+    """이미 확정된 보고서면 False. 매일 도는 자동 실행이 GitHub를 괜히 부르지 않게 해요."""
+    return rewrite or not path.exists() or START_PARTIAL in path.read_text(encoding="utf-8")
 
 
 def write_note(path: Path, r: dict[str, object], rewrite: bool = False) -> str:

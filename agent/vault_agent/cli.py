@@ -56,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     mn.add_argument("--month", help="YYYY-MM (기본: 지난달)")
     mn.add_argument("--today", help="기준 날짜 YYYY-MM-DD (기본: 오늘)")
     mn.add_argument("--rewrite", action="store_true", help="확정된 보고서도 지금 기준으로 새로 써요 (적어 둔 답은 남아요)")
+    mn.add_argument("--github", action="store_true", help="내 GitHub 저장소별 merge된 PR·커밋 수 넣기 (gh 로그인 필요, 보관함 내용은 보내지 않아요)")
     mn.add_argument("--notify", action="store_true", help="새로 만들었거나 고쳤을 때만 macOS 알림을 띄워요")
 
     w = sub.add_parser("weekly", help="주간 회고 (날짜·기분·태그·분류 결과만, 본문은 안 읽어요)")
@@ -159,7 +160,8 @@ def main(argv: list[str] | None = None) -> int:
         import subprocess
         from datetime import date
 
-        from .monthly_note import build_report, note_name, previous_month, write_note
+        from .github_activity import GitHubError, github_activity
+        from .monthly_note import build_report, needs_write, note_name, previous_month, write_note
         from .nudge import osascript_args
 
         try:
@@ -186,7 +188,14 @@ def main(argv: list[str] | None = None) -> int:
             print("노트를 하나도 찾지 못해서 보고서를 만들지 않았어요. 보관함 경로와 접근 권한을 확인해 주세요.", file=sys.stderr)
             return 1
         try:
-            result = write_note(path, build_report(records, month, today, rules.private_tags, rules.interests), a.rewrite)
+            report = build_report(records, month, today, rules.private_tags, rules.interests)
+            if a.github and needs_write(path, a.rewrite):
+                report["github"] = github_activity(report["span"], report["prevSpan"])
+            result = write_note(path, report, a.rewrite)
+        except GitHubError as e:
+            # 빠진 채로 확정하지 않아요. 자동 실행이면 다음 날 다시 시도해요.
+            print(f"GitHub 활동을 가져오지 못해서 월보고를 쓰지 않았어요: {e}", file=sys.stderr)
+            return 1
         except ValueError as e:
             print(e, file=sys.stderr)
             return 2
