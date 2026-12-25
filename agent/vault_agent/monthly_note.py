@@ -1,6 +1,6 @@
 """월보고: 대시보드의 수치를 그달 기준으로 모아 노트 한 장으로 만들고 보관함에 넣어요.
 
-- 본문은 읽지 않아요. scan()이 모은 날짜, 폴더, 기분(mood), 태그만 써요.
+- 본문은 읽지 않아요. scan()이 모은 날짜, 폴더, 태그만 써요.
 - 이 명령만 보관함에 파일을 써요. 다른 노트는 건드리지 않고, 보고서 폴더는 규칙의 exclude 에 있어야 해요
   (보고서가 다음 통계에 노트로 세어지지 않게).
 - 폴더 이름과 실제 숫자가 들어 있으니 보관함 밖이나 저장소에 저장하지 않아요. frontmatter 에 export: false 를 넣어요.
@@ -119,7 +119,6 @@ def build_report(
     days = {r.day for r in now}
     topics, prev_topics = _topics(now, private_tags), _topics(prev, private_tags)
     before_topics = _topics(before, private_tags)
-    moods, prev_moods = Counter(r.mood for r in now if r.mood), Counter(r.mood for r in prev if r.mood)
     places, prev_places = (Counter(_place(r.rel_path) for r in part) for part in (now, prev))
     areas, prev_areas = (Counter(a for r in part for a in note_areas(r, interests or {}, private_tags)) for part in (now, prev))
     weekdays, prev_weekdays = (Counter(date.fromisoformat(r.day).weekday() for r in part) for part in (now, prev))
@@ -144,7 +143,6 @@ def build_report(
         "weeks": _weeks(now, start, through),
         "weekdays": [(weekdays[i], prev_weekdays[i]) for i in range(7)],
         "places": [(p, n, prev_places[p]) for p, n in _ranked(places, ROWS)],
-        "moods": [(m, n, prev_moods[m]) for m, n in _ranked(moods, ROWS)],
         "topics": [(t, n, prev_topics[t]) for t, n in _ranked(topics, ROWS)],
         "topicMonths": [(t, [_topics(part, private_tags)[t] for _, part in months]) for t, _ in _ranked(topics, ROWS)],
         "kinds": [(t, n, prev_kinds[t]) for t, n in _ranked(kinds, ROWS)],
@@ -255,9 +253,6 @@ def render_block(r: dict[str, object]) -> str:
         [(f"{a.month}/{a.day}" + (f"~{b.month}/{b.day}" if b > a else ""), n, d) for a, b, n, d in r["weeks"]],
     )
     lines += _table("요일별", ("요일", now, prev), [(w, *n) for w, n in zip(WEEKDAYS, r["weekdays"])])
-    lines += _table("기분", ("기분", now, prev), r["moods"]) or [
-        "", "## 기분", "", "기분을 적은 노트가 없어요. 일기 속성에 `mood: 좋음`처럼 적으면 다음 보고서부터 나와요."
-    ]
     lines += _table("많이 쓴 곳", ("폴더", now, prev), r["places"])
     if r["hasInterests"]:
         lines += _table("관심 분야", ("분야", now, prev), r["areas"])

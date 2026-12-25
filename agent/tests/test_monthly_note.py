@@ -46,7 +46,6 @@ def test_topics_skip_private_and_structural_tags():
     assert r["fewerTopics"] == [("topic/web", 3, 0)]
     text = render_note(r)
     assert "비밀주제" not in text and "#ai" not in text and "export: false" in text
-    assert "기분을 적은 노트가 없어요" in text  # 빠진 이유를 알려줘요
     assert [t for t, *_ in r["kinds"]] == ["area/life", "journal/dev"]
 
 
@@ -99,9 +98,9 @@ def test_dashboard_numbers_add_up():
     assert "비밀" not in render_note(r)
 
 
-def test_moods_are_shown_when_written():
-    text = render_note(build_report([rec("2026-12-01", mood="좋음"), rec("2026-11-01", mood="피곤")], date(2026, 12, 1), date(2027, 1, 1)))
-    assert "| 좋음 | 1 | 0 |" in text and "기분을 적은 노트가 없어요" not in text
+def test_moods_are_never_shown():
+    text = render_note(build_report([rec("2026-12-01", mood="좋음")], date(2026, 12, 1), date(2027, 1, 1)))
+    assert "좋음" not in text and "기분" not in text
 
 
 def test_file_without_markers_is_never_touched(tmp_path: Path):
